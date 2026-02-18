@@ -79,3 +79,6 @@ crashlytics-build.properties
 .Trashes
 ehthumbs.db
 Thumbs.db
+build/
+__pycache__/
+*.json
