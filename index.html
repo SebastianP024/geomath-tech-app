@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>GeoMath Tech App</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra Superior Gamificada -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="logo-badge">∑</span>
+        <div>
+          <h1>GeoMath Tech</h1>
+          <small>Grados 6.º y 7.º · DBA MEN</small>
+        </div>
+      </div>
+      <div class="stats-group">
+        <div class="stat-pill xp" title="Puntos de Experiencia">⚡ <span id="xpCount">0</span> XP</div>
+        <div class="stat-pill lives" id="refillBtn" title="Toca para recargar vidas">❤️ <span id="livesCount">5</span></div>
+      </div>
+    </header>
+
+    <!-- VISTA 1: RUTA DE APRENDIZAJE (ESTILO DUOLINGO) -->
+    <main id="pathView" class="view active">
+      <div class="unit-banner">
+        <span class="dba-tag">Ruta Curricular Interactiva</span>
+        <h2>Pensamiento Variacional y Espacial</h2>
+        <p>Resuelve micro-retos visuales manipulando variables en tiempo real.</p>
+      </div>
+
+      <div id="levelsList" class="levels-path"></div>
+    </main>
+
+    <!-- VISTA 2: SANDBOX INTERACTIVO DEL RETO (ESTILO BRILLIANT) -->
+    <section id="challengeView" class="view">
+      <div class="challenge-header">
+        <button id="backBtn" class="icon-btn">← Ruta</button>
+        <span id="challengeDbaBadge" class="dba-pill">DBA-7-08</span>
+        <span id="attemptsBadge" class="attempts-pill">Intentos: 3/3</span>
+      </div>
+
+      <div class="goal-card">
+        <h3 id="challengeTitle">Título del Reto</h3>
+        <p id="challengeGoal">Descripción del objetivo pedagógico.</p>
+      </div>
+
+      <!-- Lienzo Gráfico Interactivo (Plano Cartesiano / Geometría) -->
+      <div class="canvas-wrapper">
+        <canvas id="mathCanvas" width="360" height="270"></canvas>
+        <div class="legend-bar" id="canvasLegend">
+          <span><i class="dot target"></i> Objetivo</span>
+          <span><i class="dot user"></i> Tu función</span>
+        </div>
+      </div>
+
+      <!-- Expresión Matemática Viva -->
+      <div class="formula-box">
+        <span class="formula-label">Expresión en tiempo real:</span>
+        <div id="liveFormula" class="formula-text">f(x) = 1x² + 0x + 0</div>
+      </div>
+
+      <!-- Controles Deslizadores (Sliders) -->
+      <div id="slidersContainer" class="sliders-panel"></div>
+
+      <!-- Botón de Verificación -->
+      <button id="verifyBtn" class="primary-btn">Verificar Respuesta</button>
+    </section>
+
+    <!-- Modal de Retroalimentación Formativa -->
+    <div id="feedbackModal" class="modal hidden">
+      <div class="modal-card">
+        <div id="modalIcon" class="modal-icon">🎯</div>
+        <h3 id="modalTitle">¡Excelente!</h3>
+        <p id="modalMessage">Explicación conceptual aquí.</p>
+        <button id="modalActionBtn" class="primary-btn">Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
