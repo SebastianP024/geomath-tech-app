@@ -4,101 +4,239 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>GeoMath Tech App</title>
+  <title>GeoMath Tech · Plataforma Interactiva de Matemáticas</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="app-shell">
+  <div id="appShell" class="app-shell">
     <!-- Barra Superior -->
     <header class="top-bar">
       <div class="brand">
         <span class="logo-badge">∑</span>
         <div>
           <h1>GeoMath Tech</h1>
-          <small id="userRoleSubtitle">Plataforma DBA · 6.º y 7.º</small>
+          <small id="userRoleSubtitle">Aprendizaje Visual · Estándares MEN</small>
         </div>
       </div>
-      <div id="topStats" class="stats-group hidden">
-        <div id="xpPill" class="stat-pill xp">⚡ <span id="xpCount">0</span></div>
-        <div id="livesPill" class="stat-pill lives" title="Recargar vidas">❤️ <span id="livesCount">5</span></div>
-        <button id="logoutBtn" class="switch-user-btn" title="Cambiar usuario">Salir</button>
+
+      <div class="top-controls">
+        <!-- Semáforo de Sincronización Offline / Firebase -->
+        <div id="syncIndicator" class="sync-pill synced" title="Estado de sincronización en la nube">
+          <span class="sync-dot"></span>
+          <span id="syncText">Sincronizado</span>
+        </div>
+
+        <!-- Botón de Silencio Rápido -->
+        <button id="muteToggleBtn" class="icon-circle-btn" title="Silenciar o activar efectos de sonido">🔊</button>
+
+        <!-- Fundamento Pedagógico -->
+        <button id="pedagogyInfoBtn" class="icon-circle-btn" title="Fundamento Pedagógico y Semiótico">📘</button>
+
+        <!-- Estadísticas de Sesión -->
+        <div id="topStats" class="stats-group hidden">
+          <div id="xpPill" class="stat-pill xp">⚡ <span id="xpCount">0</span></div>
+          <div id="gradePill" class="stat-pill grade">6°</div>
+          <button id="logoutBtn" class="switch-user-btn" title="Cerrar sesión">Salir</button>
+        </div>
       </div>
     </header>
 
-    <!-- VISTA 0: INGRESO / REGISTRO DE USUARIOS -->
+    <!-- =================================================================== -->
+    <!-- VISTA 0: INICIO DE SESIÓN PROFESIONAL                               -->
+    <!-- =================================================================== -->
     <section id="authView" class="view active">
-      <div class="unit-banner">
-        <span class="dba-tag">Bienvenido a GeoMath Tech</span>
-        <h2>Aprendizaje Visual de Matemáticas</h2>
-        <p>Selecciona tu perfil para registrar tu progreso o gestionar rutas de aprendizaje.</p>
-      </div>
-
-      <div class="role-tabs">
-        <button id="tabRoleStudent" class="role-tab active">🎒 Soy Estudiante</button>
-        <button id="tabRoleTeacher" class="role-tab">👩‍🏫 Soy Profesor</button>
-      </div>
-
-      <!-- Formulario Estudiante -->
-      <div id="studentLoginBox" class="auth-card">
-        <label class="input-label">Tu Nombre y Apellido</label>
-        <input type="text" id="studentNameInput" class="text-input" placeholder="Ej. Sofía Martínez" />
-
-        <label class="input-label">Selecciona tu Grado</label>
-        <select id="studentGradeInput" class="text-input">
-          <option value="6.º">Grado 6.º (Pensamiento Espacial y Variación)</option>
-          <option value="7.º" selected>Grado 7.º (Polinomios y Ecuaciones)</option>
-        </select>
-
-        <button id="studentLoginBtn" class="primary-btn">Entrar a mis Rutas →</button>
-
-        <div id="quickProfilesBox" class="quick-profiles hidden">
-          <span class="input-label">Perfiles guardados en este dispositivo:</span>
-          <div id="quickProfilesList" class="chips-wrap"></div>
+      <div class="hero-card">
+        <div class="hero-top-row">
+          <span class="dba-tag">Estándares DBA · MEN Colombia</span>
+          <span class="version-pill">v3.0</span>
         </div>
+        <h2>Comprende las matemáticas manipulando sus representaciones</h2>
+        <p>Explora álgebra, variación, estadística, geometría y trigonometría mediante simuladores interactivos con retroalimentación inmediata.</p>
       </div>
 
-      <!-- Formulario Profesor -->
-      <div id="teacherLoginBox" class="auth-card hidden">
-        <label class="input-label">Nombre del Docente</label>
-        <input type="text" id="teacherNameInput" class="text-input" value="Prof. Jhojan Pasachoa" />
+      <div class="auth-container">
+        <div class="role-tabs three-cols">
+          <button id="tabRoleStudent" class="role-tab active">Estudiante</button>
+          <button id="tabRoleTeacher" class="role-tab">Docente</button>
+          <button id="tabRoleCreator" class="role-tab">Creador</button>
+        </div>
 
-        <label class="input-label">Clave de Acceso Docente</label>
-        <input type="password" id="teacherPinInput" class="text-input" placeholder="Clave por defecto: 1234" />
-        <small class="helper-note">Clave predeterminada para pruebas: <strong>1234</strong></small>
+        <!-- Acceso Estudiante -->
+        <form id="studentLoginForm" class="auth-card" onsubmit="return false;">
+          <div class="field-group">
+            <label class="input-label" for="studentUserInput">Usuario o correo electrónico</label>
+            <input type="text" id="studentUserInput" class="text-input" placeholder="Ej. sofia.martinez" required />
+          </div>
 
-        <button id="teacherLoginBtn" class="primary-btn">Entrar al Panel Docente →</button>
+          <div class="two-col-fields">
+            <div class="field-group">
+              <label class="input-label" for="studentPassInput">Contraseña</label>
+              <input type="password" id="studentPassInput" class="text-input" placeholder="••••" required />
+            </div>
+
+            <div class="field-group">
+              <label class="input-label" for="studentGradeSelect">Grado escolar</label>
+              <select id="studentGradeSelect" class="text-input">
+                <option value="6°">6.º Grado</option>
+                <option value="7°">7.º Grado</option>
+                <option value="8°">8.º Grado</option>
+                <option value="9°">9.º Grado</option>
+                <option value="10°">10.º Grado</option>
+                <option value="11°">11.º Grado</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="two-col-fields">
+            <div class="field-group">
+              <label class="input-label" for="studentNameInput">Nombre completo <span class="opt-tag">(Nuevo ingreso)</span></label>
+              <input type="text" id="studentNameInput" class="text-input" placeholder="Nombre y apellido" />
+            </div>
+
+            <div class="field-group">
+              <label class="input-label" for="studentGroupInput">Grupo / Salón</label>
+              <input type="text" id="studentGroupInput" class="text-input" placeholder="Ej. 801" />
+            </div>
+          </div>
+
+          <button type="submit" id="studentLoginBtn" class="primary-btn">Ingresar a mis Rutas</button>
+        </form>
+
+        <!-- Acceso Docente -->
+        <form id="teacherLoginForm" class="auth-card hidden" onsubmit="return false;">
+          <div class="field-group">
+            <label class="input-label" for="teacherUserInput">Usuario docente</label>
+            <input type="text" id="teacherUserInput" class="text-input" placeholder="Ej. docente" required />
+          </div>
+
+          <div class="field-group">
+            <label class="input-label" for="teacherPassInput">Contraseña docente</label>
+            <input type="password" id="teacherPassInput" class="text-input" placeholder="••••••••" required />
+          </div>
+
+          <button type="submit" id="teacherLoginBtn" class="primary-btn">Acceder al Panel Docente</button>
+        </form>
+
+        <!-- Acceso Creador / Administrador -->
+        <form id="creatorLoginForm" class="auth-card hidden" onsubmit="return false;">
+          <div class="field-group">
+            <label class="input-label" for="creatorUserInput">Usuario administrador</label>
+            <input type="text" id="creatorUserInput" class="text-input" placeholder="sebastian" required />
+          </div>
+
+          <div class="field-group">
+            <label class="input-label" for="creatorPassInput">Clave maestra</label>
+            <input type="password" id="creatorPassInput" class="text-input" placeholder="••••••••" required />
+          </div>
+
+          <button type="submit" id="creatorLoginBtn" class="primary-btn">Acceder a Administración</button>
+        </form>
+      </div>
+
+      <!-- Créditos de Autoría -->
+      <footer class="author-footer">
+        <div class="author-badge">
+          <span class="author-avatar">JP</span>
+          <div>
+            <strong>Jhojan Sebastian Pasachoa</strong>
+            <span>Autor y Desarrollador · GeoMath Tech</span>
+          </div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 0B: CALIBRACIÓN DIAGNÓSTICA VISUAL                            -->
+    <!-- =================================================================== -->
+    <section id="diagnosticView" class="view">
+      <div class="challenge-header">
+        <span class="dba-pill">Calibración Diagnóstica</span>
+        <span id="diagProgressPill" class="step-pill">Reto 1 de 3</span>
+        <button id="skipDiagnosticBtn" class="icon-btn">Omitir →</button>
+      </div>
+
+      <div class="goal-card">
+        <h3 id="diagTitle">Calibración Inicial</h3>
+        <p id="diagGoal">Ajusta el deslizador para explorar tu punto de partida.</p>
+      </div>
+
+      <div class="canvas-wrapper">
+        <canvas id="diagCanvas" width="380" height="230"></canvas>
+      </div>
+
+      <div class="formula-box">
+        <span class="formula-label">Estado visual en tiempo real:</span>
+        <div id="diagFormula" class="formula-text">0</div>
+      </div>
+
+      <div id="diagSlidersContainer" class="sliders-panel"></div>
+
+      <div class="two-col-fields">
+        <button id="diagNextBtn" class="primary-btn">Confirmar Reto</button>
       </div>
     </section>
 
-    <!-- VISTA 1: RUTAS DE APRENDIZAJE DEL ESTUDIANTE -->
+    <!-- =================================================================== -->
+    <!-- VISTA 1: PANEL PRINCIPAL DEL ESTUDIANTE (RUTAS, LAB Y MEDALLAS)     -->
+    <!-- =================================================================== -->
     <main id="pathView" class="view">
       <div class="student-welcome">
         <div>
           <h2 id="welcomeStudentName">Hola, Estudiante</h2>
-          <p id="welcomeStudentMeta">Grado 7.º · Selecciona una ruta para aprender</p>
+          <p id="welcomeStudentMeta">Grado 6° · Intentos ilimitados para experimentar</p>
         </div>
-        <button id="shareProgressBtn" class="icon-btn" title="Copiar código de avance">📤 Avance</button>
+        <div class="welcome-actions">
+          <button id="openBadgesBtn" class="icon-btn" title="Ver mis medallas">🏅 <span id="badgeCountMini">0</span></button>
+          <button id="openSandboxModeBtn" class="sandbox-launch-btn" title="Laboratorio Abierto">🧪 Lab Abierto</button>
+        </div>
+      </div>
+
+      <!-- Recomendación Diagnóstica (si existe) -->
+      <div id="diagRecommendationBanner" class="diag-banner hidden">
+        <div>
+          <strong>🧭 Ruta sugerida tras tu calibración:</strong>
+          <p id="diagRecommendationText"></p>
+        </div>
+        <button id="recalibrateBtn" class="icon-btn">Recalibrar</button>
       </div>
 
       <div id="routesContainer" class="routes-stack"></div>
     </main>
 
-    <!-- VISTA 2: FASE 1 DEL TEMA (ENSEÑANZA Y EXPLICACIÓN) -->
+    <!-- =================================================================== -->
+    <!-- VISTA 2: FASE 1 DEL MÓDULO (GUÍA CONCEPTUAL Y FICHA SEMIÓTICA)      -->
+    <!-- =================================================================== -->
     <section id="lessonView" class="view">
       <div class="challenge-header">
         <button id="lessonBackBtn" class="icon-btn">← Rutas</button>
-        <span id="lessonDbaBadge" class="dba-pill">DBA-7-08</span>
-        <span class="step-pill">Paso 1 de 2 · Teoría</span>
+        <span id="lessonDbaBadge" class="dba-pill">DBA</span>
+        <span class="step-pill">Fase 1 · Concepto</span>
       </div>
 
       <div class="lesson-card">
-        <span class="lesson-tag">📘 Explicación del Tema</span>
+        <span class="lesson-tag">📘 Guía Conceptual</span>
         <h2 id="lessonTitle">Título del Tema</h2>
         <p id="lessonSubtitle" class="lesson-sub">Subtítulo conceptual</p>
 
+        <!-- Ficha Curricular y Semiótica (Raymond Duval) -->
+        <div class="semiotic-card">
+          <div class="semiotic-row">
+            <span class="sem-label">Pensamiento MEN:</span>
+            <strong id="semThinking">Pensamiento Variacional</strong>
+          </div>
+          <div class="semiotic-row">
+            <span class="sem-label">DBA Asociado:</span>
+            <strong id="semDba">DBA</strong>
+          </div>
+          <div class="semiotic-row">
+            <span class="sem-label">Conversión Semiótica (Duval):</span>
+            <strong id="semDuval">Registro Algebraico ↔ Registro Gráfico</strong>
+          </div>
+        </div>
+
         <div class="lesson-block">
-          <h4>¿En qué consiste?</h4>
+          <h4>Fundamento Matemático</h4>
           <p id="lessonExplanation">Explicación pedagógica detallada.</p>
         </div>
 
@@ -108,99 +246,213 @@
         </div>
 
         <div class="rule-box">
-          <strong>🔑 Clave para el reto:</strong>
+          <strong>🔑 Estrategia para el laboratorio:</strong>
           <span id="lessonRule">Regla práctica.</span>
         </div>
       </div>
 
-      <button id="goToPracticeBtn" class="primary-btn">¡Entendido! Ir al Reto Práctico →</button>
+      <button id="goToPracticeBtn" class="primary-btn">Iniciar Laboratorio Interactivo →</button>
     </section>
 
-    <!-- VISTA 3: FASE 2 DEL TEMA (SIMULADOR PRÁCTICO) -->
+    <!-- =================================================================== -->
+    <!-- VISTA 3: FASE 2 DEL MÓDULO (LABORATORIO DINÁMICO ANTI-COPIA)        -->
+    <!-- =================================================================== -->
     <section id="challengeView" class="view">
       <div class="challenge-header">
         <button id="challengeBackBtn" class="icon-btn">← Salir</button>
-        <button id="reviewTheoryBtn" class="theory-btn">📖 Ver Teoría</button>
-        <span id="attemptsBadge" class="attempts-pill">Intentos: 3/3</span>
+        <button id="reviewTheoryBtn" class="theory-btn">📖 Teoría</button>
+        <span id="attemptsBadge" class="attempts-pill">∞ Intentos · #1</span>
       </div>
 
       <div class="goal-card">
-        <h3 id="challengeTitle">Título del Reto</h3>
+        <div class="goal-top-row">
+          <h3 id="challengeTitle">Título del Reto</h3>
+          <button id="newVariantBtn" class="mini-ghost-btn" title="Generar otra variante numérica">🎲 Nueva variante</button>
+        </div>
         <p id="challengeGoal">Descripción del objetivo.</p>
       </div>
 
       <div class="canvas-wrapper">
-        <canvas id="mathCanvas" width="360" height="250"></canvas>
+        <canvas id="mathCanvas" width="380" height="250"></canvas>
         <div class="legend-bar" id="canvasLegend">
           <span><i class="dot target"></i> Objetivo</span>
-          <span><i class="dot user"></i> Tu gráfica</span>
+          <span><i class="dot user"></i> Tu modelo</span>
         </div>
       </div>
 
       <div class="formula-box">
-        <span class="formula-label">Expresión matemática en tiempo real:</span>
+        <span class="formula-label">Representación en tiempo real:</span>
         <div id="liveFormula" class="formula-text">f(x) = 1x² + 0x + 0</div>
+      </div>
+
+      <!-- Tarjeta de Andamiaje Inteligente (aparece tras 2+ errores seguidos) -->
+      <div id="scaffoldingBox" class="scaffolding-card hidden">
+        <strong>🧭 Pista Contextual Inteligente:</strong>
+        <p id="scaffoldingText"></p>
       </div>
 
       <div id="slidersContainer" class="sliders-panel"></div>
 
-      <button id="verifyBtn" class="primary-btn">Verificar Respuesta</button>
+      <button id="verifyBtn" class="primary-btn">Verificar Solución</button>
     </section>
 
-    <!-- VISTA 4: PANEL DEL PROFESOR (AVANCE Y CREACIÓN DE RUTAS) -->
-    <section id="teacherView" class="view">
-      <div class="unit-banner teacher-banner">
-        <span class="dba-tag">Panel de Gestión Docente</span>
-        <h2>Seguimiento y Rutas Curriculares</h2>
-        <p>Monitorea el progreso de tus estudiantes y arma rutas o tareas con los módulos disponibles.</p>
+    <!-- =================================================================== -->
+    <!-- VISTA 3B: LABORATORIO ABIERTO (PRÁCTICA LIBRE Y PROYECCIÓN EN AULA) -->
+    <!-- =================================================================== -->
+    <section id="sandboxView" class="view">
+      <div class="challenge-header">
+        <button id="sandboxBackBtn" class="icon-btn">← Volver</button>
+        <span class="dba-pill">🧪 Laboratorio Abierto</span>
+        <button id="sandboxResetBtn" class="theory-btn">↺ Restablecer</button>
       </div>
 
-      <div class="role-tabs">
-        <button id="tabTeacherProgress" class="role-tab active">📊 Avance Estudiantes</button>
+      <div class="sandbox-toolbar">
+        <select id="sandboxSimSelect" class="text-input"></select>
+        <div class="projection-toggles">
+          <label class="toggle-chip">
+            <input type="checkbox" id="toggleGridCheck" checked /> Cuadrícula
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="toggleLabelsCheck" checked /> Etiquetas
+          </label>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper">
+        <canvas id="sandboxCanvas" width="380" height="260"></canvas>
+      </div>
+
+      <div class="formula-box">
+        <span class="formula-label">Exploración libre (sin metas ni impacto en XP):</span>
+        <div id="sandboxFormula" class="formula-text">f(x) = 1x² + 0x + 0</div>
+      </div>
+
+      <div id="sandboxSlidersContainer" class="sliders-panel"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VISTA 4: PANEL DOCENTE (ANALÍTICA, RADAR, MAPA MEN Y RUTAS)         -->
+    <!-- =================================================================== -->
+    <section id="teacherView" class="view wide-view">
+      <div class="unit-banner teacher-banner">
+        <div class="hero-top-row">
+          <span class="dba-tag">Panel Docente Multiplataforma</span>
+          <button id="teacherOpenSandboxBtn" class="icon-btn">🧪 Proyectar Lab Abierto</button>
+        </div>
+        <h2>Analítica Académica y Progresión Curricular MEN</h2>
+        <p>Monitorea dificultades del grupo en tiempo real, consulta equivalencias de calificación y gestiona rutas alineadas con los DBA.</p>
+      </div>
+
+      <div class="role-tabs three-cols">
+        <button id="tabTeacherProgress" class="role-tab active">📊 Analítica y Notas</button>
+        <button id="tabTeacherCurriculum" class="role-tab">🗺️ Mapa Curricular MEN</button>
         <button id="tabTeacherBuilder" class="role-tab">➕ Crear Ruta / Tarea</button>
       </div>
 
-      <!-- Subvista A: Avance de Estudiantes -->
+      <!-- SUBVISTA A: ANALÍTICA, RADAR DE DIFICULTADES Y TABLA EN VIVO -->
       <div id="teacherProgressPanel" class="teacher-panel">
-        <div class="kpi-row">
-          <div class="kpi-box">
-            <strong id="kpiTotalStudents">0</strong>
-            <span>Estudiantes</span>
+        <!-- Filtros y Buscador -->
+        <div class="filter-bar">
+          <input type="text" id="teacherSearchInput" class="text-input" placeholder="🔍 Buscar estudiante por nombre o usuario..." />
+          <select id="teacherGroupFilter" class="text-input">
+            <option value="ALL">Todos los grupos</option>
+          </select>
+          <select id="teacherRouteFilter" class="text-input">
+            <option value="ALL">Todas las rutas / tareas</option>
+          </select>
+          <label class="toggle-chip scale-toggle">
+            <input type="checkbox" id="colombianScaleToggle" checked /> Escala 1.0 - 5.0
+          </label>
+        </div>
+
+        <!-- Radar de Dificultades del Grupo -->
+        <div class="radar-card">
+          <div class="radar-header">
+            <h4>📡 Radar de Dificultades del Grupo</h4>
+            <span id="radarSampleLabel" class="route-badge">Grupo completo</span>
           </div>
-          <div class="kpi-box">
-            <strong id="kpiAvgProgress">0%</strong>
-            <span>Avance Prom.</span>
-          </div>
-          <div class="kpi-box">
-            <strong id="kpiTotalRoutes">0</strong>
-            <span>Rutas Activas</span>
+          <div class="radar-grid">
+            <div class="radar-item friction">
+              <span class="radar-tag">⚠️ Mayor fricción</span>
+              <strong id="radarHardestTopic">Sin datos suficientes</strong>
+              <small id="radarHardestStats">0 intentos · 0 pistas · 0 fallos chequeo</small>
+            </div>
+            <div class="radar-item mastery">
+              <span class="radar-tag">🏆 Mejor dominado</span>
+              <strong id="radarEasiestTopic">Sin datos suficientes</strong>
+              <small id="radarEasiestStats">0 estudiantes lo han completado</small>
+            </div>
+            <div class="radar-item kpi-mini">
+              <span class="radar-tag">📈 Promedio del filtro</span>
+              <strong id="kpiAvgProgress">0%</strong>
+              <small id="kpiTotalStudents">0 estudiantes activos</small>
+            </div>
           </div>
         </div>
 
-        <div class="sync-bar">
-          <button id="importStudentCodeBtn" class="icon-btn full-w">📥 Importar Código de Avance de Estudiante</button>
+        <!-- Tabla Panorámica en Vivo -->
+        <div class="table-scroll">
+          <table class="analytics-table">
+            <thead>
+              <tr>
+                <th>Estudiante</th>
+                <th>Grado / Grupo</th>
+                <th>Avance</th>
+                <th id="thGradeScale">Nota (1.0-5.0)</th>
+                <th>Insignias</th>
+                <th>Última conexión</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody"></tbody>
+          </table>
         </div>
-
-        <div id="studentsProgressList" class="students-list"></div>
       </div>
 
-      <!-- Subvista B: Creador de Rutas / Tareas -->
+      <!-- SUBVISTA B: MAPA DE PROGRESIÓN CURRICULAR MEN (6° A 11°) -->
+      <div id="teacherCurriculumPanel" class="teacher-panel hidden">
+        <div class="curriculum-controls">
+          <div class="grade-pills-bar" id="curriculumGradeTabs">
+            <button class="grade-chip active" data-grade="6°">6.º</button>
+            <button class="grade-chip" data-grade="7°">7.º</button>
+            <button class="grade-chip" data-grade="8°">8.º</button>
+            <button class="grade-chip" data-grade="9°">9.º</button>
+            <button class="grade-chip" data-grade="10°">10.º</button>
+            <button class="grade-chip" data-grade="11°">11.º</button>
+          </div>
+          <button id="assignGradeTramoBtn" class="primary-btn compact-btn">📌 Asignar simuladores de este grado como Tarea</button>
+        </div>
+
+        <div id="curriculumTimelineContainer" class="curriculum-timeline"></div>
+      </div>
+
+      <!-- SUBVISTA C: ARMADOR DE RUTAS CON TRAZABILIDAD DBA -->
       <div id="teacherBuilderPanel" class="teacher-panel hidden">
         <div class="auth-card">
-          <label class="input-label">Título de la Ruta o Tarea</label>
-          <input type="text" id="newRouteTitle" class="text-input" placeholder="Ej. Tarea 1: Refuerzo de Polinomios" />
+          <div class="two-col-fields">
+            <div class="field-group">
+              <label class="input-label">Título de la Ruta o Tarea</label>
+              <input type="text" id="newRouteTitle" class="text-input" placeholder="Ej. Taller 1: Funciones y Polinomios" />
+            </div>
 
-          <label class="input-label">Grado Destino</label>
-          <select id="newRouteGrade" class="text-input">
-            <option value="Todos">Todos los grados (6.º y 7.º)</option>
-            <option value="6.º">Solo Grado 6.º</option>
-            <option value="7.º">Solo Grado 7.º</option>
-          </select>
+            <div class="field-group">
+              <label class="input-label">Grado Destinatario</label>
+              <select id="newRouteGrade" class="text-input">
+                <option value="6°">6.º Grado</option>
+                <option value="7°">7.º Grado</option>
+                <option value="8°">8.º Grado</option>
+                <option value="9°">9.º Grado</option>
+                <option value="10°">10.º Grado</option>
+                <option value="11°">11.º Grado</option>
+              </select>
+            </div>
+          </div>
 
-          <label class="input-label">Enseñanza e Introducción de la Ruta</label>
-          <textarea id="newRouteIntro" class="text-input" rows="3" placeholder="Escribe una breve explicación conceptual que verán los estudiantes antes de iniciar esta ruta..."></textarea>
+          <div class="field-group">
+            <label class="input-label">Introducción Pedagógica de la Ruta</label>
+            <textarea id="newRouteIntro" class="text-input" rows="2" placeholder="Explica el objetivo conceptual que verán los estudiantes..."></textarea>
+          </div>
 
-          <label class="input-label">Selecciona los Temas Implementados a Incluir:</label>
+          <label class="input-label">Selecciona los Módulos (Trazabilidad Grado · DBA):</label>
           <div id="topicSelectorList" class="topic-checkbox-list"></div>
 
           <button id="saveNewRouteBtn" class="primary-btn">Publicar Ruta / Tarea</button>
@@ -211,13 +463,164 @@
       </div>
     </section>
 
-    <!-- Modal General -->
+    <!-- =================================================================== -->
+    <!-- VISTA 5: PANEL DE ADMINISTRACIÓN DE USUARIOS (ROL CREADOR)          -->
+    <!-- =================================================================== -->
+    <section id="creatorView" class="view wide-view">
+      <div class="unit-banner creator-banner">
+        <span class="dba-tag">Administración Central · Rol Creador</span>
+        <h2>Gestión de Usuarios, Grupos y Credenciales</h2>
+        <p>Crea cuentas individuales con control de rol, genera lotes completos por salón y administra el directorio activo.</p>
+      </div>
+
+      <div class="role-tabs three-cols">
+        <button id="tabCreatorSingle" class="role-tab active">👤 Creación Individual</button>
+        <button id="tabCreatorBatch" class="role-tab">📋 Creación por Lote</button>
+        <button id="tabCreatorDirectory" class="role-tab">🗂️ Directorio</button>
+      </div>
+
+      <!-- Subvista 1: Creación Individual con Control de Roles -->
+      <div id="creatorSinglePanel" class="teacher-panel">
+        <div class="auth-card">
+          <div class="two-col-fields">
+            <div class="field-group">
+              <label class="input-label">Rol del usuario</label>
+              <select id="adminNewRole" class="text-input">
+                <option value="student">Estudiante</option>
+                <option value="teacher">Docente</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="input-label">Nombre completo</label>
+              <input type="text" id="adminNewName" class="text-input" placeholder="Ej. Laura Gómez" />
+            </div>
+          </div>
+
+          <div class="two-col-fields">
+            <div class="field-group">
+              <label class="input-label">Usuario o correo</label>
+              <input type="text" id="adminNewUsername" class="text-input" placeholder="Ej. laura.gomez" />
+            </div>
+
+            <div class="field-group">
+              <label class="input-label">Contraseña inicial</label>
+              <input type="text" id="adminNewPass" class="text-input" value="1234" />
+            </div>
+          </div>
+
+          <div id="adminStudentFields" class="two-col-fields">
+            <div class="field-group">
+              <label class="input-label">Grado asignado</label>
+              <select id="adminNewGrade" class="text-input">
+                <option value="6°">6.º Grado</option>
+                <option value="7°">7.º Grado</option>
+                <option value="8°">8.º Grado</option>
+                <option value="9°">9.º Grado</option>
+                <option value="10°">10.º Grado</option>
+                <option value="11°">11.º Grado</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="input-label">Grupo / Salón</label>
+              <input type="text" id="adminNewGroup" class="text-input" placeholder="Ej. 802" />
+            </div>
+          </div>
+
+          <button id="adminCreateSingleBtn" class="primary-btn">Crear Usuario y Sincronizar</button>
+        </div>
+      </div>
+
+      <!-- Subvista 2: Creación Masiva por Lote -->
+      <div id="creatorBatchPanel" class="teacher-panel hidden">
+        <div class="auth-card">
+          <div class="two-col-fields">
+            <div class="field-group">
+              <label class="input-label">Grado del salón</label>
+              <select id="batchGradeSelect" class="text-input">
+                <option value="6°">6.º Grado</option>
+                <option value="7°">7.º Grado</option>
+                <option value="8°">8.º Grado</option>
+                <option value="9°">9.º Grado</option>
+                <option value="10°">10.º Grado</option>
+                <option value="11°">11.º Grado</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="input-label">Grupo / Salón</label>
+              <input type="text" id="batchGroupInput" class="text-input" placeholder="Ej. 701" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="input-label">Lista de nombres del salón (un estudiante por línea)</label>
+            <textarea id="batchNamesTextarea" class="text-input" rows="6" placeholder="Andrés Felipe Gómez&#10;Valentina Torres&#10;Santiago Morales&#10;Camila Andrea Rojas"></textarea>
+          </div>
+
+          <button id="adminCreateBatchBtn" class="primary-btn">Generar Usuarios del Lote</button>
+          <div id="batchResultBox" class="batch-result hidden"></div>
+        </div>
+      </div>
+
+      <!-- Subvista 3: Directorio de Mantenimiento -->
+      <div id="creatorDirectoryPanel" class="teacher-panel hidden">
+        <input type="text" id="directorySearchInput" class="text-input" placeholder="🔍 Filtrar usuarios por nombre, rol, grado o grupo..." />
+        <div id="directoryList" class="students-list"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 1: MICRO-CHEQUEO DE ARGUMENTACIÓN ("¿POR QUÉ FUNCIONÓ?")      -->
+    <!-- =================================================================== -->
+    <div id="microCheckModal" class="modal hidden">
+      <div class="modal-card wide-modal">
+        <div class="modal-icon">🧠</div>
+        <span class="dba-pill">Validación Conceptual</span>
+        <h3>¿Por qué funcionó tu solución?</h3>
+        <p id="microCheckQuestion">Pregunta conceptual adaptada al ejercicio resuelto.</p>
+        <div id="microCheckOptions" class="options-stack"></div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 2: VITRINA DE INSIGNIAS Y MEDALLAS                            -->
+    <!-- =================================================================== -->
+    <div id="badgesModal" class="modal hidden">
+      <div class="modal-card wide-modal">
+        <div class="modal-header-row">
+          <h3>🏅 Vitrina de Insignias</h3>
+          <button id="closeBadgesBtn" class="icon-btn">✕</button>
+        </div>
+        <p id="badgesSummaryText">Has desbloqueado 0 insignias.</p>
+        <div id="badgesGrid" class="badges-grid"></div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 3: FUNDAMENTO PEDAGÓGICO Y SEMIÓTICO (RAYMOND DUVAL / MEN)    -->
+    <!-- =================================================================== -->
+    <div id="pedagogyModal" class="modal hidden">
+      <div class="modal-card wide-modal left-align">
+        <div class="modal-header-row">
+          <h3>📘 Fundamento Pedagógico</h3>
+          <button id="closePedagogyBtn" class="icon-btn">✕</button>
+        </div>
+        <p><strong>1. Registros de Representación Semiótica (Raymond Duval):</strong> La comprensión matemática real surge cuando el estudiante coordina y convierte simultáneamente al menos dos registros (algebraico, gráfico, numérico o figural), observando en tiempo real cómo un cambio en los parámetros transforma el objeto matemático.</p>
+        <p><strong>2. Alineación Curricular MEN Colombia:</strong> Cada módulo articula los Derechos Básicos de Aprendizaje (DBA), los Estándares Básicos de Competencias (EBC) y los cinco pensamientos matemáticos (Variacional, Espacial, Métrico, Numérico y Aleatorio).</p>
+        <p><strong>3. Experimentación sin Penalización:</strong> Al eliminar el límite de vidas e incorporar generación dinámica de parámetros, el error se convierte en información diagnóstica guiada por pistas contextuales y validación argumentativa.</p>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 4: RETROALIMENTACIÓN GENERAL                                  -->
+    <!-- =================================================================== -->
     <div id="feedbackModal" class="modal hidden">
       <div class="modal-card">
         <div id="modalIcon" class="modal-icon">🎯</div>
         <h3 id="modalTitle">Título</h3>
         <p id="modalMessage">Mensaje</p>
-        <textarea id="modalCodeArea" class="text-input hidden" rows="3" placeholder="Pega aquí el código..."></textarea>
         <button id="modalActionBtn" class="primary-btn">Continuar</button>
       </div>
     </div>

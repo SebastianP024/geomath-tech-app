@@ -1,219 +1,1239 @@
-// Base de datos en tiempo real conectada a tu proyecto Firebase
+// =========================================================================
+// GEOMATH TECH v3.0 · AUTOR: JHOJAN SEBASTIAN PASACHOA
+// Sincronización en tiempo real con Firebase Realtime Database + Modo Offline
+// =========================================================================
 const FIREBASE_URL = "https://geomath-tech-app-default-rtdb.firebaseio.com";
-const TEACHER_PIN = "1234";
+const CREATOR_DEFAULT_USER = "sebastian";
+const CREATOR_DEFAULT_PASS = "1234";
+const TEACHER_DEFAULT_USER = "docente";
+const TEACHER_DEFAULT_PASS = "1234";
 
 // =========================================================================
-// 1. BANCO CURRICULAR DE TEMAS IMPLEMENTADOS (CADA UNO CON ENSEÑANZA + RETO)
+// 1. RETROALIMENTACIÓN SENSORIAL (SONIDO WEB AUDIO API + VIBRACIÓN HÁPTICA)
+// =========================================================================
+let isMuted = JSON.parse(localStorage.getItem("geomath_muted") || "false");
+let audioCtx = null;
+
+function playSound(type) {
+  if (isMuted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    const now = audioCtx.currentTime;
+    if (type === "snap") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(520, now);
+      gain.gain.setValueAtTime(0.04, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.start(now);
+      osc.stop(now + 0.05);
+    } else if (type === "success") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.09);
+      osc.frequency.setValueAtTime(783.99, now + 0.18);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.start(now);
+      osc.stop(now + 0.35);
+    } else if (type === "badge") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(587.33, now);
+      osc.frequency.setValueAtTime(880, now + 0.12);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      osc.start(now);
+      osc.stop(now + 0.45);
+    } else if (type === "hint") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.setValueAtTime(290, now + 0.1);
+      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.start(now);
+      osc.stop(now + 0.22);
+    }
+  } catch (e) {}
+}
+
+function triggerHaptic(pattern) {
+  if (!isMuted && navigator.vibrate) {
+    try { navigator.vibrate(pattern); } catch (e) {}
+  }
+}
+
+// =========================================================================
+// 2. BANCO CURRICULAR DBA (18 MÓDULOS · GRADOS 6° A 11° + SEMIÓTICA DUVAL)
 // =========================================================================
 const TOPIC_BANK = [
+  // -------------------- GRADO 6.° --------------------
   {
-    id: "poly_01",
-    dba: "DBA-7-08 · Polinomios",
-    grade: "7.º",
-    title: "Grado y Coeficientes de un Polinomio",
-    type: "polynomial",
+    id: "g6_prop_01",
+    grade: "6°",
+    dba: "DBA 6.° · Razones y Porcentajes",
+    thinking: "Pensamiento Numérico y Sistemas Numéricos",
+    duval: "Registro Fraccionario ↔ Registro Gráfico (Cuadrícula 10×10) ↔ Decimal",
+    title: "1. Proporcionalidad y Porcentaje Visual",
+    simType: "proportion_grid",
     xp: 50,
     lesson: {
-      subtitle: "Cómo los números 'a' y 'c' transforman una parábola",
-      explanation: "Un polinomio cuadrático tiene la forma f(x) = ax² + bx + c. El coeficiente 'a' decide qué tan abierta o cerrada es la curva (si es positivo abre hacia arriba; si es negativo, hacia abajo). El término independiente 'c' sube o baja toda la gráfica sobre el eje vertical Y.",
-      example: "Si tenemos f(x) = 1x² + 0x - 2, el número -2 al final indica que la curva cruzará el eje Y exactamente en el punto (0, -2).",
-      rule: "Observa primero dónde corta la curva verde el eje vertical Y (ese es el valor de 'c') y luego ajusta la apertura con 'a'."
+      subtitle: "Equivalencia entre razones, fracciones y porcentajes sobre 100",
+      explanation: "Un porcentaje expresa una razón cuyo consecuente es 100. Al representar una fracción sobre una cuadrícula de 100 unidades iguales, visualizamos directamente la proporción respecto al todo.",
+      example: "La razón 3 de cada 5 (3/5) se amplifica multiplicando por 20: 60/100, lo que equivale al 60% o 0.60.",
+      rule: "Convierte la razón dada a una fracción con denominador 100 para sombrear los cuadros exactos."
     },
-    goal: "Ajusta 'a' y 'c' para que tu parábola azul coincida exactamente con la curva objetivo verde.",
-    sliders: [
-      { id: "a", label: "Coeficiente cuadrático (a)", min: -2, max: 3, step: 0.5, initial: 2 },
-      { id: "b", label: "Coeficiente lineal (b)", min: -4, max: 4, step: 1, initial: 0 },
-      { id: "c", label: "Término independiente (c)", min: -4, max: 4, step: 1, initial: 1 }
-    ],
-    target: { a: 1, b: 0, c: -2 },
-    hintLow: "Fíjate en el punto más bajo de la curva verde: corta el eje Y en -2 (c = -2) y su apertura es a = 1.",
-    successText: "¡Excelente! Comprendiste el efecto visual del coeficiente principal 'a' y del término independiente 'c'."
+    generateChallenge() {
+      const cases = [
+        { frac: "1/4", pct: 25, explain: "1 ÷ 4 = 0.25, que corresponde a 25 de 100 unidades." },
+        { frac: "2/5", pct: 40, explain: "2 ÷ 5 = 0.40, equivalente a 40 de 100 unidades." },
+        { frac: "3/5", pct: 60, explain: "3 ÷ 5 = 0.60, equivalente a 60 de 100 unidades." },
+        { frac: "3/4", pct: 75, explain: "3 ÷ 4 = 0.75, equivalente a 75 de 100 unidades." },
+        { frac: "4/5", pct: 80, explain: "4 ÷ 5 = 0.80, equivalente a 80 de 100 unidades." }
+      ];
+      const pick = cases[Math.floor(Math.random() * cases.length)];
+      return {
+        targetPct: pick.pct,
+        goal: `Representa en la cuadrícula el porcentaje equivalente a la razón ${pick.frac}.`,
+        sliders: [{ id: "pct", label: "Porcentaje seleccionado (%)", min: 5, max: 100, step: 5, initial: 10 }],
+        smartHint(params) {
+          return params.pct < pick.pct
+            ? `Tu selección (${params.pct}%) es menor que ${pick.frac}. ${pick.explain}`
+            : `Te pasaste (${params.pct}%). ${pick.explain}`;
+        },
+        microCheck: {
+          question: `¿Por qué ${pick.frac} equivale exactamente al ${pick.pct}%?`,
+          options: [
+            `Porque al amplificar ${pick.frac} a denominador 100 se obtiene ${pick.pct}/100`,
+            `Porque se suma 100 al numerador y al denominador de ${pick.frac}`,
+            `Porque todos los porcentajes son siempre múltiplos de 3`
+          ],
+          correctIdx: 0
+        }
+      };
+    }
   },
   {
-    id: "poly_02",
-    dba: "DBA-7-08 · Polinomios",
-    title: "Reducción de Términos Semejantes",
-    type: "polynomial",
-    xp: 60,
+    id: "g6_tri_01",
+    grade: "6°",
+    dba: "DBA 6.° · Área de Polígonos",
+    thinking: "Pensamiento Espacial y Sistemas Geométricos",
+    duval: "Registro Figural (Triángulo) ↔ Registro Métrico-Algebraico (A = b·h/2)",
+    title: "2. Área Dinámica del Triángulo",
+    simType: "geometry_triangle",
+    xp: 55,
     lesson: {
-      subtitle: "Agrupar letras iguales y aplicar la ley de signos",
-      explanation: "Para simplificar un polinomio, solo podemos sumar o restar términos que tengan exactamente la misma variable y exponente. Cuando el término cuadrático vale cero (a = 0), el polinomio se convierte en una línea recta: f(x) = bx + c.",
-      example: "En la expresión (3x - 5x) + (4 - 1): agrupamos las 'x' → 3x - 5x = -2x, y los números solos → 4 - 1 = +3. El resultado es f(x) = -2x + 3.",
-      rule: "Si el coeficiente cuadrático es 0 (a = 0), la gráfica será una línea recta con inclinación 'b'."
+      subtitle: "Invarianza del área ante cambios de base y altura",
+      explanation: "El área de un triángulo equivale a la mitad del producto de su base por su altura perpendicular: A = (b × h) / 2. Múltiples triángulos de distinta forma pueden conservar exactamente la misma superficie.",
+      example: "Si buscamos un área de 15 cm², necesitamos que b × h = 30 (por ejemplo, b = 6 cm y h = 5 cm).",
+      rule: "Multiplica el área objetivo por 2 y busca dos dimensiones (base y altura) cuyo producto dé ese valor."
     },
-    goal: "Simplifica (3x - 5x) + (4 - 1) y ajusta 'a', 'b' y 'c' para graficar el polinomio resultante.",
-    sliders: [
-      { id: "a", label: "Término cuadrático (a)", min: -2, max: 2, step: 1, initial: 1 },
-      { id: "b", label: "Término lineal (b)", min: -5, max: 5, step: 1, initial: 2 },
-      { id: "c", label: "Término independiente (c)", min: -5, max: 5, step: 1, initial: 0 }
-    ],
-    target: { a: 0, b: -2, c: 3 },
-    hintLow: "Al simplificar (3x - 5x) + (4 - 1) no queda ningún término con x² (a = 0), queda b = -2 y c = 3.",
-    successText: "¡Muy bien! Redujiste términos semejantes y representaste f(x) = -2x + 3 como una función lineal decreciente."
+    generateChallenge() {
+      const targets = [12, 15, 18, 20, 24];
+      const targetArea = targets[Math.floor(Math.random() * targets.length)];
+      return {
+        targetArea,
+        goal: `Construye un triángulo cuya superficie sea exactamente ${targetArea} cm².`,
+        sliders: [
+          { id: "base", label: "Base (b) en cm", min: 2, max: 12, step: 1, initial: 4 },
+          { id: "height", label: "Altura (h) en cm", min: 2, max: 12, step: 1, initial: 3 }
+        ],
+        smartHint(params) {
+          const cur = (params.base * params.height) / 2;
+          return cur < targetArea
+            ? `Tu área actual es ${cur} cm² (falta superficie). Aumenta la base o la altura hasta que b × h = ${targetArea * 2}.`
+            : `Tu área actual es ${cur} cm² (excede ${targetArea} cm²). Reduce la base o la altura para que b × h = ${targetArea * 2}.`;
+        },
+        microCheck: {
+          question: `Si duplicas la base de tu triángulo manteniendo constante la altura, ¿qué ocurre con el área de ${targetArea} cm²?`,
+          options: [
+            `Se duplica a ${targetArea * 2} cm², porque el área es directamente proporcional a la base`,
+            `Permanece igual en ${targetArea} cm²`,
+            `Se reduce a la mitad (${targetArea / 2} cm²)`
+          ],
+          correctIdx: 0
+        }
+      };
+    }
   },
   {
-    id: "poly_03",
-    dba: "DBA-7-09 · Raíces f(x)=0",
-    title: "Raíces y Cortes con el Eje X",
-    type: "polynomial",
-    xp: 75,
-    lesson: {
-      subtitle: "¿Dónde vale cero un polinomio?",
-      explanation: "Las raíces (o ceros) de un polinomio son los valores de 'x' donde la gráfica cruza el eje horizontal X, es decir, donde f(x) = 0.",
-      example: "En f(x) = x² - 4, si reemplazamos x = 2 obtenemos 2² - 4 = 0. Si reemplazamos x = -2 obtenemos (-2)² - 4 = 0. Por eso sus raíces son -2 y 2.",
-      rule: "Busca que la parábola pase justo encima de los dos puntos rojos marcados en x = -2 y x = 2."
-    },
-    goal: "Ajusta los coeficientes para que la parábola corte el eje X exactamente en x = -2 y x = 2.",
-    sliders: [
-      { id: "a", label: "Coeficiente (a)", min: -2, max: 2, step: 0.5, initial: 0.5 },
-      { id: "b", label: "Coeficiente (b)", min: -3, max: 3, step: 1, initial: 1 },
-      { id: "c", label: "Término independiente (c)", min: -5, max: 2, step: 1, initial: -1 }
-    ],
-    target: { a: 1, b: 0, c: -4 },
-    hintLow: "Para que f(2) = 0 con a = 1 y b = 0, necesitas que 1(2)² + c = 0, por lo tanto c = -4.",
-    successText: "¡Logrado! Identificaste visual y algebraicamente las raíces x = -2 y x = 2 de f(x) = x² - 4."
-  },
-  {
-    id: "lin_01",
-    dba: "DBA-7-07 · Variación Lineal",
-    title: "Pendiente e Intercepto en la Recta",
-    type: "polynomial",
-    xp: 60,
-    lesson: {
-      subtitle: "Razón de cambio constante en fenómenos cotidianos",
-      explanation: "Una función lineal f(x) = bx + c modela situaciones donde algo aumenta o disminuye a ritmo constante. 'b' es la pendiente (cuánto sube Y por cada paso en X) y 'c' es el valor inicial cuando x = 0.",
-      example: "Si un taxi cobra $2 de banderazo inicial (c = 2) y $1 por cada kilómetro (b = 1), la función es f(x) = 1x + 2.",
-      rule: "Mantén a = 0 para trabajar con una recta, ubica el inicio en 'c' y ajusta la inclinación con 'b'."
-    },
-    goal: "Construye una recta que inicie en y = -1 cuando x = 0, y suba 2 unidades en Y por cada unidad en X.",
-    sliders: [
-      { id: "a", label: "Curvatura (a)", min: -1, max: 1, step: 1, initial: 0 },
-      { id: "b", label: "Pendiente (b)", min: -4, max: 4, step: 1, initial: 1 },
-      { id: "c", label: "Intercepto inicial (c)", min: -4, max: 4, step: 1, initial: 1 }
-    ],
-    target: { a: 0, b: 2, c: -1 },
-    hintLow: "Como es una recta, a = 0. Si inicia en -1, c = -1; si sube 2 por cada unidad, la pendiente es b = 2.",
-    successText: "¡Perfecto! Modelaste la función lineal f(x) = 2x - 1 interpretando su pendiente e intercepto."
-  },
-  {
-    id: "geo_tri_01",
-    dba: "DBA-6-04 · Geometría",
-    title: "Área Dinámica del Triángulo",
-    type: "geometry_triangle",
-    xp: 50,
-    lesson: {
-      subtitle: "Relación entre la base, la altura y la superficie",
-      explanation: "Todo triángulo ocupa exactamente la mitad del área de un rectángulo con su misma base y altura. Por eso su área se calcula multiplicando la base (b) por la altura perpendicular (h) y dividiendo entre 2.",
-      example: "Si un triángulo tiene base b = 6 cm y altura h = 4 cm, su área es (6 × 4) / 2 = 24 / 2 = 12 cm².",
-      rule: "Área = (Base × Altura) ÷ 2. Si buscas un área de 15 cm², necesitas que Base × Altura sea igual a 30."
-    },
-    goal: "Manipula la base (b) y la altura (h) hasta construir un triángulo con un área exacta de 15 cm².",
-    sliders: [
-      { id: "base", label: "Base (b) en cm", min: 2, max: 10, step: 1, initial: 4 },
-      { id: "height", label: "Altura (h) en cm", min: 2, max: 10, step: 1, initial: 3 }
-    ],
-    targetArea: 15,
-    hintLow: "Prueba combinaciones donde b × h = 30, por ejemplo: base = 6 cm y altura = 5 cm (30 ÷ 2 = 15 cm²).",
-    successText: "¡Correcto! Comprobaste que distintas combinaciones de base y altura pueden generar un área de 15 cm²."
-  },
-  {
-    id: "geo_rect_01",
-    dba: "DBA-6-05 · Perímetro y Área",
-    title: "Perímetro vs. Área en Rectángulos",
-    type: "geometry_rect",
+    id: "g6_rect_01",
+    grade: "6°",
+    dba: "DBA 6.° · Perímetro y Área",
+    thinking: "Pensamiento Métrico y Sistemas de Medidas",
+    duval: "Registro Geométrico ↔ Registro Numérico-Ecuacional (P y A)",
+    title: "3. Perímetro vs. Área en Rectángulos",
+    simType: "geometry_rect",
     xp: 65,
     lesson: {
-      subtitle: "Diferenciar el contorno (perímetro) de la superficie (área)",
-      explanation: "El perímetro es la suma de los cuatro lados del rectángulo: P = 2b + 2h. El área es el espacio interior: A = b × h. Dos rectángulos pueden tener la misma área pero diferente perímetro.",
-      example: "Un rectángulo de base 6 cm y altura 4 cm tiene Área = 24 cm² y Perímetro = 2(6) + 2(4) = 20 cm.",
-      rule: "Busca dos números que multiplicados den 24 (Área) y sumados den 10 (la mitad del Perímetro 20)."
+      subtitle: "Diferenciación entre contorno lineal (P) y superficie interior (A)",
+      explanation: "El perímetro es la longitud total del borde (P = 2b + 2h), mientras que el área mide el espacio interior (A = b × h). Dos rectángulos pueden tener igual perímetro pero diferente área.",
+      example: "Con b = 6 cm y h = 4 cm: Área = 24 cm² y Perímetro = 2(6) + 2(4) = 20 cm.",
+      rule: "Busca dos medidas que sumen la mitad del perímetro pedido y multiplicadas den el área objetivo."
     },
-    goal: "Construye un rectángulo que tenga simultáneamente Área = 24 cm² y Perímetro = 20 cm.",
-    sliders: [
-      { id: "base", label: "Base (b) en cm", min: 2, max: 12, step: 1, initial: 3 },
-      { id: "height", label: "Altura (h) en cm", min: 2, max: 10, step: 1, initial: 3 }
-    ],
-    targetArea: 24,
-    targetPerimeter: 20,
-    hintLow: "Necesitas que b × h = 24 y que 2b + 2h = 20. Prueba con b = 6 cm y h = 4 cm.",
-    successText: "¡Excelente! Lograste equilibrar tanto el contorno (20 cm) como la superficie interior (24 cm²)."
+    generateChallenge() {
+      const pairs = [
+        { b: 5, h: 3 },
+        { b: 6, h: 4 },
+        { b: 7, h: 3 },
+        { b: 8, h: 4 }
+      ];
+      const pick = pairs[Math.floor(Math.random() * pairs.length)];
+      const targetArea = pick.b * pick.h;
+      const targetPerimeter = 2 * pick.b + 2 * pick.h;
+      return {
+        targetArea,
+        targetPerimeter,
+        goal: `Construye un rectángulo con Área = ${targetArea} cm² y Perímetro = ${targetPerimeter} cm.`,
+        sliders: [
+          { id: "base", label: "Base (b) en cm", min: 2, max: 12, step: 1, initial: 2 },
+          { id: "height", label: "Altura (h) en cm", min: 2, max: 10, step: 1, initial: 2 }
+        ],
+        smartHint(params) {
+          const a = params.base * params.height;
+          const p = 2 * params.base + 2 * params.height;
+          return `Tienes Área = ${a} cm² y Perímetro = ${p} cm. Necesitas dos lados que sumen ${targetPerimeter / 2} cm y multiplicados den ${targetArea}.`;
+        },
+        microCheck: {
+          question: `¿Por qué el perímetro (${targetPerimeter} cm) se mide en cm y el área (${targetArea} cm²) en cm²?`,
+          options: [
+            `Porque el perímetro suma longitudes lineales (1D) y el área multiplica dos dimensiones (2D)`,
+            `Porque el área siempre debe ser un número mayor que el perímetro`,
+            `Porque los rectángulos tienen 4 ángulos rectos`
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
+
+  // -------------------- GRADO 7.° --------------------
+  {
+    id: "g7_eq_01",
+    grade: "7°",
+    dba: "DBA 7.° · Ecuaciones Lineales en Enteros",
+    thinking: "Pensamiento Variacional y Sistemas Algebraicos",
+    duval: "Registro Algebraico (ax + b = c) ↔ Modelo Analógico (Balanza en Equilibrio)",
+    title: "1. Equilibrio en Ecuaciones de Primer Grado",
+    simType: "equation_balance",
+    xp: 60,
+    lesson: {
+      subtitle: "Propiedad uniforme de la igualdad mediante operaciones inversas",
+      explanation: "Una ecuación ax + b = c establece una equivalencia entre dos miembros. Para despejar 'x', aplicamos la operación inversa del término constante 'b' y dividimos entre el coeficiente 'a'.",
+      example: "En 2x + 3 = 11: restamos 3 (2x = 8) y dividimos entre 2 (x = 4).",
+      rule: "Desliza el valor de 'x' hasta que el plato izquierdo iguale exactamente al plato derecho."
+    },
+    generateChallenge() {
+      const a = [2, 3][Math.floor(Math.random() * 2)];
+      const targetX = [2, 3, 4, 5, 6][Math.floor(Math.random() * 5)];
+      const b = [-4, -2, 3, 5][Math.floor(Math.random() * 4)];
+      const targetC = a * targetX + b;
+      const signB = b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
+      return {
+        coefA: a,
+        constB: b,
+        targetC,
+        targetX,
+        goal: `Equilibra la balanza resolviendo la ecuación: ${a}x ${signB} = ${targetC}.`,
+        sliders: [{ id: "x", label: "Valor de la incógnita (x)", min: 0, max: 10, step: 1, initial: 1 }],
+        smartHint(params) {
+          const left = a * params.x + b;
+          return left < targetC
+            ? `Con x = ${params.x}, el lado izquierdo vale ${left} (menor que ${targetC}). Aumenta el valor de x.`
+            : `Con x = ${params.x}, el lado izquierdo vale ${left} (mayor que ${targetC}). Disminuye el valor de x.`;
+        },
+        microCheck: {
+          question: `En la ecuación ${a}x ${signB} = ${targetC}, ¿cuál es el primer paso algebraico correcto para despejar x?`,
+          options: [
+            `Aplicar la operación inversa de ${signB} en ambos lados de la igualdad`,
+            `Dividir ${targetC} entre ${a} antes de mover ${signB}`,
+            `Sumar ${a} + ${b} para obtener (${a + b})x`
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
+  {
+    id: "g7_lin_01",
+    grade: "7°",
+    dba: "DBA 7.° · Variación Lineal",
+    thinking: "Pensamiento Variacional y Sistemas Algebraicos",
+    duval: "Registro Algebraico f(x) = bx + c ↔ Registro Cartesiano (Recta)",
+    title: "2. Pendiente e Intercepto en la Recta",
+    simType: "polynomial",
+    xp: 65,
+    lesson: {
+      subtitle: "Razón de cambio constante y punto de corte vertical",
+      explanation: "En una relación lineal f(x) = bx + c (con a = 0), 'b' es la pendiente (cuánto varía Y por cada unidad que avanza X) y 'c' es el valor inicial donde la recta corta el eje Y.",
+      example: "f(x) = 2x - 1 cruza el eje Y en (0, -1) y sube 2 unidades por cada paso a la derecha.",
+      rule: "Mantén a = 0 para trabajar con una línea recta, fija 'c' en el corte con Y y ajusta 'b'."
+    },
+    generateChallenge() {
+      const bOpts = [-3, -2, 2, 3];
+      const cOpts = [-2, -1, 1, 2];
+      const tb = bOpts[Math.floor(Math.random() * bOpts.length)];
+      const tc = cOpts[Math.floor(Math.random() * cOpts.length)];
+      return {
+        target: { a: 0, b: tb, c: tc },
+        goal: `Construye una recta (a = 0) con pendiente b = ${tb} e intercepto c = ${tc}.`,
+        sliders: [
+          { id: "a", label: "Curvatura (a)", min: -1, max: 1, step: 1, initial: 0 },
+          { id: "b", label: "Pendiente (b)", min: -4, max: 4, step: 1, initial: 1 },
+          { id: "c", label: "Intercepto (c)", min: -4, max: 4, step: 1, initial: 0 }
+        ],
+        smartHint(params) {
+          if (params.a !== 0) return "Recuerda dejar a = 0 para que la gráfica sea una línea recta y no una parábola.";
+          if (params.c !== tc) return `Tu recta corta el eje Y en ${params.c}, pero la meta verde lo corta en c = ${tc}.`;
+          return `El corte en Y es correcto, pero ajusta la inclinación (pendiente b) hasta llegar a ${tb}.`;
+        },
+        microCheck: {
+          question: `¿Qué indica el signo ${tb > 0 ? "positivo" : "negativo"} de la pendiente b = ${tb} en la gráfica?`,
+          options: [
+            tb > 0
+              ? "Que la función es creciente: al aumentar x, el valor de y también aumenta"
+              : "Que la función es decreciente: al aumentar x, el valor de y disminuye",
+            "Que la recta nunca corta el eje vertical Y",
+            "Que la gráfica tiene forma de parábola"
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
+  {
+    id: "g7_stat_01",
+    grade: "7°",
+    dba: "DBA 7.° · Medidas de Tendencia Central",
+    thinking: "Pensamiento Aleatorio y Sistemas de Datos",
+    duval: "Registro Tabular/Datos ↔ Registro Gráfico (Barras) ↔ Estadístico (x̄, Me, Mo)",
+    title: "3. Media, Mediana y Valores Atípicos",
+    simType: "statistics_central",
+    xp: 70,
+    lesson: {
+      subtitle: "Sensibilidad del promedio frente a datos extremos",
+      explanation: "La media aritmética (promedio) suma todos los datos y divide entre el total, por lo que es muy sensible a valores atípicos. La mediana es el dato central ordenado y resiste mejor los valores extremos.",
+      example: "En el conjunto [4, 5, 5, 6, 10], la mediana es 5 y la media es (4+5+5+6+10)/5 = 6.0.",
+      rule: "Manipula el quinto dato (dato atípico X₅) y observa cómo desplaza la línea de la media."
+    },
+    generateChallenge() {
+      const baseData = [4, 6, 6, 8];
+      const targetMeans = [6, 7, 8, 9];
+      const targetMean = targetMeans[Math.floor(Math.random() * targetMeans.length)];
+      const neededX5 = targetMean * 5 - baseData.reduce((a, b) => a + b, 0);
+      return {
+        baseData,
+        targetMean,
+        goal: `Con los datos fijos [4, 6, 6, 8], ajusta el quinto dato (X₅) para que la Media Aritmética sea exactamente ${targetMean}.0.`,
+        sliders: [{ id: "x5", label: "Quinto dato (X₅)", min: 2, max: 26, step: 1, initial: 6 }],
+        smartHint(params) {
+          const sum = baseData.reduce((a, b) => a + b, 0) + params.x5;
+          const curMean = sum / 5;
+          return `Con X₅ = ${params.x5}, la suma es ${sum} y la media es ${curMean.toFixed(1)}. Necesitas que los 5 datos sumen ${targetMean * 5}.`;
+        },
+        microCheck: {
+          question: `Cuando aumentaste X₅ hasta ${neededX5} para lograr media ${targetMean}.0, ¿qué pasó con la Mediana de [4, 6, 6, 8, ${neededX5}]?`,
+          options: [
+            "Se mantuvo estable en 6, porque la mediana depende de la posición central y no del valor extremo",
+            `Cambió automáticamente a ${targetMean}.0 igual que la media`,
+            "Se volvió menor que 4"
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
+
+  // -------------------- GRADO 8.° --------------------
+  {
+    id: "g8_poly_01",
+    grade: "8°",
+    dba: "DBA 8.° · Expresiones Algebraicas y Polinomios",
+    thinking: "Pensamiento Variacional y Sistemas Algebraicos",
+    duval: "Registro Simbólico (Reducción) ↔ Registro Gráfico Cartesiano",
+    title: "1. Reducción de Términos Semejantes",
+    simType: "polynomial",
+    xp: 65,
+    lesson: {
+      subtitle: "Simplificación de expresiones polinómicas y ley de signos",
+      explanation: "Dos términos son semejantes cuando poseen exactamente la misma parte literal y exponente. Al simplificar, se suman algebraicamente sus coeficientes.",
+      example: "En (4x - 6x) + (5 - 2): agrupamos las x → -2x y los independientes → +3, resultando f(x) = -2x + 3 (con a = 0).",
+      rule: "Reduce primero los términos en x² (a), luego en x (b) y finalmente los independientes (c)."
+    },
+    generateChallenge() {
+      const cases = [
+        { expr: "(3x - 5x) + (4 - 1)", a: 0, b: -2, c: 3 },
+        { expr: "(5x - 2x) + (1 - 3)", a: 0, b: 3, c: -2 },
+        { expr: "(2x² - x²) + (3 - 5)", a: 1, b: 0, c: -2 },
+        { expr: "(x² - 2x²) + (2 + 1)", a: -1, b: 0, c: 3 }
+      ];
+      const pick = cases[Math.floor(Math.random() * cases.length)];
+      return {
+        target: { a: pick.a, b: pick.b, c: pick.c },
+        goal: `Reduce la expresión ${pick.expr} y ajusta a, b y c para graficar el polinomio simplificado.`,
+        sliders: [
+          { id: "a", label: "Coeficiente x² (a)", min: -2, max: 2, step: 1, initial: 1 },
+          { id: "b", label: "Coeficiente x (b)", min: -5, max: 5, step: 1, initial: 1 },
+          { id: "c", label: "Término independiente (c)", min: -5, max: 5, step: 1, initial: 0 }
+        ],
+        smartHint(params) {
+          if (params.a !== pick.a) return `Revisa el coeficiente cuadrático: al reducir ${pick.expr}, el coeficiente de x² es a = ${pick.a}.`;
+          if (params.b !== pick.b) return `Revisa los términos lineales en x: su suma da b = ${pick.b}.`;
+          return `Revisa los números independientes: su operación da c = ${pick.c}.`;
+        },
+        microCheck: {
+          question: `¿Por qué en álgebra no se pueden sumar directamente 3x² + 3x en un solo término 6x³?`,
+          options: [
+            "Porque no son términos semejantes: tienen distinto exponente en la variable x",
+            "Porque el número 3 es impar",
+            "Porque solo se pueden sumar términos negativos"
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
+  {
+    id: "g8_poly_02",
+    grade: "8°",
+    dba: "DBA 8.° · Operaciones entre Polinomios",
+    thinking: "Pensamiento Variacional y Sistemas Algebraicos",
+    duval: "Registro Algebraico P(x) + Q(x) ↔ Registro Gráfico Superpuesto",
+    title: "2. Adición de Polinomios",
+    simType: "polynomial",
+    xp: 75,
+    lesson: {
+      subtitle: "Suma algebraica término a término entre P(x) y Q(x)",
+      explanation: "Para hallar (P + Q)(x), sumamos los coeficientes de los términos del mismo grado: (a₁ + a₂)x² + (b₁ + b₂)x + (c₁ + c₂).",
+      example: "Si P(x) = 2x² + 3x - 1 y Q(x) = -x² - x + 4, entonces (P + Q)(x) = 1x² + 2x + 3.",
+      rule: "Calcula cada coeficiente resultante sumando por grado y ajusta los deslizadores."
+    },
+    generateChallenge() {
+      const variants = [
+        { p: "2x² + 3x - 1", q: "-x² - x + 4", target: { a: 1, b: 2, c: 3 } },
+        { p: "x² - 2x + 3", q: "x² + 4x - 2", target: { a: 2, b: 2, c: 1 } },
+        { p: "-2x² + x + 2", q: "x² - 3x + 1", target: { a: -1, b: -2, c: 3 } }
+      ];
+      const pick = variants[Math.floor(Math.random() * variants.length)];
+      return {
+        target: pick.target,
+        goal: `Dados P(x) = ${pick.p} y Q(x) = ${pick.q}, grafica el polinomio suma (P + Q)(x).`,
+        sliders: [
+          { id: "a", label: "Coeficiente x² (a)", min: -3, max: 3, step: 1, initial: 0 },
+          { id: "b", label: "Coeficiente x (b)", min: -4, max: 4, step: 1, initial: 0 },
+          { id: "c", label: "Término independiente (c)", min: -4, max: 5, step: 1, initial: 0 }
+        ],
+        smartHint(params) {
+          if (params.a !== pick.target.a) return `Suma los coeficientes de x² en P(x) y Q(x): el resultado es a = ${pick.target.a}.`;
+          if (params.b !== pick.target.b) return `Suma los coeficientes de x en P(x) y Q(x): el resultado es b = ${pick.target.b}.`;
+          return `Suma los términos independientes: el resultado es c = ${pick.target.c}.`;
+        },
+        microCheck: {
+          question: `Al sumar dos polinomios cuadráticos P(x) y Q(x), ¿puede el grado del polinomio resultante ser mayor que 2?`,
+          options: [
+            "No, al sumar términos semejantes se conserva el exponente; el grado máximo sigue siendo 2",
+            "Sí, siempre pasa a ser grado 4 (x⁴)",
+            "Solo si todos los coeficientes son negativos"
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
+  {
+    id: "g8_prob_01",
+    grade: "8°",
+    dba: "DBA 8.° · Probabilidad Teórica vs. Experimental",
+    thinking: "Pensamiento Aleatorio y Sistemas de Datos",
+    duval: "Registro Fraccionario P(A) ↔ Simulación Estocástica (Frecuencia Relativa)",
+    title: "3. Probabilidad Experimental vs. Teórica",
+    simType: "probability_wheel",
+    xp: 75,
+    lesson: {
+      subtitle: "Ley de los Grandes Números en experimentos aleatorios",
+      explanation: "La probabilidad teórica de un evento favorable es P(A) = Casos favorables / Casos posibles. Al repetir un experimento muchas veces (N ensayos), la frecuencia relativa experimental converge hacia la probabilidad teórica.",
+      example: "En una ruleta con 2 sectores favorables de 8 (2/8 = 25%), con pocos giros el resultado varía, pero con 200+ giros se estabiliza cerca del 25%.",
+      rule: "Configura los sectores favorables para igualar la probabilidad teórica pedida y aumenta los ensayos."
+    },
+    generateChallenge() {
+      const cases = [
+        { fav: 2, total: 8, pct: 25, label: "1/4 (25%)" },
+        { fav: 4, total: 8, pct: 50, label: "1/2 (50%)" },
+        { fav: 6, total: 8, pct: 75, label: "3/4 (75%)" }
+      ];
+      const pick = cases[Math.floor(Math.random() * cases.length)];
+      return {
+        totalSectors: 8,
+        targetFav: pick.fav,
+        minTrials: 150,
+        goal: `Configura la ruleta de 8 sectores para que la probabilidad teórica sea ${pick.label} y simula al menos 150 ensayos.`,
+        sliders: [
+          { id: "fav", label: "Sectores favorables (de 8)", min: 1, max: 7, step: 1, initial: 1 },
+          { id: "trials", label: "Número de ensayos (N)", min: 10, max: 300, step: 10, initial: 20 }
+        ],
+        smartHint(params) {
+          if (params.fav !== pick.fav) return `Para obtener ${pick.label} en una ruleta de 8 partes, necesitas ${pick.fav} sectores favorables.`;
+          return `La probabilidad teórica es correcta, pero aumenta los ensayos (N ≥ 150) para observar la convergencia.`;
+        },
+        microCheck: {
+          question: "¿Qué demuestra la Ley de los Grandes Números al aumentar el número de ensayos a 200 o 300?",
+          options: [
+            "Que la frecuencia relativa experimental se aproxima cada vez más a la probabilidad teórica",
+            "Que en los siguientes 10 giros obligatoriamente saldrá el evento contrario",
+            "Que la probabilidad teórica cambia según cuántos giros hagamos"
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
+
+  // -------------------- GRADO 9.° --------------------
+  {
+    id: "g9_quad_01",
+    grade: "9°",
+    dba: "DBA 9.° · Función Cuadrática y Parámetros",
+    thinking: "Pensamiento Variacional y Sistemas Algebraicos",
+    duval: "Registro Algebraico f(x) = ax² + bx + c ↔ Registro Gráfico (Parábola)",
+    title: "1. Concavidad y Vértice de la Parábola",
+    simType: "polynomial",
+    xp: 70,
+    lesson: {
+      subtitle: "Transformaciones gráficas mediante 'a' y 'c'",
+      explanation: "En la función cuadrática f(x) = ax² + bx + c, el signo de 'a' determina la concavidad (a > 0 hacia arriba, a < 0 hacia abajo) y su valor absoluto controla la apertura. Cuando b = 0, el vértice se ubica en (0, c).",
+      example: "f(x) = -1x² + 3 abre hacia abajo y tiene su punto máximo en (0, 3).",
+      rule: "Observa el vértice y la orientación de la curva verde para deducir 'c' y 'a'."
+    },
+    generateChallenge() {
+      const variants = [
+        { a: 1, b: 0, c: -3 },
+        { a: -1, b: 0, c: 3 },
+        { a: 2, b: 0, c: -2 },
+        { a: -1.5, b: 0, c: 4 }
+      ];
+      const pick = variants[Math.floor(Math.random() * variants.length)];
+      return {
+        target: pick,
+        goal: `Ajusta 'a' y 'c' para superponer tu parábola azul sobre la curva objetivo verde.`,
+        sliders: [
+          { id: "a", label: "Coeficiente cuadrático (a)", min: -2, max: 3, step: 0.5, initial: 1 },
+          { id: "b", label: "Coeficiente lineal (b)", min: -3, max: 3, step: 1, initial: 0 },
+          { id: "c", label: "Término independiente (c)", min: -4, max: 5, step: 1, initial: 0 }
+        ],
+        smartHint(params) {
+          if (Math.sign(params.a) !== Math.sign(pick.a)) {
+            return pick.a < 0
+              ? "La curva objetivo abre hacia abajo: necesitas un valor negativo para 'a'."
+              : "La curva objetivo abre hacia arriba: necesitas un valor positivo para 'a'.";
+          }
+          if (params.c !== pick.c) return `El vértice corta el eje Y en ${pick.c}, ajusta 'c' hasta ese valor.`;
+          return `Ajusta la apertura 'a' hasta ${pick.a}.`;
+        },
+        microCheck: {
+          question: `En f(x) = ${pick.a}x² + ${pick.c}, ¿qué determina que la parábola abra hacia ${pick.a > 0 ? "arriba" : "abajo"}?`,
+          options: [
+            `El signo ${pick.a > 0 ? "positivo" : "negativo"} del coeficiente cuadrático a = ${pick.a}`,
+            `El valor del término independiente c = ${pick.c}`,
+            "El eje horizontal X"
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
+  {
+    id: "g9_roots_01",
+    grade: "9°",
+    dba: "DBA 9.° · Raíces y Factorización",
+    thinking: "Pensamiento Variacional y Sistemas Algebraicos",
+    duval: "Registro Factorizado ↔ Registro Gráfico (Cortes con Eje X)",
+    title: "2. Raíces Reales y Ceros de la Función",
+    simType: "polynomial",
+    xp: 80,
+    lesson: {
+      subtitle: "Conexión entre soluciones de ax² + bx + c = 0 y cortes en X",
+      explanation: "Las raíces reales de una función cuadrática son los valores de x donde f(x) = 0, es decir, las intersecciones con el eje X. Para f(x) = x² - r², las raíces son x = -r y x = r.",
+      example: "f(x) = x² - 4 = (x - 2)(x + 2) corta el eje X en x = -2 y x = 2.",
+      rule: "Haz que la parábola pase exactamente por los marcadores rojos sobre el eje X."
+    },
+    generateChallenge() {
+      const variants = [
+        { roots: [-1, 1], target: { a: 1, b: 0, c: -1 } },
+        { roots: [-2, 2], target: { a: 1, b: 0, c: -4 } },
+        { roots: [-2, 2], target: { a: -1, b: 0, c: 4 } }
+      ];
+      const pick = variants[Math.floor(Math.random() * variants.length)];
+      return {
+        rootMarkers: pick.roots,
+        target: pick.target,
+        goal: `Ajusta el polinomio para que sus raíces corten el eje X en x = ${pick.roots[0]} y x = ${pick.roots[1]}.`,
+        sliders: [
+          { id: "a", label: "Coeficiente (a)", min: -2, max: 2, step: 0.5, initial: 0.5 },
+          { id: "b", label: "Coeficiente (b)", min: -3, max: 3, step: 1, initial: 1 },
+          { id: "c", label: "Término independiente (c)", min: -5, max: 5, step: 1, initial: 0 }
+        ],
+        smartHint(params) {
+          return `Observa la curva verde punteada: tiene apertura a = ${pick.target.a}, simetría b = 0 y corte en Y en c = ${pick.target.c}.`;
+        },
+        microCheck: {
+          question: `¿Cuánto vale f(x) exactamente en los puntos x = ${pick.roots[0]} y x = ${pick.roots[1]}?`,
+          options: [
+            "Vale 0, porque son los puntos donde la gráfica cruza el eje horizontal X",
+            `Vale ${pick.target.c}, igual que el corte con el eje Y`,
+            "Vale infinito"
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
+  {
+    id: "g9_pyth_01",
+    grade: "9°",
+    dba: "DBA 9.° · Teorema de Pitágoras",
+    thinking: "Pensamiento Espacial y Métrico",
+    duval: "Registro Geométrico (Triángulo Rectángulo) ↔ Registro Radical c = √(a² + b²)",
+    title: "3. Relación Pitagórica en Triángulos Rectángulos",
+    simType: "geometry_pythagoras",
+    xp: 80,
+    lesson: {
+      subtitle: "Relación métrica entre catetos e hipotenusa",
+      explanation: "En todo triángulo rectángulo, el cuadrado de la longitud de la hipotenusa (c) es igual a la suma de los cuadrados de los catetos (a y b): c² = a² + b².",
+      example: "Con catetos a = 6 cm y b = 8 cm: c = √(36 + 64) = √100 = 10 cm.",
+      rule: "Busca una terna pitagórica de catetos 'a' y 'b' que genere la hipotenusa objetivo."
+    },
+    generateChallenge() {
+      const triples = [
+        { a: 3, b: 4, c: 5 },
+        { a: 6, b: 8, c: 10 },
+        { a: 5, b: 12, c: 13 }
+      ];
+      const pick = triples[Math.floor(Math.random() * triples.length)];
+      return {
+        targetHyp: pick.c,
+        goal: `Ajusta los catetos 'a' y 'b' hasta construir un triángulo rectángulo con hipotenusa c = ${pick.c} cm.`,
+        sliders: [
+          { id: "legA", label: "Cateto vertical (a) en cm", min: 3, max: 12, step: 1, initial: 4 },
+          { id: "legB", label: "Cateto horizontal (b) en cm", min: 3, max: 14, step: 1, initial: 4 }
+        ],
+        smartHint(params) {
+          const cur = Math.sqrt(params.legA ** 2 + params.legB ** 2).toFixed(2);
+          return `Tu hipotenusa actual mide ${cur} cm. Necesitas que a² + b² = ${pick.c ** 2} (prueba con ${pick.a} y ${pick.b}).`;
+        },
+        microCheck: {
+          question: `En el triángulo rectángulo de catetos ${pick.a} y ${pick.b}, ¿por qué la hipotenusa (${pick.c}) siempre es el lado más largo?`,
+          options: [
+            "Porque se opone al ángulo mayor (90°) y su cuadrado es la suma de los cuadrados de ambos catetos",
+            "Porque siempre es igual a la suma directa a + b",
+            "Porque todos los triángulos rectángulos son equiláteros"
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
+
+  // -------------------- GRADO 10.° --------------------
+  {
+    id: "g10_circ_01",
+    grade: "10°",
+    dba: "DBA 10.° · Razones Trigonométricas y Círculo Unitario",
+    thinking: "Pensamiento Espacial y Variacional",
+    duval: "Registro Angular (θ) ↔ Registro Geométrico (Círculo Unitario) ↔ Coordenadas (cos θ, sen θ)",
+    title: "1. Círculo Unitario Conectado (Seno y Coseno)",
+    simType: "trig_unit_circle",
+    xp: 85,
+    lesson: {
+      subtitle: "Proyección simultánea del ángulo θ hacia las ondas seno y coseno",
+      explanation: "En una circunferencia de radio r = 1 centrada en el origen, cada ángulo θ determina un punto P(x, y) donde x = cos(θ) es la proyección horizontal y y = sen(θ) es la proyección vertical.",
+      example: "En θ = 30°, sen(30°) = 0.50 y cos(30°) ≈ 0.87. En θ = 90°, sen(90°) = 1.00 y cos(90°) = 0.00.",
+      rule: "Desliza el ángulo θ y observa cómo la altura vertical proyecta directamente la onda seno."
+    },
+    generateChallenge() {
+      const angles = [
+        { deg: 30, desc: "sen(θ) = 0.50" },
+        { deg: 90, desc: "sen(θ) = 1.00 y cos(θ) = 0.00" },
+        { deg: 150, desc: "sen(θ) = 0.50 en el segundo cuadrante" },
+        { deg: 270, desc: "sen(θ) = -1.00" }
+      ];
+      const pick = angles[Math.floor(Math.random() * angles.length)];
+      return {
+        targetAngle: pick.deg,
+        goal: `Rota el radio vector en el círculo unitario hasta el ángulo notable donde ${pick.desc}.`,
+        sliders: [{ id: "angle", label: "Ángulo θ (grados)", min: 0, max: 360, step: 15, initial: 0 }],
+        smartHint(params) {
+          const rad = (params.angle * Math.PI) / 180;
+          return `En θ = ${params.angle}°, sen(θ) = ${Math.sin(rad).toFixed(2)} y cos(θ) = ${Math.cos(rad).toFixed(2)}. Busca θ = ${pick.deg}°.`;
+        },
+        microCheck: {
+          question: `En el círculo unitario de radio 1, ¿qué identidad fundamental cumplen siempre las coordenadas (cos θ, sen θ)?`,
+          options: [
+            "cos²(θ) + sen²(θ) = 1, por el Teorema de Pitágoras sobre el radio unitario",
+            "cos(θ) + sen(θ) = 1 para cualquier ángulo",
+            "sen(θ) siempre es mayor que 1"
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
+  {
+    id: "g10_circ_meas",
+    grade: "10°",
+    dba: "DBA 10.° · Medida Angular y Longitud de Arco",
+    thinking: "Pensamiento Métrico y Geométrico",
+    duval: "Registro Geométrico (Círculo) ↔ Registro Métrico (C = 2πr, A = πr²)",
+    title: "2. Radio, Perímetro y Superficie Circular",
+    simType: "geometry_circle",
+    xp: 75,
+    lesson: {
+      subtitle: "Relación proporcional de π en la circunferencia",
+      explanation: "La longitud de una circunferencia crece linealmente con el radio (C = 2πr), mientras que el área del círculo crece cuadráticamente (A = πr²).",
+      example: "Con r = 4 cm, C = 2π(4) ≈ 25.13 cm y A = π(16) ≈ 50.27 cm².",
+      rule: "Ajusta el radio r observando el valor calculado en tiempo real."
+    },
+    generateChallenge() {
+      const radii = [3, 4, 5, 6];
+      const tr = radii[Math.floor(Math.random() * radii.length)];
+      const targetC = (2 * Math.PI * tr).toFixed(2);
+      return {
+        targetRadius: tr,
+        goal: `Ajusta el radio del círculo hasta obtener una circunferencia C ≈ ${targetC} cm.`,
+        sliders: [{ id: "radius", label: "Radio (r) en cm", min: 1, max: 7, step: 0.5, initial: 2 }],
+        smartHint(params) {
+          const curC = (2 * Math.PI * params.radius).toFixed(2);
+          return `Con r = ${params.radius} cm, la circunferencia es ${curC} cm. Divide ${targetC} entre 2π (≈ 6.283) para hallar r.`;
+        },
+        microCheck: {
+          question: "Si duplicas el radio de un círculo, ¿cómo cambian su circunferencia y su área?",
+          options: [
+            "La circunferencia se duplica (×2), pero el área se cuadruplica (×4) porque depende de r²",
+            "Ambas se duplican exactamente en la misma proporción",
+            "La circunferencia aumenta y el área se mantiene constante"
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
+  {
+    id: "g10_quad_app",
+    grade: "10°",
+    dba: "DBA 10.° · Modelación de Trayectorias",
+    thinking: "Pensamiento Variacional y Modelación",
+    duval: "Registro Verbal (Físico) ↔ Registro Algebraico ↔ Registro Gráfico",
+    title: "3. Trayectoria Parabólica de Proyectiles",
+    simType: "polynomial",
+    xp: 85,
+    lesson: {
+      subtitle: "Concavidad negativa y altura máxima en fenómenos físicos",
+      explanation: "El lanzamiento vertical u oblicuo bajo gravedad se modela mediante una parábola cóncava hacia abajo (a < 0), donde el vértice representa la altura máxima alcanzada.",
+      example: "f(x) = -1x² + 4 alcanza su altura máxima en y = 4 y toca el suelo en x = -2 y x = 2.",
+      rule: "Usa un coeficiente 'a' negativo y ubica la altura máxima en 'c'."
+    },
+    generateChallenge() {
+      const variants = [
+        { a: -1, b: 0, c: 4, roots: [-2, 2] },
+        { a: -1, b: 0, c: 1, roots: [-1, 1] },
+        { a: -0.5, b: 0, c: 2, roots: [-2, 2] }
+      ];
+      const pick = variants[Math.floor(Math.random() * variants.length)];
+      return {
+        rootMarkers: pick.roots,
+        target: { a: pick.a, b: pick.b, c: pick.c },
+        goal: `Modela la trayectoria parabólica que alcanza altura máxima en y = ${pick.c} y cae en x = ${pick.roots[0]} y x = ${pick.roots[1]}.`,
+        sliders: [
+          { id: "a", label: "Curvatura gravitacional (a)", min: -2, max: 1, step: 0.5, initial: -0.5 },
+          { id: "b", label: "Desplazamiento lateral (b)", min: -2, max: 2, step: 1, initial: 0 },
+          { id: "c", label: "Altura máxima (c)", min: 0, max: 5, step: 1, initial: 1 }
+        ],
+        smartHint(params) {
+          return `Ajusta la altura máxima en c = ${pick.c} y la apertura negativa en a = ${pick.a} (con b = 0).`;
+        },
+        microCheck: {
+          question: `En la trayectoria f(x) = ${pick.a}x² + ${pick.c}, ¿qué representa físicamente el punto (0, ${pick.c})?`,
+          options: [
+            "El vértice de la parábola, que corresponde a la altura máxima alcanzada",
+            "El punto donde el proyectil golpea el suelo",
+            "La velocidad inicial horizontal"
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
+
+  // -------------------- GRADO 11.° --------------------
+  {
+    id: "g11_wave_01",
+    grade: "11°",
+    dba: "DBA 11.° · Funciones Trigonométricas y Ondas",
+    thinking: "Pensamiento Variacional y Cálculo",
+    duval: "Registro Algebraico y = A·sen(B·x + C) ↔ Registro Gráfico Oscilatorio",
+    title: "1. Laboratorio de Ondas: Amplitud y Frecuencia",
+    simType: "trig_waves",
+    xp: 90,
+    lesson: {
+      subtitle: "Transformaciones de escala vertical y horizontal en funciones periódicas",
+      explanation: "En una onda sinusoidal y = A · sen(B · x + C), la Amplitud (A) determina la altura máxima desde el eje central, la Frecuencia angular (B) controla cuántos ciclos caben en un intervalo, y el Desfase (C) desplaza la onda horizontalmente.",
+      example: "y = 2 · sen(2x) tiene el doble de altura (A = 2) y el doble de oscilaciones (B = 2) que sen(x).",
+      rule: "Compara los picos verticales (A) y el número de ciclos (B) entre tu onda azul y la onda objetivo verde."
+    },
+    generateChallenge() {
+      const waves = [
+        { A: 2, B: 1, C: 0 },
+        { A: 1.5, B: 2, C: 0 },
+        { A: 2, B: 2, C: 0 },
+        { A: 1, B: 3, C: 0 }
+      ];
+      const pick = waves[Math.floor(Math.random() * waves.length)];
+      return {
+        targetWave: pick,
+        goal: `Ajusta la Amplitud (A) y la Frecuencia (B) para sincronizar tu onda con y = ${pick.A}·sen(${pick.B}x).`,
+        sliders: [
+          { id: "A", label: "Amplitud (A)", min: 0.5, max: 2.5, step: 0.5, initial: 1 },
+          { id: "B", label: "Frecuencia (B)", min: 1, max: 3, step: 1, initial: 1 },
+          { id: "C", label: "Desfase (C)", min: -2, max: 2, step: 1, initial: 0 }
+        ],
+        smartHint(params) {
+          if (params.A !== pick.A) return `Observa la altura de las crestas verdes: necesitas Amplitud A = ${pick.A}.`;
+          if (params.B !== pick.B) return `Cuenta cuántas oscilaciones hace la onda verde: necesitas Frecuencia B = ${pick.B}.`;
+          return "Mantén el desfase C = 0 para alinear el inicio en el origen.";
+        },
+        microCheck: {
+          question: `Al aumentar la frecuencia B de 1 a ${pick.B} en y = ${pick.A}·sen(Bx), ¿qué ocurre con el período de la onda?`,
+          options: [
+            `El período se reduce (T = 2π/${pick.B}), haciendo que la onda oscile más rápido`,
+            "La altura vertical de la onda se multiplica",
+            "La onda deja de ser periódica"
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
+  {
+    id: "g11_wave_phase",
+    grade: "11°",
+    dba: "DBA 11.° · Desfase y Superposición Periódica",
+    thinking: "Pensamiento Variacional y Modelación",
+    duval: "Registro Simbólico (Desfase C) ↔ Registro Gráfico (Traslación Horizontal)",
+    title: "2. Desfase Horizontal en Fenómenos Ondulatorios",
+    simType: "trig_waves",
+    xp: 90,
+    lesson: {
+      subtitle: "Desplazamiento de fase en señales acústicas y electromagnéticas",
+      explanation: "El término de desfase C en y = A · sen(Bx + C) traslada la gráfica horizontalmente sin alterar su amplitud ni su frecuencia. Un desfase positivo desplaza la onda hacia la izquierda.",
+      example: "y = 1.5 · sen(x + 1) conserva amplitud 1.5 y frecuencia 1, pero adelantada 1 radián.",
+      rule: "Iguala primero A y B, y luego desliza C hasta que ambas ondas coincidan fase a fase."
+    },
+    generateChallenge() {
+      const waves = [
+        { A: 1.5, B: 1, C: 1 },
+        { A: 1.5, B: 1, C: -1 },
+        { A: 2, B: 1, C: 2 }
+      ];
+      const pick = waves[Math.floor(Math.random() * waves.length)];
+      return {
+        targetWave: pick,
+        goal: `Sincroniza amplitud y fase para reproducir la señal y = ${pick.A}·sen(${pick.B}x ${pick.C >= 0 ? "+ " + pick.C : "- " + Math.abs(pick.C)}).`,
+        sliders: [
+          { id: "A", label: "Amplitud (A)", min: 0.5, max: 2.5, step: 0.5, initial: 1 },
+          { id: "B", label: "Frecuencia (B)", min: 1, max: 3, step: 1, initial: 1 },
+          { id: "C", label: "Desfase (C rad)", min: -2, max: 2, step: 1, initial: 0 }
+        ],
+        smartHint(params) {
+          if (params.A !== pick.A) return `Ajusta la amplitud a A = ${pick.A}.`;
+          if (params.B !== pick.B) return `Mantén la frecuencia en B = ${pick.B}.`;
+          return `Desliza el parámetro de desfase C hasta ${pick.C} para alinear horizontalmente la señal.`;
+        },
+        microCheck: {
+          question: "¿Qué propiedad de la onda permanece invariante cuando únicamente modificamos el desfase C?",
+          options: [
+            "Tanto la amplitud (altura) como el período (frecuencia) permanecen iguales; solo cambia su posición horizontal",
+            "Cambia la amplitud máxima de la onda",
+            "Se invierte el signo de la frecuencia"
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
+  {
+    id: "g11_opt_01",
+    grade: "11°",
+    dba: "DBA 11.° · Optimización y Modelación",
+    thinking: "Pensamiento Variacional y Métrico",
+    duval: "Registro de Restricción (Perímetro) ↔ Registro Superficial (Área Máxima)",
+    title: "3. Optimización bajo Restricción de Perímetro",
+    simType: "geometry_rect",
+    xp: 90,
+    lesson: {
+      subtitle: "Principio de maximización de área para perímetro constante",
+      explanation: "Dada una longitud fija de perímetro P = 2b + 2h, el área A(b) = b·(P/2 - b) describe una función cuadrática cóncava hacia abajo cuyo máximo ocurre cuando las dimensiones son lo más cercanas posible (el cuadrado).",
+      example: "Con P = 28 m (b + h = 14), un rectángulo de 8 × 6 m logra 48 m², superando a uno de 12 × 2 m (24 m²).",
+      rule: "Mantén b + h igual a la mitad del perímetro y alcanza la superficie solicitada."
+    },
+    generateChallenge() {
+      const cases = [
+        { b: 8, h: 6 },
+        { b: 7, h: 5 },
+        { b: 9, h: 5 }
+      ];
+      const pick = cases[Math.floor(Math.random() * cases.length)];
+      const targetArea = pick.b * pick.h;
+      const targetPerimeter = 2 * (pick.b + pick.h);
+      return {
+        targetArea,
+        targetPerimeter,
+        goal: `Con una restricción de Perímetro = ${targetPerimeter} cm, optimiza las dimensiones para alcanzar Área = ${targetArea} cm².`,
+        sliders: [
+          { id: "base", label: "Largo (b) en cm", min: 2, max: 12, step: 1, initial: 3 },
+          { id: "height", label: "Ancho (h) en cm", min: 2, max: 10, step: 1, initial: 3 }
+        ],
+        smartHint(params) {
+          return `Necesitas que b + h = ${targetPerimeter / 2} y b × h = ${targetArea}. Prueba con b = ${pick.b} y h = ${pick.h}.`;
+        },
+        microCheck: {
+          question: `Para un perímetro fijo de ${targetPerimeter} cm, ¿qué figura rectangular maximizaría el área posible?`,
+          options: [
+            `Un cuadrado de lado ${targetPerimeter / 4} cm, porque el vértice de A(b) ocurre cuando b = h`,
+            "Un rectángulo extremadamente alargado con altura h = 1 cm",
+            "Todos los rectángulos con igual perímetro tienen exactamente la misma área"
+          ],
+          correctIdx: 0
+        }
+      };
+    }
   }
 ];
 
 // =========================================================================
-// 2. RUTAS INICIALES CON EXPLICACIÓN PEDAGÓGICA DE UNIDAD
+// 3. RUTAS BASE POR GRADO (6° A 11°) Y SISTEMA DE INSIGNIAS ESCALABLE
 // =========================================================================
 const DEFAULT_ROUTES = [
   {
-    id: "route_poly_7",
-    title: "Ruta 1: Álgebra Visual y Polinomios",
-    grade: "7.º",
+    id: "route_g6_main",
+    grade: "6°",
+    title: "Ruta 6.º: Proporcionalidad y Geometría Plana",
+    focus: "Pensamiento Numérico, Espacial y Métrico",
     isTeacherTask: false,
-    intro: "En esta ruta comprenderás qué es un polinomio, cómo reducir términos semejantes y cómo cada número de una expresión algebraica modifica su gráfica en el plano cartesiano.",
-    topicIds: ["poly_01", "poly_02", "poly_03", "lin_01"]
+    intro: "Domina la equivalencia entre razones y porcentajes, y descubre cómo se relacionan base, altura, perímetro y área en figuras planas.",
+    topicIds: ["g6_prop_01", "g6_tri_01", "g6_rect_01"]
   },
   {
-    id: "route_geo_6",
-    title: "Ruta 2: Geometría Dinámica y Medición",
-    grade: "6.º",
+    id: "route_g7_main",
+    grade: "7°",
+    title: "Ruta 7.º: Ecuaciones, Variación Lineal y Datos",
+    focus: "Pensamiento Variacional y Aleatorio",
     isTeacherTask: false,
-    intro: "Explora cómo cambian el área y el perímetro de figuras planas al variar sus dimensiones en tiempo real.",
-    topicIds: ["geo_tri_01", "geo_rect_01"]
+    intro: "Equilibra ecuaciones de primer grado, modela pendientes en el plano cartesiano y analiza el impacto de valores atípicos en la media.",
+    topicIds: ["g7_eq_01", "g7_lin_01", "g7_stat_01"]
+  },
+  {
+    id: "route_g8_main",
+    grade: "8°",
+    title: "Ruta 8.º: Polinomios y Probabilidad Experimental",
+    focus: "Pensamiento Variacional y Aleatorio",
+    isTeacherTask: false,
+    intro: "Simplifica y suma polinomios observando su transformación gráfica y experimenta con la Ley de los Grandes Números.",
+    topicIds: ["g8_poly_01", "g8_poly_02", "g8_prob_01"]
+  },
+  {
+    id: "route_g9_main",
+    grade: "9°",
+    title: "Ruta 9.º: Función Cuadrática, Raíces y Pitágoras",
+    focus: "Pensamiento Variacional y Espacial",
+    isTeacherTask: false,
+    intro: "Analiza la concavidad y los ceros de las parábolas y aplica el Teorema de Pitágoras en triángulos rectángulos.",
+    topicIds: ["g9_quad_01", "g9_roots_01", "g9_pyth_01"]
+  },
+  {
+    id: "route_g10_main",
+    grade: "10°",
+    title: "Ruta 10.º: Círculo Unitario y Modelación Cuadrática",
+    focus: "Pensamiento Espacial, Métrico y Variacional",
+    isTeacherTask: false,
+    intro: "Conecta los ángulos del círculo unitario con las proyecciones seno y coseno y modela trayectorias parabólicas.",
+    topicIds: ["g10_circ_01", "g10_circ_meas", "g10_quad_app"]
+  },
+  {
+    id: "route_g11_main",
+    grade: "11°",
+    title: "Ruta 11.º: Ondas Trigonométricas y Optimización",
+    focus: "Pensamiento Variacional y Cálculo",
+    isTeacherTask: false,
+    intro: "Manipula amplitud, frecuencia y desfase en señales sinusoidales y resuelve problemas de optimización con restricciones.",
+    topicIds: ["g11_wave_01", "g11_wave_phase", "g11_opt_01"]
   }
 ];
 
+// Catálogo escalable de insignias (Principales por ruta + Transversales)
+const TRANSVERSAL_BADGES = [
+  { id: "b_first_step", icon: "🚀", title: "Primer Despegue", desc: "Completa tu primer módulo interactivo.", check: (u) => (u.completedIds || []).length >= 1 },
+  { id: "b_precision", icon: "🎯", title: "Precisión Quirúrgica", desc: "Resuelve 2 módulos al primer intento sin errores.", check: (u) => (u.firstTryWins || 0) >= 2 },
+  { id: "b_explorer", icon: "🧪", title: "Científico Explorador", desc: "Experimenta en el Modo Laboratorio Abierto.", check: (u) => Boolean(u.sandboxUsed) },
+  { id: "b_route_master", icon: "🏆", title: "Maestro de Ruta", desc: "Completa el 100% de una ruta de tu grado.", check: (u) => Boolean(u.completedAnyRoute) },
+  { id: "b_teacher_task", icon: "📌", title: "Compromiso Académico", desc: "Completa una tarea asignada por tu docente.", check: (u) => Boolean(u.completedTeacherTask) },
+  { id: "b_xp_200", icon: "⚡", title: "Mente Brillante", desc: "Acumula 200 puntos de experiencia (XP).", check: (u) => (u.xp || 0) >= 200 }
+];
+
 // =========================================================================
-// 3. ESTADO GLOBAL Y SINCRONIZACIÓN CON FIREBASE REALTIME DATABASE
+// 4. MAPA CURRICULAR MEN COMPLETO (6° A 11°) PARA EL PANEL DOCENTE
 // =========================================================================
-let db = JSON.parse(localStorage.getItem("geomath_db_v3")) || {
-  users: {
-    "est_demo_1": {
-      id: "est_demo_1",
-      name: "Mariana López",
-      role: "student",
-      grade: "7.º",
-      xp: 110,
-      lives: 5,
-      completedIds: ["poly_01", "poly_02"]
+const MEN_CURRICULUM_MAP = {
+  "6°": [
+    {
+      period: "Periodo 1 · Numérico",
+      thinking: "Pensamiento Numérico",
+      dba: "DBA 1 y 3 (6.°): Comprende razones, proporciones y porcentajes en contextos cotidianos.",
+      ebc: "Utilizo números racionales en sus distintas expresiones (fracciones, razones, decimales o porcentajes).",
+      evidence: "Representa equivalencias entre fracciones y porcentajes sobre cuadrículas centesimales.",
+      icfes: "Interpretación y representación (Saber 11)",
+      topicIds: ["g6_prop_01"]
     },
-    "est_demo_2": {
-      id: "est_demo_2",
-      name: "Carlos Ruiz",
-      role: "student",
-      grade: "6.º",
-      xp: 50,
-      lives: 4,
-      completedIds: ["geo_tri_01"]
+    {
+      period: "Periodo 2 · Espacial y Métrico",
+      thinking: "Pensamiento Espacial y Métrico",
+      dba: "DBA 4 y 5 (6.°): Calcula áreas y perímetros de figuras planas descomponiendo polígonos.",
+      ebc: "Calculo áreas y volúmenes a través de composición y descomposición de figuras.",
+      evidence: "Construye triángulos y rectángulos conservando invariantes de área o perímetro.",
+      icfes: "Formulación y ejecución",
+      topicIds: ["g6_tri_01", "g6_rect_01"]
+    },
+    {
+      period: "Periodo 3 · Aleatorio (En expansión)",
+      thinking: "Pensamiento Aleatorio",
+      dba: "DBA 10 (6.°): Interpreta información estadística presentada en diagramas de barras y circulares.",
+      ebc: "Comparo e interpreto datos provenientes de diversas fuentes.",
+      evidence: "Lee frecuencias absolutas y relativas en gráficos estadísticos.",
+      icfes: "Interpretación y representación",
+      topicIds: []
     }
-  },
+  ],
+  "7°": [
+    {
+      period: "Periodo 1 · Variacional",
+      thinking: "Pensamiento Variacional",
+      dba: "DBA 7 (7.°): Plantea y resuelve ecuaciones lineales en el conjunto de los números enteros.",
+      ebc: "Utilizo métodos informales (ensayo y error, complementación) en la solución de ecuaciones.",
+      evidence: "Aplica propiedades de la igualdad equilibrando expresiones algebraicas.",
+      icfes: "Formulación y ejecución",
+      topicIds: ["g7_eq_01"]
+    },
+    {
+      period: "Periodo 2 · Variacional",
+      thinking: "Pensamiento Variacional",
+      dba: "DBA 8 (7.°): Describe relaciones de proporcionalidad directa e inversa y variación lineal.",
+      ebc: "Analizo las propiedades de correlación positiva y negativa entre variables.",
+      evidence: "Identifica pendiente e intercepto en gráficas cartesianas lineales.",
+      icfes: "Interpretación y representación",
+      topicIds: ["g7_lin_01"]
+    },
+    {
+      period: "Periodo 3 · Aleatorio",
+      thinking: "Pensamiento Aleatorio",
+      dba: "DBA 11 (7.°): Comprende el efecto de valores atípicos sobre la media y la mediana.",
+      ebc: "Uso medidas de tendencia central (media, mediana, moda) para interpretar comportamiento de datos.",
+      evidence: "Contrasta la estabilidad de la mediana frente a la sensibilidad de la media.",
+      icfes: "Argumentación",
+      topicIds: ["g7_stat_01"]
+    }
+  ],
+  "8°": [
+    {
+      period: "Periodo 1 · Variacional",
+      thinking: "Pensamiento Variacional",
+      dba: "DBA 8 y 9 (8.°): Opera con expresiones algebraicas y polinomios reduciendo términos semejantes.",
+      ebc: "Construyo expresiones algebraicas equivalentes a una expresión algebraica dada.",
+      evidence: "Simplifica polinomios y verifica su equivalencia mediante representación gráfica.",
+      icfes: "Formulación y ejecución",
+      topicIds: ["g8_poly_01", "g8_poly_02"]
+    },
+    {
+      period: "Periodo 2 · Aleatorio",
+      thinking: "Pensamiento Aleatorio",
+      dba: "DBA 11 (8.°): Compara probabilidad teórica con frecuencia relativa experimental.",
+      ebc: "Calculo probabilidad de eventos simples usando métodos diversos.",
+      evidence: "Simula experimentos aleatorios observando la Ley de los Grandes Números.",
+      icfes: "Argumentación",
+      topicIds: ["g8_prob_01"]
+    },
+    {
+      period: "Periodo 3 · Espacial (En expansión)",
+      thinking: "Pensamiento Espacial",
+      dba: "DBA 6 (8.°): Identifica relaciones de congruencia y semejanza entre figuras geométricas.",
+      ebc: "Aplico y justifico criterios de congruencia y semejanza entre triángulos.",
+      evidence: "Determina factores de escala en polígonos semejantes.",
+      icfes: "Formulación y ejecución",
+      topicIds: []
+    }
+  ],
+  "9°": [
+    {
+      period: "Periodo 1 · Variacional",
+      thinking: "Pensamiento Variacional",
+      dba: "DBA 8 y 9 (9.°): Analiza funciones cuadráticas, sus vértices y sus raíces reales.",
+      ebc: "Identifico diferentes métodos para solucionar sistemas y ecuaciones cuadráticas.",
+      evidence: "Relaciona los coeficientes de ax² + bx + c con la concavidad y cortes en el eje X.",
+      icfes: "Interpretación y representación",
+      topicIds: ["g9_quad_01", "g9_roots_01"]
+    },
+    {
+      period: "Periodo 2 · Espacial y Métrico",
+      thinking: "Pensamiento Espacial y Métrico",
+      dba: "DBA 5 (9.°): Aplica el Teorema de Pitágoras en la resolución de problemas métricos.",
+      ebc: "Reconozco y contrasto propiedades y relaciones geométricas utilizadas en demostración de teoremas básicos.",
+      evidence: "Calcula catetos e hipotenusa verificando la relación c² = a² + b².",
+      icfes: "Formulación y ejecución",
+      topicIds: ["g9_pyth_01"]
+    }
+  ],
+  "10°": [
+    {
+      period: "Periodo 1 · Espacial y Variacional",
+      thinking: "Pensamiento Espacial y Variacional",
+      dba: "DBA 4 (10.°): Comprende las razones trigonométricas en el círculo unitario.",
+      ebc: "Modelo situaciones de variación periódica con funciones trigonométricas.",
+      evidence: "Proyecta ángulos del círculo unitario hacia las funciones seno y coseno.",
+      icfes: "Interpretación y representación",
+      topicIds: ["g10_circ_01", "g10_circ_meas"]
+    },
+    {
+      period: "Periodo 2 · Modelación",
+      thinking: "Pensamiento Variacional",
+      dba: "DBA 7 (10.°): Modela fenómenos físicos mediante funciones polinómicas.",
+      ebc: "Analizo las relaciones y propiedades entre las expresiones algebraicas y las gráficas.",
+      evidence: "Interpreta altura máxima y alcance en trayectorias parabólicas.",
+      icfes: "Argumentación",
+      topicIds: ["g10_quad_app"]
+    }
+  ],
+  "11°": [
+    {
+      period: "Periodo 1 · Variacional y Cálculo",
+      thinking: "Pensamiento Variacional",
+      dba: "DBA 6 y 7 (11.°): Analiza transformaciones de amplitud, frecuencia y desfase en funciones periódicas.",
+      ebc: "Analizo las relaciones entre expresiones algebraicas y gráficas de funciones trascendentes.",
+      evidence: "Determina amplitud, período y desfase en ondas sinusoidales.",
+      icfes: "Interpretación y representación",
+      topicIds: ["g11_wave_01", "g11_wave_phase"]
+    },
+    {
+      period: "Periodo 2 · Optimización",
+      thinking: "Pensamiento Variacional y Métrico",
+      dba: "DBA 8 (11.°): Resuelve problemas de optimización bajo restricciones geométricas.",
+      ebc: "Interpreto la noción de derivada como razón de cambio y valor máximo o mínimo.",
+      evidence: "Maximiza superficies rectangulares bajo perímetro constante.",
+      icfes: "Formulación y ejecución",
+      topicIds: ["g11_opt_01"]
+    }
+  ]
+};
+
+// =========================================================================
+// 5. ESTADO GLOBAL Y SINCRONIZACIÓN CON FIREBASE + COLA OFFLINE PWA
+// =========================================================================
+let db = JSON.parse(localStorage.getItem("geomath_db_v5")) || {
+  users: {},
   routes: DEFAULT_ROUTES
 };
 
+// Asegurar rutas base sin sobrescribir tareas del docente
+if (!Array.isArray(db.routes) || db.routes.length < DEFAULT_ROUTES.length) {
+  const teacherTasks = (db.routes || []).filter((r) => r.isTeacherTask);
+  db.routes = [...DEFAULT_ROUTES, ...teacherTasks];
+}
+
+let hasPendingSync = JSON.parse(localStorage.getItem("geomath_pending_sync") || "false");
 let currentUser = null;
 let activeTopic = null;
+let activeChallengeInstance = null;
 let currentParams = {};
-let remainingAttempts = 3;
+let attemptCounter = 0;
+let consecutiveErrors = 0;
+let sandboxSimType = "polynomial";
+let sandboxParams = {};
+let diagSteps = [];
+let diagIdx = 0;
+let diagParams = {};
+let diagHits = 0;
+let selectedCurriculumGrade = "6°";
+
+function setSyncStatus(pending) {
+  hasPendingSync = pending;
+  localStorage.setItem("geomath_pending_sync", JSON.stringify(pending));
+  const pill = document.getElementById("syncIndicator");
+  const text = document.getElementById("syncText");
+  if (!pill || !text) return;
+  if (pending) {
+    pill.classList.add("pending");
+    text.textContent = "Guardado local · esperando red";
+  } else {
+    pill.classList.remove("pending");
+    text.textContent = "Sincronizado";
+  }
+}
+
+window.addEventListener("beforeunload", (e) => {
+  if (hasPendingSync) {
+    e.preventDefault();
+    e.returnValue = "Tienes avances locales pendientes por sincronizar con la nube.";
+  }
+});
+
+window.addEventListener("online", () => {
+  if (hasPendingSync) saveDB();
+});
+
+setInterval(() => {
+  if (hasPendingSync && navigator.onLine) saveDB();
+}, 15000);
+
+function normalizeUserId(identifier) {
+  return "usr_" + identifier.toLowerCase().trim().replace(/[^a-z0-9]/g, "_");
+}
 
 function saveDB() {
-  localStorage.setItem("geomath_db_v3", JSON.stringify(db));
+  localStorage.setItem("geomath_db_v5", JSON.stringify(db));
   if (!FIREBASE_URL) return;
 
-  // Cada estudiante sincroniza únicamente su nodo de usuario para evitar colisiones
+  setSyncStatus(true);
+
   if (currentUser && currentUser.role === "student") {
+    currentUser.lastActive = new Date().toISOString();
+    db.users[currentUser.id] = currentUser;
+    localStorage.setItem("geomath_db_v5", JSON.stringify(db));
+
     fetch(`${FIREBASE_URL}/geomath_db/users/${currentUser.id}.json`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(currentUser)
-    }).catch(() => {});
-  }
-
-  // El docente sincroniza las rutas y tareas publicadas
-  if (currentUser && currentUser.role === "teacher") {
+    })
+      .then((r) => { if (r.ok) setSyncStatus(false); })
+      .catch(() => setSyncStatus(true));
+  } else if (currentUser && currentUser.role === "teacher") {
     fetch(`${FIREBASE_URL}/geomath_db/routes.json`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(db.routes)
-    }).catch(() => {});
+    })
+      .then((r) => { if (r.ok) setSyncStatus(false); })
+      .catch(() => setSyncStatus(true));
+  } else if (currentUser && currentUser.role === "creator") {
+    fetch(`${FIREBASE_URL}/geomath_db/users.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db.users)
+    })
+      .then((r) => { if (r.ok) setSyncStatus(false); })
+      .catch(() => setSyncStatus(true));
+  } else {
+    setSyncStatus(false);
   }
 }
 
@@ -227,116 +1247,262 @@ async function syncFromCloud() {
         db.users = { ...db.users, ...cloudData.users };
       }
       if (Array.isArray(cloudData.routes) && cloudData.routes.length > 0) {
-        db.routes = cloudData.routes;
+        const cloudTasks = cloudData.routes.filter((r) => r.isTeacherTask);
+        db.routes = [...DEFAULT_ROUTES, ...cloudTasks];
       }
-      localStorage.setItem("geomath_db_v3", JSON.stringify(db));
+      localStorage.setItem("geomath_db_v5", JSON.stringify(db));
+      if (!hasPendingSync) setSyncStatus(false);
     }
   } catch (e) {}
 }
 
 // =========================================================================
-// 4. NAVEGACIÓN ENTRE VISTAS Y AUTENTICACIÓN
+// 6. NAVEGACIÓN Y AUTENTICACIÓN (ESTUDIANTE, DOCENTE, CREADOR)
 // =========================================================================
 function switchView(viewId) {
   document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
   document.getElementById(viewId).classList.add("active");
-}
 
-function renderQuickProfiles() {
-  const students = Object.values(db.users).filter((u) => u.role === "student");
-  const box = document.getElementById("quickProfilesBox");
-  const list = document.getElementById("quickProfilesList");
-  if (students.length === 0) {
-    box.classList.add("hidden");
-    return;
+  const shell = document.getElementById("appShell");
+  if (viewId === "teacherView" || viewId === "creatorView") {
+    shell.classList.add("desktop-wide");
+  } else {
+    shell.classList.remove("desktop-wide");
   }
-  box.classList.remove("hidden");
-  list.innerHTML = "";
-  students.forEach((st) => {
-    const btn = document.createElement("button");
-    btn.className = "profile-chip";
-    btn.textContent = `${st.name} (${st.grade})`;
-    btn.onclick = () => loginStudent(st.name, st.grade);
-    list.appendChild(btn);
-  });
 }
 
-async function loginStudent(name, grade) {
-  const cleanName = name.trim();
-  if (!cleanName) {
-    showModal("⚠️", "Nombre requerido", "Por favor escribe tu nombre para guardar tu avance.", null);
+async function loginStudent(username, password, grade, name, group) {
+  const cleanUser = username.trim();
+  const cleanPass = password.trim();
+  if (!cleanUser || !cleanPass) {
+    showModal("⚠️", "Credenciales incompletas", "Ingresa tu usuario y contraseña para continuar.", null);
     return;
   }
 
   await syncFromCloud();
 
-  const existing = Object.values(db.users).find(
-    (u) => u.role === "student" && u.name.toLowerCase() === cleanName.toLowerCase()
-  );
+  const userId = normalizeUserId(cleanUser);
+  const existing = db.users[userId];
 
   if (existing) {
+    if (existing.role !== "student") {
+      showModal("🔒", "Rol distinto", "Este usuario pertenece a un perfil Docente o Administrador.", null);
+      return;
+    }
+    if (existing.password && existing.password !== cleanPass) {
+      showModal("🔒", "Contraseña incorrecta", "Verifica tu contraseña o solicita su restablecimiento al administrador.", null);
+      return;
+    }
     currentUser = existing;
     currentUser.completedIds = currentUser.completedIds || [];
+    currentUser.badges = currentUser.badges || [];
+    currentUser.attemptsByTopic = currentUser.attemptsByTopic || {};
+    currentUser.hintsUsedByTopic = currentUser.hintsUsedByTopic || {};
+    currentUser.checkFailsByTopic = currentUser.checkFailsByTopic || {};
   } else {
-    const newId = "est_" + Date.now();
+    const cleanName = name.trim();
+    if (!cleanName) {
+      showModal("📝", "Primer ingreso", "Como es tu primera vez, escribe también tu nombre completo para crear tu perfil.", null);
+      return;
+    }
     currentUser = {
-      id: newId,
+      id: userId,
+      username: cleanUser,
+      password: cleanPass,
       name: cleanName,
       role: "student",
-      grade: grade,
+      grade: grade || "6°",
+      group: (group || "General").trim(),
       xp: 0,
-      lives: 5,
-      completedIds: []
+      completedIds: [],
+      badges: [],
+      attemptsByTopic: {},
+      hintsUsedByTopic: {},
+      checkFailsByTopic: {},
+      firstTryWins: 0,
+      sandboxUsed: false,
+      diagnosticDone: false,
+      lastActive: new Date().toISOString()
     };
-    db.users[newId] = currentUser;
+    db.users[userId] = currentUser;
   }
 
   saveDB();
   document.getElementById("topStats").classList.remove("hidden");
   document.getElementById("xpPill").classList.remove("hidden");
-  document.getElementById("livesPill").classList.remove("hidden");
+  document.getElementById("gradePill").classList.remove("hidden");
+  document.getElementById("gradePill").textContent = currentUser.grade;
   document.getElementById("userRoleSubtitle").textContent = `${currentUser.name} · Grado ${currentUser.grade}`;
   updateTopStats();
-  renderStudentRoutes();
-  switchView("pathView");
+
+  // Verificar si tiene tarea asignada por docente en su grado (salta calibración automáticamente)
+  const hasAssignedTask = db.routes.some((r) => r.isTeacherTask && r.grade === currentUser.grade);
+
+  if (!currentUser.diagnosticDone && !hasAssignedTask) {
+    startVisualDiagnostic();
+  } else {
+    renderStudentRoutes();
+    switchView("pathView");
+  }
 }
 
-async function loginTeacher(name, pin) {
-  if (pin !== TEACHER_PIN) {
-    showModal("🔒", "Clave incorrecta", "La clave docente por defecto para este prototipo es 1234.", null);
+async function loginTeacher(username, password) {
+  const cleanUser = username.trim().toLowerCase();
+  const cleanPass = password.trim();
+  await syncFromCloud();
+
+  const existing = db.users[normalizeUserId(cleanUser)];
+  const isDefaultValid = cleanUser === TEACHER_DEFAULT_USER && cleanPass === TEACHER_DEFAULT_PASS;
+  const isDbValid = existing && existing.role === "teacher" && existing.password === cleanPass;
+
+  if (!isDefaultValid && !isDbValid) {
+    showModal("🔒", "Acceso denegado", "Usuario o contraseña docente incorrectos.", null);
     return;
   }
-  currentUser = { id: "teacher_main", name: name || "Docente", role: "teacher" };
+
+  const displayName = isDbValid ? existing.name : "Docente Titular";
+  currentUser = { id: "teacher_session", name: displayName, role: "teacher" };
   document.getElementById("topStats").classList.remove("hidden");
   document.getElementById("xpPill").classList.add("hidden");
-  document.getElementById("livesPill").classList.add("hidden");
-  document.getElementById("userRoleSubtitle").textContent = `Modo Docente · ${currentUser.name}`;
-  await syncFromCloud();
+  document.getElementById("gradePill").classList.add("hidden");
+  document.getElementById("userRoleSubtitle").textContent = `Docente · ${displayName}`;
   renderTeacherDashboard();
   switchView("teacherView");
 }
 
+function loginCreator(username, password) {
+  const cleanUser = username.trim().toLowerCase();
+  const cleanPass = password.trim();
+  if (cleanUser !== CREATOR_DEFAULT_USER || cleanPass !== CREATOR_DEFAULT_PASS) {
+    showModal("🔒", "Acceso restringido", "Credenciales exclusivas de la cuenta del Creador.", null);
+    return;
+  }
+  currentUser = { id: "creator_master", name: "Jhojan Sebastian Pasachoa", role: "creator" };
+  document.getElementById("topStats").classList.remove("hidden");
+  document.getElementById("xpPill").classList.add("hidden");
+  document.getElementById("gradePill").classList.add("hidden");
+  document.getElementById("userRoleSubtitle").textContent = "Creador · Jhojan Sebastian Pasachoa";
+  syncFromCloud().then(renderCreatorDirectory);
+  renderCreatorDirectory();
+  switchView("creatorView");
+}
+
 function updateTopStats() {
   if (!currentUser || currentUser.role !== "student") return;
-  document.getElementById("xpCount").textContent = currentUser.xp;
-  document.getElementById("livesCount").textContent = currentUser.lives;
+  document.getElementById("xpCount").textContent = currentUser.xp || 0;
+  evaluateBadges(false);
+  document.getElementById("badgeCountMini").textContent = (currentUser.badges || []).length;
 }
 
 // =========================================================================
-// 5. VISTA ESTUDIANTE: RUTAS + EXPLICACIÓN DE RUTA + LECCIÓN DE TEMA
+// 7. CALIBRACIÓN DIAGNÓSTICA VISUAL (FILTRADA POR GRADO DEL ESTUDIANTE)
+// =========================================================================
+function startVisualDiagnostic() {
+  const gradeTopics = TOPIC_BANK.filter((t) => t.grade === currentUser.grade);
+  diagSteps = gradeTopics.slice(0, 3).map((t) => ({
+    topic: t,
+    instance: t.generateChallenge()
+  }));
+  diagIdx = 0;
+  diagHits = 0;
+  renderDiagnosticStep();
+  switchView("diagnosticView");
+}
+
+function renderDiagnosticStep() {
+  const step = diagSteps[diagIdx];
+  document.getElementById("diagProgressPill").textContent = `Reto ${diagIdx + 1} de ${diagSteps.length}`;
+  document.getElementById("diagTitle").textContent = `Calibración · ${step.topic.title}`;
+  document.getElementById("diagGoal").textContent = step.instance.goal;
+
+  const container = document.getElementById("diagSlidersContainer");
+  container.innerHTML = "";
+  diagParams = {};
+
+  step.instance.sliders.forEach((s) => {
+    diagParams[s.id] = s.initial;
+    const item = document.createElement("div");
+    item.className = "slider-item";
+    item.innerHTML = `
+      <div class="slider-header">
+        <span>${s.label}</span>
+        <span class="slider-val" id="dval_${s.id}">${s.initial}</span>
+      </div>
+      <input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.initial}" />
+    `;
+    container.appendChild(item);
+
+    item.querySelector("input").addEventListener("input", (e) => {
+      const val = parseFloat(e.target.value);
+      diagParams[s.id] = val;
+      document.getElementById(`dval_${s.id}`).textContent = val;
+      updateDiagnosticCanvas();
+    });
+  });
+
+  updateDiagnosticCanvas();
+}
+
+function updateDiagnosticCanvas() {
+  const step = diagSteps[diagIdx];
+  const dCanvas = document.getElementById("diagCanvas");
+  const dCtx = dCanvas.getContext("2d");
+  const text = renderSimOnCanvas(dCtx, dCanvas, step.topic.simType, diagParams, step.instance, true, true);
+  document.getElementById("diagFormula").textContent = text;
+}
+
+document.getElementById("diagNextBtn").onclick = () => {
+  const step = diagSteps[diagIdx];
+  if (checkSimSolution(step.topic.simType, diagParams, step.instance)) {
+    diagHits++;
+    playSound("snap");
+  }
+  diagIdx++;
+  if (diagIdx < diagSteps.length) {
+    renderDiagnosticStep();
+  } else {
+    finishDiagnostic(false);
+  }
+};
+
+document.getElementById("skipDiagnosticBtn").onclick = () => finishDiagnostic(true);
+
+function finishDiagnostic(skipped) {
+  currentUser.diagnosticDone = true;
+  if (skipped) {
+    currentUser.diagnosticNote = "Calibración omitida. Inicia desde el Módulo 1 de tu ruta.";
+  } else if (diagHits === diagSteps.length) {
+    currentUser.diagnosticNote = `Dominio inicial alto (${diagHits}/${diagSteps.length}). Puedes avanzar rápidamente hacia los retos finales de Grado ${currentUser.grade}.`;
+  } else {
+    currentUser.diagnosticNote = `Resultado: ${diagHits}/${diagSteps.length} micro-retos. Recomendamos iniciar desde el Módulo 1 de tu ruta de Grado ${currentUser.grade}.`;
+  }
+  saveDB();
+  renderStudentRoutes();
+  switchView("pathView");
+}
+
+// =========================================================================
+// 8. VISTA ESTUDIANTE: FILTRADO ESTRICTO POR GRADO + GUÍA + LABORATORIO
 // =========================================================================
 function renderStudentRoutes() {
   document.getElementById("welcomeStudentName").textContent = `Hola, ${currentUser.name}`;
-  document.getElementById("welcomeStudentMeta").textContent = `Grado ${currentUser.grade} · Lee la guía de cada ruta y resuelve los retos`;
+  document.getElementById("welcomeStudentMeta").textContent = `Grado ${currentUser.grade} · Grupo ${currentUser.group} · Intentos ilimitados`;
+
+  const diagBanner = document.getElementById("diagRecommendationBanner");
+  if (currentUser.diagnosticNote) {
+    diagBanner.classList.remove("hidden");
+    document.getElementById("diagRecommendationText").textContent = currentUser.diagnosticNote;
+  } else {
+    diagBanner.classList.add("hidden");
+  }
 
   const container = document.getElementById("routesContainer");
   container.innerHTML = "";
 
-  const visibleRoutes = db.routes.filter(
-    (r) => r.grade === "Todos" || r.grade === currentUser.grade || r.isTeacherTask
-  );
+  // Filtrado estricto por el grado escolar del estudiante
+  const gradeRoutes = db.routes.filter((r) => r.grade === currentUser.grade);
 
-  visibleRoutes.forEach((route) => {
+  gradeRoutes.forEach((route) => {
     const section = document.createElement("div");
     section.className = "route-section";
 
@@ -344,10 +1510,11 @@ function renderStudentRoutes() {
       <div class="route-header-box">
         <div class="route-badge-row">
           <span class="route-badge">Grado ${route.grade}</span>
-          ${route.isTeacherTask ? '<span class="route-badge teacher-task">📌 Tarea del Profesor</span>' : ''}
+          <span class="route-badge">${route.focus || "DBA MEN"}</span>
+          ${route.isTeacherTask ? '<span class="route-badge teacher-task">📌 Tarea Asignada</span>' : ''}
         </div>
         <h3>${route.title}</h3>
-        <p class="route-intro-text"><strong>Enseñanza de la ruta:</strong> ${route.intro}</p>
+        <p class="route-intro-text"><strong>Propósito de la ruta:</strong> ${route.intro}</p>
       </div>
       <div class="levels-path"></div>
     `;
@@ -369,12 +1536,12 @@ function renderStudentRoutes() {
         <div class="level-info">
           <div class="level-meta">${topic.dba} · +${topic.xp} XP</div>
           <h4>${topic.title}</h4>
-          <span>${isCompleted ? "Tema completado" : isUnlocked ? "Paso 1: Ver explicación → Paso 2: Reto" : "Completa el tema anterior"}</span>
+          <span>${isCompleted ? "Dominado · Pulsa para practicar nueva variante" : isUnlocked ? "Fase 1: Guía semiótica → Fase 2: Laboratorio" : "Completa el nivel anterior"}</span>
         </div>
       `;
 
       if (isUnlocked) {
-        card.onclick = () => openTopicLesson(topic);
+        card.onclick = () => openTopicLesson(topic, route);
       }
       levelsList.appendChild(card);
     });
@@ -383,11 +1550,17 @@ function renderStudentRoutes() {
   });
 }
 
-function openTopicLesson(topic) {
+let activeRouteContext = null;
+
+function openTopicLesson(topic, routeContext = null) {
   activeTopic = topic;
+  activeRouteContext = routeContext;
   document.getElementById("lessonDbaBadge").textContent = topic.dba;
   document.getElementById("lessonTitle").textContent = topic.title;
   document.getElementById("lessonSubtitle").textContent = topic.lesson.subtitle;
+  document.getElementById("semThinking").textContent = topic.thinking;
+  document.getElementById("semDba").textContent = topic.dba;
+  document.getElementById("semDuval").textContent = topic.duval;
   document.getElementById("lessonExplanation").textContent = topic.lesson.explanation;
   document.getElementById("lessonExample").textContent = topic.lesson.example;
   document.getElementById("lessonRule").textContent = topic.lesson.rule;
@@ -395,25 +1568,24 @@ function openTopicLesson(topic) {
 }
 
 function startChallengeSandbox() {
-  if (currentUser.lives <= 0) {
-    showModal("❤️", "Sin vidas disponibles", "Toca el corazón rojo arriba para recargar tus intentos.", null);
-    return;
-  }
-
-  remainingAttempts = 3;
+  // Generación dinámica anti-copia cada vez que se inicia o se pide nueva variante
+  activeChallengeInstance = activeTopic.generateChallenge();
+  attemptCounter = 0;
+  consecutiveErrors = 0;
   currentParams = {};
 
   document.getElementById("challengeTitle").textContent = activeTopic.title;
-  document.getElementById("challengeGoal").textContent = activeTopic.goal;
-  document.getElementById("attemptsBadge").textContent = `Intentos: ${remainingAttempts}/3`;
+  document.getElementById("challengeGoal").textContent = activeChallengeInstance.goal;
+  document.getElementById("attemptsBadge").textContent = "∞ Intentos · #0";
+  document.getElementById("scaffoldingBox").classList.add("hidden");
 
   const legend = document.getElementById("canvasLegend");
-  legend.style.display = activeTopic.type === "polynomial" ? "flex" : "none";
+  legend.style.display = ["polynomial", "trig_waves"].includes(activeTopic.simType) ? "flex" : "none";
 
   const slidersContainer = document.getElementById("slidersContainer");
   slidersContainer.innerHTML = "";
 
-  activeTopic.sliders.forEach((s) => {
+  activeChallengeInstance.sliders.forEach((s) => {
     currentParams[s.id] = s.initial;
     const item = document.createElement("div");
     item.className = "slider-item";
@@ -430,82 +1602,728 @@ function startChallengeSandbox() {
       const val = parseFloat(e.target.value);
       currentParams[s.id] = val;
       document.getElementById(`val_${s.id}`).textContent = val;
-      updateSandbox();
+
+      // Retroalimentación háptica y sonora suave en puntos notables (0 o meta)
+      if (val === 0) {
+        playSound("snap");
+        triggerHaptic(15);
+      }
+      updateChallengeCanvas();
     });
   });
 
   switchView("challengeView");
-  updateSandbox();
+  updateChallengeCanvas();
+}
+
+function updateChallengeCanvas() {
+  const mCanvas = document.getElementById("mathCanvas");
+  const mCtx = mCanvas.getContext("2d");
+  const text = renderSimOnCanvas(mCtx, mCanvas, activeTopic.simType, currentParams, activeChallengeInstance, true, true);
+  document.getElementById("liveFormula").textContent = text;
 }
 
 // =========================================================================
-// 6. RENDERIZADO DE GRÁFICAS Y VERIFICACIÓN
+// 9. VERIFICACIÓN, ANDAMIAJE INTELIGENTE Y MICRO-CHEQUEO ARGUMENTATIVO
 // =========================================================================
-const canvas = document.getElementById("mathCanvas");
-const ctx = canvas.getContext("2d");
+document.getElementById("verifyBtn").onclick = () => {
+  attemptCounter++;
+  document.getElementById("attemptsBadge").textContent = `∞ Intentos · #${attemptCounter}`;
 
-function updateSandbox() {
-  if (activeTopic.type === "polynomial") {
-    const { a, b, c } = currentParams;
-    const signB = b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
-    const signC = c >= 0 ? `+ ${c}` : `- ${Math.abs(c)}`;
-    document.getElementById("liveFormula").textContent = `f(x) = ${a}x² ${signB}x ${signC}`;
-    drawCartesianPolynomial();
-  } else if (activeTopic.type === "geometry_triangle") {
-    const { base, height } = currentParams;
-    const area = (base * height) / 2;
-    document.getElementById("liveFormula").textContent = `Área = (${base} × ${height}) / 2 = ${area} cm²`;
-    drawDynamicTriangle(base, height);
-  } else if (activeTopic.type === "geometry_rect") {
-    const { base, height } = currentParams;
-    const area = base * height;
-    const perim = 2 * base + 2 * height;
-    document.getElementById("liveFormula").textContent = `Área = ${area} cm²  |  Perímetro = ${perim} cm`;
-    drawDynamicRectangle(base, height);
+  currentUser.attemptsByTopic = currentUser.attemptsByTopic || {};
+  currentUser.attemptsByTopic[activeTopic.id] = (currentUser.attemptsByTopic[activeTopic.id] || 0) + 1;
+
+  const isCorrect = checkSimSolution(activeTopic.simType, currentParams, activeChallengeInstance);
+
+  if (isCorrect) {
+    playSound("success");
+    triggerHaptic([30, 40, 30]);
+    document.getElementById("scaffoldingBox").classList.add("hidden");
+    openMicroCheckModal();
+  } else {
+    consecutiveErrors++;
+    playSound("hint");
+    triggerHaptic(40);
+    saveDB();
+
+    // Andamiaje inteligente tras 2 errores seguidos
+    if (consecutiveErrors >= 2) {
+      currentUser.hintsUsedByTopic = currentUser.hintsUsedByTopic || {};
+      currentUser.hintsUsedByTopic[activeTopic.id] = (currentUser.hintsUsedByTopic[activeTopic.id] || 0) + 1;
+      saveDB();
+
+      const hintText = activeChallengeInstance.smartHint(currentParams);
+      document.getElementById("scaffoldingText").textContent = hintText;
+      document.getElementById("scaffoldingBox").classList.remove("hidden");
+    } else {
+      showModal("🧭", "Aún no coincide con la meta", "Observa la representación gráfica y ajusta tus parámetros. Tienes intentos ilimitados.", null);
+    }
+  }
+};
+
+function openMicroCheckModal() {
+  const mc = activeChallengeInstance.microCheck;
+  const modal = document.getElementById("microCheckModal");
+  document.getElementById("microCheckQuestion").textContent = mc.question;
+
+  const optsContainer = document.getElementById("microCheckOptions");
+  optsContainer.innerHTML = "";
+
+  // Mezclar orden de opciones manteniendo índice correcto
+  const indexed = mc.options.map((text, idx) => ({ text, isCorrect: idx === mc.correctIdx }));
+  indexed.sort(() => Math.random() - 0.5);
+
+  indexed.forEach((opt) => {
+    const btn = document.createElement("button");
+    btn.className = "option-choice-btn";
+    btn.textContent = opt.text;
+    btn.onclick = () => {
+      if (opt.isCorrect) {
+        modal.classList.add("hidden");
+        completeModuleSuccess();
+      } else {
+        currentUser.checkFailsByTopic = currentUser.checkFailsByTopic || {};
+        currentUser.checkFailsByTopic[activeTopic.id] = (currentUser.checkFailsByTopic[activeTopic.id] || 0) + 1;
+        saveDB();
+        playSound("hint");
+        btn.style.borderColor = "#ef4444";
+        btn.style.color = "#fca5a5";
+      }
+    };
+    optsContainer.appendChild(btn);
+  });
+
+  modal.classList.remove("hidden");
+}
+
+function completeModuleSuccess() {
+  currentUser.completedIds = currentUser.completedIds || [];
+  const isFirstTime = !currentUser.completedIds.includes(activeTopic.id);
+
+  if (isFirstTime) {
+    currentUser.completedIds.push(activeTopic.id);
+    currentUser.xp = (currentUser.xp || 0) + activeTopic.xp;
+    if (attemptCounter === 1) {
+      currentUser.firstTryWins = (currentUser.firstTryWins || 0) + 1;
+    }
+  }
+
+  if (activeRouteContext && activeRouteContext.isTeacherTask) {
+    currentUser.completedTeacherTask = true;
+  }
+
+  // Verificar si completó alguna ruta de su grado
+  const gradeRoutes = db.routes.filter((r) => r.grade === currentUser.grade);
+  gradeRoutes.forEach((r) => {
+    if ((r.topicIds || []).every((id) => currentUser.completedIds.includes(id))) {
+      currentUser.completedAnyRoute = true;
+    }
+  });
+
+  const newBadge = evaluateBadges(true);
+  db.users[currentUser.id] = currentUser;
+  saveDB();
+  updateTopStats();
+
+  const extraMsg = newBadge ? `\n\n🏅 ¡Nueva insignia desbloqueada: "${newBadge.title}"!` : "";
+  showModal(
+    "🎉",
+    isFirstTime ? `¡Módulo Dominado! +${activeTopic.xp} XP` : "¡Práctica Completada!",
+    `Validaste tanto el modelo interactivo como su justificación conceptual.${extraMsg}`,
+    () => {
+      renderStudentRoutes();
+      switchView("pathView");
+    }
+  );
+}
+
+// =========================================================================
+// 10. SISTEMA DE INSIGNIAS Y MEDALLAS ESCALABLE
+// =========================================================================
+function evaluateBadges(notify) {
+  if (!currentUser || currentUser.role !== "student") return null;
+  currentUser.badges = currentUser.badges || [];
+  let newlyUnlocked = null;
+
+  TRANSVERSAL_BADGES.forEach((b) => {
+    if (!currentUser.badges.includes(b.id) && b.check(currentUser)) {
+      currentUser.badges.push(b.id);
+      newlyUnlocked = b;
+    }
+  });
+
+  if (newlyUnlocked && notify) playSound("badge");
+  return newlyUnlocked;
+}
+
+function openBadgesModal() {
+  evaluateBadges(false);
+  const unlockedIds = currentUser.badges || [];
+  document.getElementById("badgesSummaryText").textContent = `Has desbloqueado ${unlockedIds.length} de ${TRANSVERSAL_BADGES.length} insignias disponibles.`;
+
+  const grid = document.getElementById("badgesGrid");
+  grid.innerHTML = "";
+
+  TRANSVERSAL_BADGES.forEach((b) => {
+    const isUnlocked = unlockedIds.includes(b.id);
+    const tile = document.createElement("div");
+    tile.className = `badge-tile ${isUnlocked ? "unlocked" : "locked"}`;
+    tile.innerHTML = `
+      <span class="b-icon">${isUnlocked ? b.icon : "🔒"}</span>
+      <strong>${b.title}</strong>
+      <small>${b.desc}</small>
+    `;
+    grid.appendChild(tile);
+  });
+
+  document.getElementById("badgesModal").classList.remove("hidden");
+}
+
+// =========================================================================
+// 11. MODO "LABORATORIO ABIERTO" (PRÁCTICA LIBRE Y PROYECCIÓN EN AULA)
+// =========================================================================
+const SANDBOX_CATALOG = [
+  { id: "polynomial", grade: "8°", label: "Plano Cartesiano: Polinomios f(x) = ax² + bx + c" },
+  { id: "equation_balance", grade: "7°", label: "Balanza Algebraica: Ecuaciones 2x + 3 = 11" },
+  { id: "proportion_grid", grade: "6°", label: "Cuadrícula Centesimal: Razones y Porcentajes" },
+  { id: "geometry_triangle", grade: "6°", label: "Geometría Dinámica: Triángulo (Base y Altura)" },
+  { id: "geometry_rect", grade: "6°", label: "Geometría Dinámica: Rectángulo (Área y Perímetro)" },
+  { id: "statistics_central", grade: "7°", label: "Estadística: Media, Mediana y Dato Atípico" },
+  { id: "probability_wheel", grade: "8°", label: "Probabilidad: Ruleta Teórica vs. Experimental" },
+  { id: "geometry_pythagoras", grade: "9°", label: "Triángulo Rectángulo: Relación Pitagórica" },
+  { id: "geometry_circle", grade: "10°", label: "Círculo y Circunferencia: Radio, C y Área" },
+  { id: "trig_unit_circle", grade: "10°", label: "Trigonometría: Círculo Unitario Conectado" },
+  { id: "trig_waves", grade: "11°", label: "Trigonometría: Laboratorio de Ondas y Desfase" }
+];
+
+function openSandboxMode(preselectSim = null) {
+  if (currentUser && currentUser.role === "student") {
+    currentUser.sandboxUsed = true;
+    evaluateBadges(false);
+    saveDB();
+  }
+
+  const select = document.getElementById("sandboxSimSelect");
+  select.innerHTML = "";
+
+  // Filtrado estricto por grado si es estudiante; acceso completo si es docente
+  const availableSims = currentUser && currentUser.role === "student"
+    ? SANDBOX_CATALOG.filter((s) => s.grade === currentUser.grade)
+    : SANDBOX_CATALOG;
+
+  const listToRender = availableSims.length > 0 ? availableSims : SANDBOX_CATALOG;
+  listToRender.forEach((s) => {
+    const opt = document.createElement("option");
+    opt.value = s.id;
+    opt.textContent = s.label;
+    select.appendChild(opt);
+  });
+
+  if (preselectSim && listToRender.some((s) => s.id === preselectSim)) {
+    select.value = preselectSim;
+  }
+
+  sandboxSimType = select.value;
+  initSandboxSliders();
+  switchView("sandboxView");
+}
+
+function getDefaultSandboxSliders(simType) {
+  switch (simType) {
+    case "polynomial":
+      return [
+        { id: "a", label: "Coeficiente cuadrático (a)", min: -3, max: 3, step: 0.5, initial: 1 },
+        { id: "b", label: "Coeficiente lineal (b)", min: -5, max: 5, step: 1, initial: 0 },
+        { id: "c", label: "Término independiente (c)", min: -5, max: 5, step: 1, initial: 0 }
+      ];
+    case "equation_balance":
+      return [{ id: "x", label: "Valor de x (en 2x + 3 = 11)", min: 0, max: 10, step: 1, initial: 2 }];
+    case "proportion_grid":
+      return [{ id: "pct", label: "Porcentaje (%)", min: 0, max: 100, step: 5, initial: 50 }];
+    case "geometry_triangle":
+    case "geometry_rect":
+      return [
+        { id: "base", label: "Base (b) en cm", min: 2, max: 12, step: 1, initial: 6 },
+        { id: "height", label: "Altura (h) en cm", min: 2, max: 10, step: 1, initial: 4 }
+      ];
+    case "statistics_central":
+      return [{ id: "x5", label: "Quinto dato (X₅) en [4, 6, 6, 8, X₅]", min: 1, max: 25, step: 1, initial: 6 }];
+    case "probability_wheel":
+      return [
+        { id: "fav", label: "Sectores favorables (de 8)", min: 1, max: 7, step: 1, initial: 4 },
+        { id: "trials", label: "Número de ensayos (N)", min: 10, max: 300, step: 10, initial: 100 }
+      ];
+    case "geometry_pythagoras":
+      return [
+        { id: "legA", label: "Cateto vertical (a)", min: 3, max: 12, step: 1, initial: 6 },
+        { id: "legB", label: "Cateto horizontal (b)", min: 3, max: 14, step: 1, initial: 8 }
+      ];
+    case "geometry_circle":
+      return [{ id: "radius", label: "Radio (r) en cm", min: 1, max: 7, step: 0.5, initial: 4 }];
+    case "trig_unit_circle":
+      return [{ id: "angle", label: "Ángulo θ (grados)", min: 0, max: 360, step: 15, initial: 45 }];
+    case "trig_waves":
+      return [
+        { id: "A", label: "Amplitud (A)", min: 0.5, max: 2.5, step: 0.5, initial: 1 },
+        { id: "B", label: "Frecuencia (B)", min: 1, max: 3, step: 1, initial: 1 },
+        { id: "C", label: "Desfase (C)", min: -2, max: 2, step: 1, initial: 0 }
+      ];
+    default:
+      return [];
   }
 }
 
-function drawCartesianPolynomial() {
-  const w = canvas.width, h = canvas.height, scale = 25, cx = w / 2, cy = h / 2;
+function initSandboxSliders() {
+  const sliders = getDefaultSandboxSliders(sandboxSimType);
+  const container = document.getElementById("sandboxSlidersContainer");
+  container.innerHTML = "";
+  sandboxParams = {};
+
+  sliders.forEach((s) => {
+    sandboxParams[s.id] = s.initial;
+    const item = document.createElement("div");
+    item.className = "slider-item";
+    item.innerHTML = `
+      <div class="slider-header">
+        <span>${s.label}</span>
+        <span class="slider-val" id="sval_${s.id}">${s.initial}</span>
+      </div>
+      <input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.initial}" />
+    `;
+    container.appendChild(item);
+
+    item.querySelector("input").addEventListener("input", (e) => {
+      const val = parseFloat(e.target.value);
+      sandboxParams[s.id] = val;
+      document.getElementById(`sval_${s.id}`).textContent = val;
+      updateSandboxCanvas();
+    });
+  });
+
+  updateSandboxCanvas();
+}
+
+function updateSandboxCanvas() {
+  const sCanvas = document.getElementById("sandboxCanvas");
+  const sCtx = sCanvas.getContext("2d");
+  const showGrid = document.getElementById("toggleGridCheck").checked;
+  const showLabels = document.getElementById("toggleLabelsCheck").checked;
+  const freeMeta = { coefA: 2, constB: 3, targetC: 11, baseData: [4, 6, 6, 8], totalSectors: 8 };
+  const text = renderSimOnCanvas(sCtx, sCanvas, sandboxSimType, sandboxParams, freeMeta, showGrid, showLabels);
+  document.getElementById("sandboxFormula").textContent = text;
+}
+
+// =========================================================================
+// 12. MOTOR GRÁFICO UNIFICADO (11 SIMULADORES INTERACTIVOS EN CANVAS 2D)
+// =========================================================================
+function checkSimSolution(simType, params, meta) {
+  switch (simType) {
+    case "polynomial":
+      return Math.abs(params.a - meta.target.a) < 0.01 &&
+             Math.abs(params.b - meta.target.b) < 0.01 &&
+             Math.abs(params.c - meta.target.c) < 0.01;
+    case "equation_balance":
+      return params.x === meta.targetX;
+    case "proportion_grid":
+      return params.pct === meta.targetPct;
+    case "geometry_triangle":
+      return Math.abs((params.base * params.height) / 2 - meta.targetArea) < 0.05;
+    case "geometry_rect":
+      return params.base * params.height === meta.targetArea &&
+             2 * (params.base + params.height) === meta.targetPerimeter;
+    case "statistics_central": {
+      const sum = meta.baseData.reduce((a, b) => a + b, 0) + params.x5;
+      return Math.abs(sum / 5 - meta.targetMean) < 0.05;
+    }
+    case "probability_wheel":
+      return params.fav === meta.targetFav && params.trials >= meta.minTrials;
+    case "geometry_pythagoras":
+      return Math.abs(Math.sqrt(params.legA ** 2 + params.legB ** 2) - meta.targetHyp) < 0.05;
+    case "geometry_circle":
+      return Math.abs(params.radius - meta.targetRadius) < 0.05;
+    case "trig_unit_circle":
+      return params.angle === meta.targetAngle;
+    case "trig_waves":
+      return Math.abs(params.A - meta.targetWave.A) < 0.05 &&
+             params.B === meta.targetWave.B &&
+             params.C === meta.targetWave.C;
+    default:
+      return false;
+  }
+}
+
+function renderSimOnCanvas(ctx, canvas, simType, params, meta, showGrid = true, showLabels = true) {
+  const w = canvas.width;
+  const h = canvas.height;
   ctx.clearRect(0, 0, w, h);
 
-  ctx.strokeStyle = "#1e293b";
-  ctx.lineWidth = 1;
-  for (let x = cx % scale; x < w; x += scale) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-  for (let y = cy % scale; y < h; y += scale) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  switch (simType) {
+    case "polynomial": {
+      const scale = 24, cx = w / 2, cy = h / 2;
+      if (showGrid) {
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 1;
+        for (let x = cx % scale; x < w; x += scale) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = cy % scale; y < h; y += scale) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+      }
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
 
-  ctx.strokeStyle = "#64748b";
-  ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+      if (meta && meta.target) {
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = "#10b981";
+        ctx.lineWidth = 3;
+        plotPoly(ctx, w, meta.target.a, meta.target.b, meta.target.c, cx, cy, scale);
+        ctx.restore();
+      }
 
-  const t = activeTopic.target;
-  ctx.save();
-  ctx.setLineDash([6, 5]);
-  ctx.strokeStyle = "#10b981";
-  ctx.lineWidth = 3;
-  plotCurve(t.a, t.b, t.c, cx, cy, scale);
-  ctx.restore();
+      const { a, b, c } = params;
+      ctx.strokeStyle = "#3b82f6";
+      ctx.lineWidth = 3;
+      plotPoly(ctx, w, a, b, c, cx, cy, scale);
 
-  const { a, b, c } = currentParams;
-  ctx.strokeStyle = "#3b82f6";
-  ctx.lineWidth = 3;
-  plotCurve(a, b, c, cx, cy, scale);
+      if (meta && Array.isArray(meta.rootMarkers)) {
+        meta.rootMarkers.forEach((rx) => {
+          ctx.fillStyle = "#ef4444";
+          ctx.beginPath();
+          ctx.arc(cx + rx * scale, cy, 5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+      const signB = b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
+      const signC = c >= 0 ? `+ ${c}` : `- ${Math.abs(c)}`;
+      return `f(x) = ${a}x² ${signB}x ${signC}`;
+    }
 
-  if (activeTopic.id === "poly_03") {
-    [-2, 2].forEach((rx) => {
-      ctx.fillStyle = "#ef4444";
+    case "equation_balance": {
+      const xVal = params.x;
+      const leftVal = meta.coefA * xVal + meta.constB;
+      const rightVal = meta.targetC;
+      const diff = Math.max(-12, Math.min(12, rightVal - leftVal));
+      const angle = (diff * Math.PI) / 95;
+      const isBal = leftVal === rightVal;
+      const cx = w / 2, baseY = h - 25, pivotY = h - 100;
+
+      ctx.fillStyle = "#334155";
       ctx.beginPath();
-      ctx.arc(cx + rx * scale, cy, 5, 0, Math.PI * 2);
-      ctx.fill();
-    });
+      ctx.moveTo(cx - 42, baseY); ctx.lineTo(cx + 42, baseY); ctx.lineTo(cx, pivotY);
+      ctx.closePath(); ctx.fill();
+
+      ctx.save();
+      ctx.translate(cx, pivotY);
+      ctx.rotate(angle);
+      ctx.strokeStyle = isBal ? "#10b981" : "#38bdf8";
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(-115, 0); ctx.lineTo(115, 0); ctx.stroke();
+
+      ctx.fillStyle = isBal ? "rgba(16, 185, 129, 0.25)" : "rgba(59, 130, 246, 0.25)";
+      ctx.strokeStyle = isBal ? "#10b981" : "#3b82f6";
+      ctx.lineWidth = 2;
+      ctx.fillRect(-148, -50, 82, 42); ctx.strokeRect(-148, -50, 82, 42);
+
+      ctx.fillStyle = "rgba(245, 158, 11, 0.22)";
+      ctx.strokeStyle = "#f59e0b";
+      ctx.fillRect(66, -50, 82, 42); ctx.strokeRect(66, -50, 82, 42);
+
+      if (showLabels) {
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 14px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${leftVal}`, -107, -24);
+        ctx.fillText(`${rightVal}`, 107, -24);
+      }
+      ctx.restore();
+
+      const sB = meta.constB >= 0 ? `+ ${meta.constB}` : `- ${Math.abs(meta.constB)}`;
+      return `${meta.coefA}(${xVal}) ${sB} = ${leftVal}  |  Meta: ${rightVal}`;
+    }
+
+    case "proportion_grid": {
+      const pct = params.pct;
+      const cell = 17, gridW = cell * 10;
+      const sx = (w - gridW) / 2, sy = (h - gridW) / 2 - 6;
+      let count = 0;
+      for (let r = 0; r < 10; r++) {
+        for (let col = 0; col < 10; col++) {
+          count++;
+          ctx.fillStyle = count <= pct ? "#3b82f6" : "#1e293b";
+          ctx.fillRect(sx + col * cell + 1, sy + r * cell + 1, cell - 2, cell - 2);
+        }
+      }
+      if (showLabels) {
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${pct} / 100 unidades (${pct}%)`, w / 2, sy + gridW + 20);
+      }
+      return `${pct}%  =  ${pct}/100  =  ${(pct / 100).toFixed(2)}`;
+    }
+
+    case "geometry_triangle": {
+      const { base, height } = params;
+      const scale = 17, bw = base * scale, bh = height * scale;
+      const sx = (w - bw) / 2, by = h - 30, tx = w / 2, ty = by - bh;
+
+      ctx.fillStyle = "rgba(59, 130, 246, 0.25)";
+      ctx.strokeStyle = "#3b82f6";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(sx, by); ctx.lineTo(sx + bw, by); ctx.lineTo(tx, ty);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "#fbbf24";
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx, by); ctx.stroke();
+      ctx.restore();
+
+      if (showLabels) {
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`b = ${base} cm`, w / 2, by + 17);
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillText(`h = ${height} cm`, tx + 34, (ty + by) / 2);
+      }
+      return `Área = (${base} × ${height}) / 2 = ${(base * height) / 2} cm²`;
+    }
+
+    case "geometry_rect": {
+      const { base, height } = params;
+      const scale = 16, bw = base * scale, bh = height * scale;
+      const x = (w - bw) / 2, y = (h - bh) / 2;
+
+      ctx.fillStyle = "rgba(16, 185, 129, 0.22)";
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 3;
+      ctx.fillRect(x, y, bw, bh);
+      ctx.strokeRect(x, y, bw, bh);
+
+      if (showLabels) {
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`b = ${base} cm`, w / 2, y + bh + 17);
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillText(`h = ${height} cm`, x + bw + 32, h / 2);
+      }
+      return `Área = ${base * height} cm²  |  Perímetro = ${2 * (base + height)} cm`;
+    }
+
+    case "statistics_central": {
+      const arr = [...meta.baseData, params.x5];
+      const sorted = [...arr].sort((a, b) => a - b);
+      const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+      const median = sorted[2];
+      const maxVal = 26;
+      const barW = 36, gap = 22, startX = (w - (barW * 5 + gap * 4)) / 2, baseY = h - 30;
+
+      arr.forEach((val, idx) => {
+        const bh = (val / maxVal) * (h - 65);
+        const bx = startX + idx * (barW + gap);
+        ctx.fillStyle = idx === 4 ? "#f59e0b" : "#3b82f6";
+        ctx.fillRect(bx, baseY - bh, barW, bh);
+        if (showLabels) {
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "bold 11px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(val, bx + barW / 2, baseY - bh - 5);
+          ctx.fillStyle = "#94a3b8";
+          ctx.fillText(`X${idx + 1}`, bx + barW / 2, baseY + 15);
+        }
+      });
+
+      // Línea de la media aritmética
+      const meanY = baseY - (mean / maxVal) * (h - 65);
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(24, meanY); ctx.lineTo(w - 24, meanY); ctx.stroke();
+
+      return `Media (x̄) = ${mean.toFixed(1)}  |  Mediana (Me) = ${median}`;
+    }
+
+    case "probability_wheel": {
+      const fav = params.fav;
+      const total = meta.totalSectors || 8;
+      const trials = params.trials;
+      const theoPct = Math.round((fav / total) * 100);
+      // Simulación determinista-estocástica suave según N ensayos
+      const jitter = Math.round((Math.sin(trials * 0.7 + fav) * 18) / Math.sqrt(trials / 10));
+      const expPct = Math.max(0, Math.min(100, theoPct + jitter));
+
+      const cx = 105, cy = h / 2, r = 68;
+      const sliceAngle = (Math.PI * 2) / total;
+      for (let i = 0; i < total; i++) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, i * sliceAngle, (i + 1) * sliceAngle);
+        ctx.closePath();
+        ctx.fillStyle = i < fav ? "#10b981" : "#1e293b";
+        ctx.fill();
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // Barras comparativas Teórica vs Experimental
+      const bx = 215, by = h - 40, maxH = 135;
+      ctx.fillStyle = "#10b981";
+      ctx.fillRect(bx, by - (theoPct / 100) * maxH, 42, (theoPct / 100) * maxH);
+      ctx.fillStyle = "#3b82f6";
+      ctx.fillRect(bx + 65, by - (expPct / 100) * maxH, 42, (expPct / 100) * maxH);
+
+      if (showLabels) {
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`Teo ${theoPct}%`, bx + 21, by + 16);
+        ctx.fillText(`Exp ${expPct}%`, bx + 86, by + 16);
+      }
+
+      return `Teórica: ${fav}/${total} (${theoPct}%)  |  Exp (${trials} ensayos): ${expPct}%`;
+    }
+
+    case "geometry_pythagoras": {
+      const { legA, legB } = params;
+      const scale = 13, aPx = legA * scale, bPx = legB * scale;
+      const x0 = (w - bPx) / 2, y0 = h - 30;
+      const hyp = Math.sqrt(legA ** 2 + legB ** 2);
+      const hypTxt = Number.isInteger(hyp) ? hyp : hyp.toFixed(2);
+
+      ctx.fillStyle = "rgba(59, 130, 246, 0.22)";
+      ctx.strokeStyle = "#3b82f6";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + bPx, y0); ctx.lineTo(x0, y0 - aPx);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(x0, y0 - aPx); ctx.lineTo(x0 + bPx, y0); ctx.stroke();
+
+      if (showLabels) {
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`b=${legB}`, x0 + bPx / 2, y0 + 16);
+        ctx.fillText(`a=${legA}`, x0 - 22, y0 - aPx / 2);
+        ctx.fillStyle = "#34d399";
+        ctx.fillText(`c=${hypTxt}`, x0 + bPx / 2 + 24, y0 - aPx / 2 - 5);
+      }
+      return `c = √(${legA}² + ${legB}²) = ${hypTxt} cm`;
+    }
+
+    case "geometry_circle": {
+      const r = params.radius;
+      const cx = w / 2, cy = h / 2, rPx = r * 13;
+      ctx.fillStyle = "rgba(99, 102, 241, 0.24)";
+      ctx.strokeStyle = "#818cf8";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + rPx, cy); ctx.stroke();
+
+      if (showLabels) {
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`r = ${r} cm`, cx + rPx / 2, cy - 8);
+      }
+      return `r = ${r} cm  |  C = ${(2 * Math.PI * r).toFixed(2)} cm  |  A = ${(Math.PI * r * r).toFixed(2)} cm²`;
+    }
+
+    case "trig_unit_circle": {
+      const deg = params.angle;
+      const rad = (deg * Math.PI) / 180;
+      const cx = 88, cy = h / 2, r = 62;
+
+      // Círculo unitario
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - r - 10, cy); ctx.lineTo(cx + r + 10, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy - r - 10); ctx.lineTo(cx, cy + r + 10); ctx.stroke();
+
+      const px = cx + r * Math.cos(rad);
+      const py = cy - r * Math.sin(rad);
+
+      // Radio vector y proyección seno
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(px, cy); ctx.lineTo(px, py); ctx.stroke();
+
+      // Onda seno conectada a la derecha
+      const waveStart = 175, waveW = w - waveStart - 16;
+      ctx.strokeStyle = "#334155";
+      ctx.beginPath(); ctx.moveTo(waveStart, cy); ctx.lineTo(waveStart + waveW, cy); ctx.stroke();
+
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i <= waveW; i++) {
+        const a = (i / waveW) * Math.PI * 2;
+        const wy = cy - Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(waveStart + i, wy); else ctx.lineTo(waveStart + i, wy);
+      }
+      ctx.stroke();
+
+      const curWaveX = waveStart + (deg / 360) * waveW;
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "#fbbf24";
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(curWaveX, py); ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath(); ctx.arc(curWaveX, py, 5, 0, Math.PI * 2); ctx.fill();
+
+      return `θ = ${deg}°  |  sen(θ) = ${Math.sin(rad).toFixed(2)}  |  cos(θ) = ${Math.cos(rad).toFixed(2)}`;
+    }
+
+    case "trig_waves": {
+      const cy = h / 2, ampScale = 44;
+      if (showGrid) {
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = cy % 22; y < h; y += 22) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+      }
+      ctx.strokeStyle = "#64748b";
+      ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+
+      if (meta && meta.targetWave) {
+        const tw = meta.targetWave;
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = "#10b981";
+        ctx.lineWidth = 3;
+        plotWave(ctx, w, cy, ampScale, tw.A, tw.B, tw.C);
+        ctx.restore();
+      }
+
+      const { A, B, C } = params;
+      ctx.strokeStyle = "#3b82f6";
+      ctx.lineWidth = 3;
+      plotWave(ctx, w, cy, ampScale, A, B, C);
+
+      const signC = C === 0 ? "" : C > 0 ? ` + ${C}` : ` - ${Math.abs(C)}`;
+      return `y = ${A} · sen(${B}x${signC})`;
+    }
   }
+  return "";
 }
 
-function plotCurve(a, b, c, cx, cy, scale) {
+function plotPoly(ctx, w, a, b, c, cx, cy, scale) {
   ctx.beginPath();
   let first = true;
-  for (let px = 0; px <= canvas.width; px += 2) {
+  for (let px = 0; px <= w; px += 2) {
     const x = (px - cx) / scale;
     const y = a * x * x + b * x + c;
     const py = cy - y * scale;
@@ -514,139 +2332,222 @@ function plotCurve(a, b, c, cx, cy, scale) {
   ctx.stroke();
 }
 
-function drawDynamicTriangle(base, height) {
-  const w = canvas.width, h = canvas.height, scale = 18;
-  ctx.clearRect(0, 0, w, h);
-  const basePx = base * scale, heightPx = height * scale;
-  const startX = (w - basePx) / 2, baseY = h - 32, topX = w / 2, topY = baseY - heightPx;
-
-  ctx.fillStyle = "rgba(59, 130, 246, 0.25)";
-  ctx.strokeStyle = "#3b82f6";
-  ctx.lineWidth = 3;
+function plotWave(ctx, w, cy, ampScale, A, B, C) {
   ctx.beginPath();
-  ctx.moveTo(startX, baseY); ctx.lineTo(startX + basePx, baseY); ctx.lineTo(topX, topY);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-
-  ctx.save();
-  ctx.setLineDash([5, 4]);
-  ctx.strokeStyle = "#fbbf24";
-  ctx.beginPath(); ctx.moveTo(topX, topY); ctx.lineTo(topX, baseY); ctx.stroke();
-  ctx.restore();
-
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "bold 12px sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText(`b = ${base} cm`, w / 2, baseY + 18);
-  ctx.fillStyle = "#fbbf24";
-  ctx.fillText(`h = ${height} cm`, topX + 36, (topY + baseY) / 2);
-}
-
-function drawDynamicRectangle(base, height) {
-  const w = canvas.width, h = canvas.height, scale = 17;
-  ctx.clearRect(0, 0, w, h);
-  const bw = base * scale, bh = height * scale;
-  const x = (w - bw) / 2, y = (h - bh) / 2;
-
-  ctx.fillStyle = "rgba(16, 185, 129, 0.22)";
-  ctx.strokeStyle = "#10b981";
-  ctx.lineWidth = 3;
-  ctx.fillRect(x, y, bw, bh);
-  ctx.strokeRect(x, y, bw, bh);
-
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "bold 12px sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText(`b = ${base} cm`, w / 2, y + bh + 18);
-  ctx.fillStyle = "#fbbf24";
-  ctx.fillText(`h = ${height} cm`, x + bw + 34, h / 2);
-}
-
-document.getElementById("verifyBtn").addEventListener("click", () => {
-  let isCorrect = false;
-  if (activeTopic.type === "polynomial") {
-    const t = activeTopic.target;
-    isCorrect = Math.abs(currentParams.a - t.a) < 0.01 &&
-                Math.abs(currentParams.b - t.b) < 0.01 &&
-                Math.abs(currentParams.c - t.c) < 0.01;
-  } else if (activeTopic.type === "geometry_triangle") {
-    const area = (currentParams.base * currentParams.height) / 2;
-    isCorrect = Math.abs(area - activeTopic.targetArea) < 0.05;
-  } else if (activeTopic.type === "geometry_rect") {
-    const area = currentParams.base * currentParams.height;
-    const perim = 2 * currentParams.base + 2 * currentParams.height;
-    isCorrect = area === activeTopic.targetArea && perim === activeTopic.targetPerimeter;
+  for (let px = 0; px <= w; px += 2) {
+    const x = (px / w) * Math.PI * 2;
+    const y = A * Math.sin(B * x + C);
+    const py = cy - y * ampScale;
+    if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
   }
-
-  if (isCorrect) {
-    currentUser.completedIds = currentUser.completedIds || [];
-    if (!currentUser.completedIds.includes(activeTopic.id)) {
-      currentUser.completedIds.push(activeTopic.id);
-      currentUser.xp += activeTopic.xp;
-    }
-    db.users[currentUser.id] = currentUser;
-    saveDB();
-    updateTopStats();
-    showModal("🎉", `¡Tema Dominado! +${activeTopic.xp} XP`, activeTopic.successText, () => {
-      renderStudentRoutes();
-      switchView("pathView");
-    });
-  } else {
-    remainingAttempts--;
-    document.getElementById("attemptsBadge").textContent = `Intentos: ${remainingAttempts}/3`;
-    if (remainingAttempts <= 0) {
-      currentUser.lives = Math.max(0, currentUser.lives - 1);
-      db.users[currentUser.id] = currentUser;
-      saveDB();
-      updateTopStats();
-      showModal("💡", "Repasemos el concepto", activeTopic.hintLow, () => {
-        renderStudentRoutes();
-        switchView("pathView");
-      });
-    } else {
-      showModal("🧭", "Pista Formativa", activeTopic.hintLow, null);
-    }
-  }
-});
+  ctx.stroke();
+}
 
 // =========================================================================
-// 7. PANEL DOCENTE: AVANCE DE ESTUDIANTES Y ARMADOR DE RUTAS
+// 13. PANEL DOCENTE: ANALÍTICA EN VIVO, RADAR DE DIFICULTADES Y MAPA MEN
 // =========================================================================
 function renderTeacherDashboard() {
-  const students = Object.values(db.users).filter((u) => u.role === "student");
-  const totalTopics = TOPIC_BANK.length;
+  const allStudents = Object.values(db.users).filter((u) => u.role === "student");
 
-  document.getElementById("kpiTotalStudents").textContent = students.length;
-  document.getElementById("kpiTotalRoutes").textContent = db.routes.length;
+  // Poblar selectores de grupo y ruta
+  const groupSelect = document.getElementById("teacherGroupFilter");
+  const prevGroup = groupSelect.value;
+  const uniqueGroups = [...new Set(allStudents.map((s) => `${s.grade} - ${s.group}`))];
+  groupSelect.innerHTML = `<option value="ALL">Todos los grupos (${allStudents.length})</option>`;
+  uniqueGroups.forEach((g) => {
+    const opt = document.createElement("option");
+    opt.value = g;
+    opt.textContent = g;
+    groupSelect.appendChild(opt);
+  });
+  if ([...groupSelect.options].some((o) => o.value === prevGroup)) groupSelect.value = prevGroup;
 
-  const avgPct = students.length === 0 ? 0 : Math.round(
-    students.reduce((acc, s) => acc + ((s.completedIds || []).length / totalTopics) * 100, 0) / students.length
-  );
-  document.getElementById("kpiAvgProgress").textContent = `${avgPct}%`;
+  const routeSelect = document.getElementById("teacherRouteFilter");
+  const prevRoute = routeSelect.value;
+  routeSelect.innerHTML = `<option value="ALL">Todas las rutas / tareas</option>`;
+  db.routes.forEach((r) => {
+    const opt = document.createElement("option");
+    opt.value = r.id;
+    opt.textContent = `${r.grade} · ${r.title}`;
+    routeSelect.appendChild(opt);
+  });
+  if ([...routeSelect.options].some((o) => o.value === prevRoute)) routeSelect.value = prevRoute;
 
-  const list = document.getElementById("studentsProgressList");
-  list.innerHTML = "";
+  applyTeacherFilters();
+  renderTeacherBuilder();
+}
 
-  students.forEach((st) => {
-    const completed = st.completedIds || [];
-    const pct = Math.min(100, Math.round((completed.length / totalTopics) * 100));
-    const completedNames = completed.map((id) => {
-      const t = TOPIC_BANK.find((item) => item.id === id);
-      return t ? `<span class="mini-tag">✓ ${t.title}</span>` : "";
-    }).join("");
+function applyTeacherFilters() {
+  const query = document.getElementById("teacherSearchInput").value.toLowerCase().trim();
+  const groupFilter = document.getElementById("teacherGroupFilter").value;
+  const routeFilter = document.getElementById("teacherRouteFilter").value;
+  const showColScale = document.getElementById("colombianScaleToggle").checked;
 
-    const card = document.createElement("div");
-    card.className = "student-progress-card";
-    card.innerHTML = `
-      <div class="sp-top">
-        <h4>${st.name} <small style="color:#94a3b8">(${st.grade})</small></h4>
-        <span class="sp-xp">⚡ ${st.xp} XP · ${pct}%</span>
-      </div>
-      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-      <div class="sp-tags">${completedNames || '<small style="color:#94a3b8">Aún no ha completado temas</small>'}</div>
-    `;
-    list.appendChild(card);
+  document.getElementById("thGradeScale").style.display = showColScale ? "" : "none";
+
+  let students = Object.values(db.users).filter((u) => u.role === "student");
+
+  if (query) {
+    students = students.filter(
+      (s) => s.name.toLowerCase().includes(query) || (s.username || "").toLowerCase().includes(query)
+    );
+  }
+  if (groupFilter !== "ALL") {
+    students = students.filter((s) => `${s.grade} - ${s.group}` === groupFilter);
+  }
+
+  const selectedRoute = routeFilter !== "ALL" ? db.routes.find((r) => r.id === routeFilter) : null;
+  if (selectedRoute) {
+    students = students.filter((s) => s.grade === selectedRoute.grade);
+  }
+
+  // Calcular Radar de Dificultades sobre los estudiantes filtrados
+  const frictionStats = {};
+  const masteryCount = {};
+  const candidateTopics = selectedRoute
+    ? TOPIC_BANK.filter((t) => selectedRoute.topicIds.includes(t.id))
+    : TOPIC_BANK;
+
+  candidateTopics.forEach((t) => {
+    frictionStats[t.id] = { topic: t, attempts: 0, hints: 0, checkFails: 0, score: 0 };
+    masteryCount[t.id] = { topic: t, completedBy: 0 };
   });
 
+  let totalPctSum = 0;
+
+  students.forEach((st) => {
+    const targetTopicIds = selectedRoute
+      ? selectedRoute.topicIds
+      : TOPIC_BANK.filter((t) => t.grade === st.grade).map((t) => t.id);
+
+    const completedInScope = (st.completedIds || []).filter((id) => targetTopicIds.includes(id));
+    const pct = targetTopicIds.length > 0 ? Math.round((completedInScope.length / targetTopicIds.length) * 100) : 0;
+    totalPctSum += pct;
+
+    completedInScope.forEach((id) => {
+      if (masteryCount[id]) masteryCount[id].completedBy++;
+    });
+
+    Object.keys(frictionStats).forEach((tId) => {
+      const att = (st.attemptsByTopic || {})[tId] || 0;
+      const hnt = (st.hintsUsedByTopic || {})[tId] || 0;
+      const chk = (st.checkFailsByTopic || {})[tId] || 0;
+      frictionStats[tId].attempts += att;
+      frictionStats[tId].hints += hnt;
+      frictionStats[tId].checkFails += chk;
+      frictionStats[tId].score += hnt * 2 + chk * 2 + Math.max(0, att - 1);
+    });
+  });
+
+  const sortedFriction = Object.values(frictionStats).sort((a, b) => b.score - a.score);
+  const hardest = sortedFriction[0];
+  if (hardest && hardest.score > 0) {
+    document.getElementById("radarHardestTopic").textContent = `${hardest.topic.grade} · ${hardest.topic.title}`;
+    document.getElementById("radarHardestStats").textContent = `${hardest.attempts} intentos · ${hardest.hints} pistas · ${hardest.checkFails} fallos chequeo`;
+  } else {
+    document.getElementById("radarHardestTopic").textContent = "Sin fricciones registradas";
+    document.getElementById("radarHardestStats").textContent = "0 pistas o fallos acumulados en el filtro";
+  }
+
+  const sortedMastery = Object.values(masteryCount).sort((a, b) => b.completedBy - a.completedBy);
+  const easiest = sortedMastery[0];
+  if (easiest && easiest.completedBy > 0) {
+    document.getElementById("radarEasiestTopic").textContent = `${easiest.topic.grade} · ${easiest.topic.title}`;
+    document.getElementById("radarEasiestStats").textContent = `Dominado por ${easiest.completedBy} estudiante(s)`;
+  } else {
+    document.getElementById("radarEasiestTopic").textContent = "En progreso inicial";
+    document.getElementById("radarEasiestStats").textContent = "Aún sin módulos completados en este filtro";
+  }
+
+  const avgPct = students.length > 0 ? Math.round(totalPctSum / students.length) : 0;
+  document.getElementById("kpiAvgProgress").textContent = `${avgPct}%`;
+  document.getElementById("kpiTotalStudents").textContent = `${students.length} estudiante(s) en vista`;
+  document.getElementById("radarSampleLabel").textContent = groupFilter === "ALL" ? "Todos los grupos" : groupFilter;
+
+  // Renderizar Tabla Panorámica en Vivo
+  const tbody = document.getElementById("studentsTableBody");
+  tbody.innerHTML = "";
+
+  if (students.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:18px;">No hay estudiantes que coincidan con el filtro seleccionado.</td></tr>`;
+    return;
+  }
+
+  students.forEach((st) => {
+    const targetTopicIds = selectedRoute
+      ? selectedRoute.topicIds
+      : TOPIC_BANK.filter((t) => t.grade === st.grade).map((t) => t.id);
+
+    const completedInScope = (st.completedIds || []).filter((id) => targetTopicIds.includes(id));
+    const pct = targetTopicIds.length > 0 ? Math.round((completedInScope.length / targetTopicIds.length) * 100) : 0;
+    // Escala Nacional Colombiana 1.0 a 5.0
+    const colGrade = (1.0 + (pct / 100) * 4.0).toFixed(1);
+    const scaleClass = colGrade >= 4.0 ? "high" : colGrade < 3.0 ? "low" : "";
+    const lastConn = st.lastActive ? new Date(st.lastActive).toLocaleDateString("es-CO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "Reciente";
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><strong>${st.name}</strong><br/><small style="color:#94a3b8">@${st.username || st.id}</small></td>
+      <td><span class="route-badge">${st.grade}</span> <small>${st.group}</small></td>
+      <td>
+        <strong>${pct}%</strong> <small style="color:#fbbf24">(⚡${st.xp || 0})</small>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </td>
+      <td style="display:${showColScale ? "" : "none"}"><span class="grade-pill-score ${scaleClass}">${colGrade}</span></td>
+      <td>🏅 ${(st.badges || []).length}</td>
+      <td><small style="color:#94a3b8">${lastConn}</small></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// Mapa de Progresión Curricular MEN (6° a 11°)
+function renderCurriculumMap(grade) {
+  selectedCurriculumGrade = grade;
+  document.querySelectorAll("#curriculumGradeTabs .grade-chip").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.grade === grade);
+  });
+
+  const container = document.getElementById("curriculumTimelineContainer");
+  container.innerHTML = "";
+
+  const nodes = MEN_CURRICULUM_MAP[grade] || [];
+  nodes.forEach((node) => {
+    const hasSims = node.topicIds && node.topicIds.length > 0;
+    const card = document.createElement("div");
+    card.className = `curr-node-card ${hasSims ? "" : "expansion"}`;
+
+    const simButtons = hasSims
+      ? node.topicIds.map((tId) => {
+          const t = TOPIC_BANK.find((item) => item.id === tId);
+          return t ? `<button class="theory-btn proj-curr-btn" data-sim="${t.simType}">🧪 Proyectar: ${t.title}</button>` : "";
+        }).join(" ")
+      : `<span class="route-badge">Módulo teórico en expansión</span>`;
+
+    card.innerHTML = `
+      <div class="curr-node-top">
+        <div>
+          <span class="route-badge">${node.period}</span>
+          <span class="route-badge">${node.thinking}</span>
+        </div>
+        <div>${simButtons}</div>
+      </div>
+      <h4>${node.dba}</h4>
+      <div class="curr-meta-grid">
+        <div><span>Estándar Básico (EBC):</span><p>${node.ebc}</p></div>
+        <div><span>Evidencia de Aprendizaje (Mallas MEN):</span><p>${node.evidence}</p></div>
+        <div><span>Competencia ICFES (Saber):</span><p>${node.icfes}</p></div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  container.querySelectorAll(".proj-curr-btn").forEach((btn) => {
+    btn.onclick = () => openSandboxMode(btn.dataset.sim);
+  });
+}
+
+function renderTeacherBuilder() {
   const selector = document.getElementById("topicSelectorList");
   selector.innerHTML = "";
   TOPIC_BANK.forEach((t) => {
@@ -655,8 +2556,8 @@ function renderTeacherDashboard() {
     row.innerHTML = `
       <input type="checkbox" value="${t.id}" />
       <div>
-        <strong>${t.title}</strong><br/>
-        <small style="color:#94a3b8">${t.dba} · Grado ${t.grade}</small>
+        <strong>[${t.grade}] ${t.title}</strong><br/>
+        <small style="color:#94a3b8">${t.dba} · ${t.thinking}</small>
       </div>
     `;
     selector.appendChild(row);
@@ -669,10 +2570,10 @@ function renderTeacherDashboard() {
     item.className = "student-progress-card";
     item.innerHTML = `
       <div class="sp-top">
-        <h4>${r.title}</h4>
-        ${r.isTeacherTask ? `<button class="delete-route-btn" data-id="${r.id}">Eliminar</button>` : '<span class="route-badge">Base</span>'}
+        <h4><span class="route-badge">${r.grade}</span> ${r.title}</h4>
+        ${r.isTeacherTask ? `<button class="delete-route-btn" data-id="${r.id}">Eliminar</button>` : '<span class="route-badge">Base MEN</span>'}
       </div>
-      <small style="color:#94a3b8">Grado: ${r.grade} · ${(r.topicIds || []).length} temas incluidos</small>
+      <small style="color:#94a3b8">${(r.topicIds || []).length} módulos incluidos · ${r.intro}</small>
     `;
     routesList.appendChild(item);
   });
@@ -686,21 +2587,350 @@ function renderTeacherDashboard() {
   });
 }
 
-document.getElementById("saveNewRouteBtn").addEventListener("click", () => {
+// =========================================================================
+// 14. PANEL DE ADMINISTRACIÓN DE USUARIOS (ROL CREADOR)
+// =========================================================================
+document.getElementById("adminNewRole").onchange = (e) => {
+  document.getElementById("adminStudentFields").classList.toggle("hidden", e.target.value !== "student");
+};
+
+document.getElementById("adminCreateSingleBtn").onclick = () => {
+  const role = document.getElementById("adminNewRole").value;
+  const name = document.getElementById("adminNewName").value.trim();
+  const username = document.getElementById("adminNewUsername").value.trim();
+  const password = document.getElementById("adminNewPass").value.trim() || "1234";
+  const grade = document.getElementById("adminNewGrade").value;
+  const group = document.getElementById("adminNewGroup").value.trim() || "General";
+
+  if (!name || !username) {
+    showModal("⚠️", "Campos requeridos", "Ingresa el nombre completo y el usuario.", null);
+    return;
+  }
+
+  const id = normalizeUserId(username);
+  db.users[id] = {
+    id,
+    username,
+    password,
+    name,
+    role,
+    grade: role === "student" ? grade : "Todos",
+    group: role === "student" ? group : "Docentes",
+    xp: 0,
+    completedIds: [],
+    badges: [],
+    attemptsByTopic: {},
+    hintsUsedByTopic: {},
+    checkFailsByTopic: {},
+    diagnosticDone: false,
+    lastActive: new Date().toISOString()
+  };
+
+  saveDB();
+  document.getElementById("adminNewName").value = "";
+  document.getElementById("adminNewUsername").value = "";
+  renderCreatorDirectory();
+  showModal("✅", "Usuario Creado", `Cuenta ${role === "student" ? "de Estudiante (" + grade + ")" : "Docente"} creada y sincronizada.`, null);
+};
+
+document.getElementById("adminCreateBatchBtn").onclick = () => {
+  const grade = document.getElementById("batchGradeSelect").value;
+  const group = document.getElementById("batchGroupInput").value.trim() || "General";
+  const lines = document.getElementById("batchNamesTextarea").value
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l.length > 1);
+
+  if (lines.length === 0) {
+    showModal("⚠️", "Lista vacía", "Pega al menos un nombre de estudiante para generar el lote.", null);
+    return;
+  }
+
+  const generated = [];
+  lines.forEach((fullName, index) => {
+    const slug = fullName
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, ".")
+      .replace(/^\.|\.$/g, "");
+    const username = `${slug}_${group.toLowerCase().replace(/[^a-z0-9]/g, "") || (index + 1)}`;
+    const pass = "1234";
+    const id = normalizeUserId(username);
+
+    db.users[id] = {
+      id,
+      username,
+      password: pass,
+      name: fullName,
+      role: "student",
+      grade,
+      group,
+      xp: 0,
+      completedIds: [],
+      badges: [],
+      attemptsByTopic: {},
+      hintsUsedByTopic: {},
+      checkFailsByTopic: {},
+      diagnosticDone: false,
+      lastActive: new Date().toISOString()
+    };
+    generated.push(`• ${fullName} → usuario: <strong>${username}</strong> | clave: <strong>${pass}</strong>`);
+  });
+
+  saveDB();
+  renderCreatorDirectory();
+  const resBox = document.getElementById("batchResultBox");
+  resBox.classList.remove("hidden");
+  resBox.innerHTML = `<strong>✅ ${generated.length} estudiantes creados en ${grade} (${group}):</strong><br/>${generated.join("<br/>")}`;
+};
+
+function renderCreatorDirectory() {
+  const q = document.getElementById("directorySearchInput").value.toLowerCase().trim();
+  const list = document.getElementById("directoryList");
+  list.innerHTML = "";
+
+  const users = Object.values(db.users).filter((u) => {
+    if (!q) return true;
+    return (
+      (u.name || "").toLowerCase().includes(q) ||
+      (u.username || "").toLowerCase().includes(q) ||
+      (u.grade || "").toLowerCase().includes(q) ||
+      (u.group || "").toLowerCase().includes(q) ||
+      (u.role || "").toLowerCase().includes(q)
+    );
+  });
+
+  if (users.length === 0) {
+    list.innerHTML = `<div class="student-progress-card"><small style="color:#94a3b8;text-align:center;">No hay usuarios registrados en el directorio.</small></div>`;
+    return;
+  }
+
+  users.forEach((u) => {
+    const card = document.createElement("div");
+    card.className = "student-progress-card";
+    card.innerHTML = `
+      <div class="sp-top">
+        <div>
+          <h4>${u.name} <span class="route-badge">${u.role === "teacher" ? "Docente" : "Estudiante · " + u.grade}</span></h4>
+          <small style="color:#94a3b8">@${u.username} · Grupo: ${u.group} · Clave: ${u.password || "1234"}</small>
+        </div>
+        <div class="welcome-actions">
+          ${u.role === "student" ? `<button class="icon-btn move-usr-btn" data-id="${u.id}">Cambiar Grado/Grupo</button>` : ""}
+          <button class="icon-btn reset-pw-btn" data-id="${u.id}">Clave 1234</button>
+          <button class="delete-route-btn del-usr-btn" data-id="${u.id}">Eliminar</button>
+        </div>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+
+  list.querySelectorAll(".reset-pw-btn").forEach((btn) => {
+    btn.onclick = () => {
+      db.users[btn.dataset.id].password = "1234";
+      saveDB();
+      renderCreatorDirectory();
+      showModal("🔑", "Contraseña Restablecida", "La contraseña del usuario se restableció a 1234.", null);
+    };
+  });
+
+  list.querySelectorAll(".move-usr-btn").forEach((btn) => {
+    btn.onclick = () => {
+      const u = db.users[btn.dataset.id];
+      const grades = ["6°", "7°", "8°", "9°", "10°", "11°"];
+      const nextGrade = grades[(grades.indexOf(u.grade) + 1) % grades.length];
+      u.grade = nextGrade;
+      saveDB();
+      renderCreatorDirectory();
+    };
+  });
+
+  list.querySelectorAll(".del-usr-btn").forEach((btn) => {
+    btn.onclick = () => {
+      delete db.users[btn.dataset.id];
+      saveDB();
+      renderCreatorDirectory();
+    };
+  });
+}
+
+// =========================================================================
+// 15. EVENTOS DE INTERFAZ Y NAVEGACIÓN
+// =========================================================================
+function showModal(icon, title, message, onConfirm) {
+  const modal = document.getElementById("feedbackModal");
+  document.getElementById("modalIcon").textContent = icon;
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalMessage").textContent = message;
+  modal.classList.remove("hidden");
+  document.getElementById("modalActionBtn").onclick = () => {
+    modal.classList.add("hidden");
+    if (onConfirm) onConfirm();
+  };
+}
+
+// Tabs Login
+document.getElementById("tabRoleStudent").onclick = () => {
+  ["tabRoleStudent", "tabRoleTeacher", "tabRoleCreator"].forEach((id) => document.getElementById(id).classList.remove("active"));
+  document.getElementById("tabRoleStudent").classList.add("active");
+  document.getElementById("studentLoginForm").classList.remove("hidden");
+  document.getElementById("teacherLoginForm").classList.add("hidden");
+  document.getElementById("creatorLoginForm").classList.add("hidden");
+};
+
+document.getElementById("tabRoleTeacher").onclick = () => {
+  ["tabRoleStudent", "tabRoleTeacher", "tabRoleCreator"].forEach((id) => document.getElementById(id).classList.remove("active"));
+  document.getElementById("tabRoleTeacher").classList.add("active");
+  document.getElementById("teacherLoginForm").classList.remove("hidden");
+  document.getElementById("studentLoginForm").classList.add("hidden");
+  document.getElementById("creatorLoginForm").classList.add("hidden");
+};
+
+document.getElementById("tabRoleCreator").onclick = () => {
+  ["tabRoleStudent", "tabRoleTeacher", "tabRoleCreator"].forEach((id) => document.getElementById(id).classList.remove("active"));
+  document.getElementById("tabRoleCreator").classList.add("active");
+  document.getElementById("creatorLoginForm").classList.remove("hidden");
+  document.getElementById("studentLoginForm").classList.add("hidden");
+  document.getElementById("teacherLoginForm").classList.add("hidden");
+};
+
+document.getElementById("studentLoginBtn").onclick = () => {
+  loginStudent(
+    document.getElementById("studentUserInput").value,
+    document.getElementById("studentPassInput").value,
+    document.getElementById("studentGradeSelect").value,
+    document.getElementById("studentNameInput").value,
+    document.getElementById("studentGroupInput").value
+  );
+};
+
+document.getElementById("teacherLoginBtn").onclick = () => {
+  loginTeacher(
+    document.getElementById("teacherUserInput").value,
+    document.getElementById("teacherPassInput").value
+  );
+};
+
+document.getElementById("creatorLoginBtn").onclick = () => {
+  loginCreator(
+    document.getElementById("creatorUserInput").value,
+    document.getElementById("creatorPassInput").value
+  );
+};
+
+document.getElementById("logoutBtn").onclick = () => {
+  currentUser = null;
+  document.getElementById("topStats").classList.add("hidden");
+  document.getElementById("userRoleSubtitle").textContent = "Aprendizaje Visual · Estándares MEN";
+  switchView("authView");
+};
+
+// Controles Globales Barra Superior
+document.getElementById("muteToggleBtn").textContent = isMuted ? "🔇" : "🔊";
+document.getElementById("muteToggleBtn").onclick = () => {
+  isMuted = !isMuted;
+  localStorage.setItem("geomath_muted", JSON.stringify(isMuted));
+  document.getElementById("muteToggleBtn").textContent = isMuted ? "🔇" : "🔊";
+};
+
+document.getElementById("pedagogyInfoBtn").onclick = () => document.getElementById("pedagogyModal").classList.remove("hidden");
+document.getElementById("closePedagogyBtn").onclick = () => document.getElementById("pedagogyModal").classList.add("hidden");
+
+// Navegación Estudiante
+document.getElementById("recalibrateBtn").onclick = () => startVisualDiagnostic();
+document.getElementById("openBadgesBtn").onclick = () => openBadgesModal();
+document.getElementById("closeBadgesBtn").onclick = () => document.getElementById("badgesModal").classList.add("hidden");
+document.getElementById("openSandboxModeBtn").onclick = () => openSandboxMode();
+document.getElementById("lessonBackBtn").onclick = () => switchView("pathView");
+document.getElementById("goToPracticeBtn").onclick = () => startChallengeSandbox();
+document.getElementById("newVariantBtn").onclick = () => startChallengeSandbox();
+document.getElementById("challengeBackBtn").onclick = () => { renderStudentRoutes(); switchView("pathView"); };
+document.getElementById("reviewTheoryBtn").onclick = () => switchView("lessonView");
+
+// Laboratorio Abierto
+document.getElementById("sandboxBackBtn").onclick = () => {
+  if (currentUser && currentUser.role === "teacher") switchView("teacherView");
+  else { renderStudentRoutes(); switchView("pathView"); }
+};
+document.getElementById("sandboxSimSelect").onchange = (e) => {
+  sandboxSimType = e.target.value;
+  initSandboxSliders();
+};
+document.getElementById("sandboxResetBtn").onclick = () => initSandboxSliders();
+document.getElementById("toggleGridCheck").onchange = () => updateSandboxCanvas();
+document.getElementById("toggleLabelsCheck").onchange = () => updateSandboxCanvas();
+
+// Navegación Panel Docente
+document.getElementById("teacherOpenSandboxBtn").onclick = () => openSandboxMode();
+
+document.getElementById("tabTeacherProgress").onclick = async () => {
+  ["tabTeacherProgress", "tabTeacherCurriculum", "tabTeacherBuilder"].forEach((id) => document.getElementById(id).classList.remove("active"));
+  document.getElementById("tabTeacherProgress").classList.add("active");
+  document.getElementById("teacherProgressPanel").classList.remove("hidden");
+  document.getElementById("teacherCurriculumPanel").classList.add("hidden");
+  document.getElementById("teacherBuilderPanel").classList.add("hidden");
+  await syncFromCloud();
+  renderTeacherDashboard();
+};
+
+document.getElementById("tabTeacherCurriculum").onclick = () => {
+  ["tabTeacherProgress", "tabTeacherCurriculum", "tabTeacherBuilder"].forEach((id) => document.getElementById(id).classList.remove("active"));
+  document.getElementById("tabTeacherCurriculum").classList.add("active");
+  document.getElementById("teacherCurriculumPanel").classList.remove("hidden");
+  document.getElementById("teacherProgressPanel").classList.add("hidden");
+  document.getElementById("teacherBuilderPanel").classList.add("hidden");
+  renderCurriculumMap(selectedCurriculumGrade);
+};
+
+document.getElementById("tabTeacherBuilder").onclick = () => {
+  ["tabTeacherProgress", "tabTeacherCurriculum", "tabTeacherBuilder"].forEach((id) => document.getElementById(id).classList.remove("active"));
+  document.getElementById("tabTeacherBuilder").classList.add("active");
+  document.getElementById("teacherBuilderPanel").classList.remove("hidden");
+  document.getElementById("teacherProgressPanel").classList.add("hidden");
+  document.getElementById("teacherCurriculumPanel").classList.add("hidden");
+};
+
+document.getElementById("teacherSearchInput").oninput = () => applyTeacherFilters();
+document.getElementById("teacherGroupFilter").onchange = () => applyTeacherFilters();
+document.getElementById("teacherRouteFilter").onchange = () => applyTeacherFilters();
+document.getElementById("colombianScaleToggle").onchange = () => applyTeacherFilters();
+
+document.querySelectorAll("#curriculumGradeTabs .grade-chip").forEach((btn) => {
+  btn.onclick = () => renderCurriculumMap(btn.dataset.grade);
+});
+
+document.getElementById("assignGradeTramoBtn").onclick = () => {
+  const gradeTopics = TOPIC_BANK.filter((t) => t.grade === selectedCurriculumGrade).map((t) => t.id);
+  if (gradeTopics.length === 0) return;
+  db.routes.push({
+    id: "route_task_" + Date.now(),
+    grade: selectedCurriculumGrade,
+    title: `Taller Curricular MEN · Grado ${selectedCurriculumGrade}`,
+    focus: "Ruta Asignada desde Mapa Curricular",
+    isTeacherTask: true,
+    intro: `Actividad asignada desde el Mapa de Progresión MEN para reforzar los DBA de Grado ${selectedCurriculumGrade}.`,
+    topicIds: gradeTopics
+  });
+  saveDB();
+  showModal("📌", "Tramo Asignado", `Se publicó una nueva tarea con los ${gradeTopics.length} simuladores de Grado ${selectedCurriculumGrade}.`, null);
+};
+
+document.getElementById("saveNewRouteBtn").onclick = () => {
   const title = document.getElementById("newRouteTitle").value.trim();
   const grade = document.getElementById("newRouteGrade").value;
   const intro = document.getElementById("newRouteIntro").value.trim();
   const selectedIds = Array.from(document.querySelectorAll("#topicSelectorList input:checked")).map((c) => c.value);
 
   if (!title || !intro || selectedIds.length === 0) {
-    showModal("⚠️", "Campos incompletos", "Escribe el título de la ruta, una explicación introductoria y marca al menos un tema.", null);
+    showModal("⚠️", "Campos incompletos", "Completa el título, la introducción pedagógica y selecciona al menos un módulo.", null);
     return;
   }
 
   db.routes.push({
     id: "route_custom_" + Date.now(),
-    title,
     grade,
+    title,
+    focus: "Tarea Personalizada DBA",
     isTeacherTask: true,
     intro,
     topicIds: selectedIds
@@ -710,120 +2940,39 @@ document.getElementById("saveNewRouteBtn").addEventListener("click", () => {
   document.getElementById("newRouteTitle").value = "";
   document.getElementById("newRouteIntro").value = "";
   renderTeacherDashboard();
-  showModal("✅", "Ruta Publicada", "La nueva ruta con su explicación ya está sincronizada para los estudiantes.", null);
-});
-
-// =========================================================================
-// 8. MODAL Y EVENTOS DE INTERFAZ
-// =========================================================================
-function showModal(icon, title, message, onConfirm, codeValue = null) {
-  const modal = document.getElementById("feedbackModal");
-  const codeArea = document.getElementById("modalCodeArea");
-  document.getElementById("modalIcon").textContent = icon;
-  document.getElementById("modalTitle").textContent = title;
-  document.getElementById("modalMessage").textContent = message;
-
-  if (codeValue !== null) {
-    codeArea.classList.remove("hidden");
-    codeArea.value = codeValue;
-  } else {
-    codeArea.classList.add("hidden");
-  }
-
-  modal.classList.remove("hidden");
-  document.getElementById("modalActionBtn").onclick = () => {
-    modal.classList.add("hidden");
-    if (onConfirm) onConfirm(codeArea.value);
-  };
-}
-
-document.getElementById("tabRoleStudent").onclick = () => {
-  document.getElementById("tabRoleStudent").classList.add("active");
-  document.getElementById("tabRoleTeacher").classList.remove("active");
-  document.getElementById("studentLoginBox").classList.remove("hidden");
-  document.getElementById("teacherLoginBox").classList.add("hidden");
+  showModal("✅", "Ruta Publicada", `La tarea para Grado ${grade} ya está sincronizada.`, null);
 };
 
-document.getElementById("tabRoleTeacher").onclick = () => {
-  document.getElementById("tabRoleTeacher").classList.add("active");
-  document.getElementById("tabRoleStudent").classList.remove("active");
-  document.getElementById("teacherLoginBox").classList.remove("hidden");
-  document.getElementById("studentLoginBox").classList.add("hidden");
+// Navegación Panel Creador
+document.getElementById("tabCreatorSingle").onclick = () => {
+  ["tabCreatorSingle", "tabCreatorBatch", "tabCreatorDirectory"].forEach((id) => document.getElementById(id).classList.remove("active"));
+  document.getElementById("tabCreatorSingle").classList.add("active");
+  document.getElementById("creatorSinglePanel").classList.remove("hidden");
+  document.getElementById("creatorBatchPanel").classList.add("hidden");
+  document.getElementById("creatorDirectoryPanel").classList.add("hidden");
 };
 
-document.getElementById("studentLoginBtn").onclick = () => {
-  loginStudent(
-    document.getElementById("studentNameInput").value,
-    document.getElementById("studentGradeInput").value
-  );
+document.getElementById("tabCreatorBatch").onclick = () => {
+  ["tabCreatorSingle", "tabCreatorBatch", "tabCreatorDirectory"].forEach((id) => document.getElementById(id).classList.remove("active"));
+  document.getElementById("tabCreatorBatch").classList.add("active");
+  document.getElementById("creatorBatchPanel").classList.remove("hidden");
+  document.getElementById("creatorSinglePanel").classList.add("hidden");
+  document.getElementById("creatorDirectoryPanel").classList.add("hidden");
 };
 
-document.getElementById("teacherLoginBtn").onclick = () => {
-  loginTeacher(
-    document.getElementById("teacherNameInput").value,
-    document.getElementById("teacherPinInput").value
-  );
+document.getElementById("tabCreatorDirectory").onclick = () => {
+  ["tabCreatorSingle", "tabCreatorBatch", "tabCreatorDirectory"].forEach((id) => document.getElementById(id).classList.remove("active"));
+  document.getElementById("tabCreatorDirectory").classList.add("active");
+  document.getElementById("creatorDirectoryPanel").classList.remove("hidden");
+  document.getElementById("creatorSinglePanel").classList.add("hidden");
+  document.getElementById("creatorBatchPanel").classList.add("hidden");
+  renderCreatorDirectory();
 };
 
-document.getElementById("logoutBtn").onclick = () => {
-  currentUser = null;
-  document.getElementById("topStats").classList.add("hidden");
-  document.getElementById("userRoleSubtitle").textContent = "Plataforma DBA · 6.º y 7.º";
-  syncFromCloud().then(renderQuickProfiles);
-  renderQuickProfiles();
-  switchView("authView");
-};
-
-document.getElementById("lessonBackBtn").onclick = () => switchView("pathView");
-document.getElementById("goToPracticeBtn").onclick = () => startChallengeSandbox();
-document.getElementById("challengeBackBtn").onclick = () => { renderStudentRoutes(); switchView("pathView"); };
-document.getElementById("reviewTheoryBtn").onclick = () => switchView("lessonView");
-
-document.getElementById("livesPill").onclick = () => {
-  if (currentUser && currentUser.role === "student") {
-    currentUser.lives = 5;
-    db.users[currentUser.id] = currentUser;
-    saveDB();
-    updateTopStats();
-  }
-};
-
-document.getElementById("tabTeacherProgress").onclick = async () => {
-  document.getElementById("tabTeacherProgress").classList.add("active");
-  document.getElementById("tabTeacherBuilder").classList.remove("active");
-  document.getElementById("teacherProgressPanel").classList.remove("hidden");
-  document.getElementById("teacherBuilderPanel").classList.add("hidden");
-  await syncFromCloud();
-  renderTeacherDashboard();
-};
-
-document.getElementById("tabTeacherBuilder").onclick = () => {
-  document.getElementById("tabTeacherBuilder").classList.add("active");
-  document.getElementById("tabTeacherProgress").classList.remove("active");
-  document.getElementById("teacherBuilderPanel").classList.remove("hidden");
-  document.getElementById("teacherProgressPanel").classList.add("hidden");
-};
-
-document.getElementById("shareProgressBtn").onclick = () => {
-  const code = btoa(unescape(encodeURIComponent(JSON.stringify(currentUser))));
-  showModal("📤", "Tu Código de Avance", "Copia este código si deseas respaldar o enviar tu progreso manualmente:", null, code);
-};
-
-document.getElementById("importStudentCodeBtn").onclick = () => {
-  showModal("📥", "Importar Avance de Estudiante", "Pega el código enviado por el estudiante y pulsa Continuar:", (rawCode) => {
-    try {
-      const imported = JSON.parse(decodeURIComponent(escape(atob(rawCode.trim()))));
-      if (imported && imported.id && imported.role === "student") {
-        db.users[imported.id] = imported;
-        saveDB();
-        renderTeacherDashboard();
-      }
-    } catch (e) {}
-  }, "");
-};
+document.getElementById("directorySearchInput").oninput = () => renderCreatorDirectory();
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
-syncFromCloud().then(renderQuickProfiles);
-renderQuickProfiles();
+setSyncStatus(hasPendingSync);
+syncFromCloud();
