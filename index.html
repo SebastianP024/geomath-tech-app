@@ -10,73 +10,214 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Barra Superior Gamificada -->
+    <!-- Barra Superior -->
     <header class="top-bar">
       <div class="brand">
         <span class="logo-badge">∑</span>
         <div>
           <h1>GeoMath Tech</h1>
-          <small>Grados 6.º y 7.º · DBA MEN</small>
+          <small id="userRoleSubtitle">Plataforma DBA · 6.º y 7.º</small>
         </div>
       </div>
-      <div class="stats-group">
-        <div class="stat-pill xp" title="Puntos de Experiencia">⚡ <span id="xpCount">0</span> XP</div>
-        <div class="stat-pill lives" id="refillBtn" title="Toca para recargar vidas">❤️ <span id="livesCount">5</span></div>
+      <div id="topStats" class="stats-group hidden">
+        <div id="xpPill" class="stat-pill xp">⚡ <span id="xpCount">0</span></div>
+        <div id="livesPill" class="stat-pill lives" title="Recargar vidas">❤️ <span id="livesCount">5</span></div>
+        <button id="logoutBtn" class="switch-user-btn" title="Cambiar usuario">Salir</button>
       </div>
     </header>
 
-    <!-- VISTA 1: RUTA DE APRENDIZAJE (ESTILO DUOLINGO) -->
-    <main id="pathView" class="view active">
+    <!-- VISTA 0: INGRESO / REGISTRO DE USUARIOS -->
+    <section id="authView" class="view active">
       <div class="unit-banner">
-        <span class="dba-tag">Ruta Curricular Interactiva</span>
-        <h2>Pensamiento Variacional y Espacial</h2>
-        <p>Resuelve micro-retos visuales manipulando variables en tiempo real.</p>
+        <span class="dba-tag">Bienvenido a GeoMath Tech</span>
+        <h2>Aprendizaje Visual de Matemáticas</h2>
+        <p>Selecciona tu perfil para registrar tu progreso o gestionar rutas de aprendizaje.</p>
       </div>
 
-      <div id="levelsList" class="levels-path"></div>
+      <div class="role-tabs">
+        <button id="tabRoleStudent" class="role-tab active">🎒 Soy Estudiante</button>
+        <button id="tabRoleTeacher" class="role-tab">👩‍🏫 Soy Profesor</button>
+      </div>
+
+      <!-- Formulario Estudiante -->
+      <div id="studentLoginBox" class="auth-card">
+        <label class="input-label">Tu Nombre y Apellido</label>
+        <input type="text" id="studentNameInput" class="text-input" placeholder="Ej. Sofía Martínez" />
+
+        <label class="input-label">Selecciona tu Grado</label>
+        <select id="studentGradeInput" class="text-input">
+          <option value="6.º">Grado 6.º (Pensamiento Espacial y Variación)</option>
+          <option value="7.º" selected>Grado 7.º (Polinomios y Ecuaciones)</option>
+        </select>
+
+        <button id="studentLoginBtn" class="primary-btn">Entrar a mis Rutas →</button>
+
+        <div id="quickProfilesBox" class="quick-profiles hidden">
+          <span class="input-label">Perfiles guardados en este dispositivo:</span>
+          <div id="quickProfilesList" class="chips-wrap"></div>
+        </div>
+      </div>
+
+      <!-- Formulario Profesor -->
+      <div id="teacherLoginBox" class="auth-card hidden">
+        <label class="input-label">Nombre del Docente</label>
+        <input type="text" id="teacherNameInput" class="text-input" value="Prof. Jhojan Pasachoa" />
+
+        <label class="input-label">Clave de Acceso Docente</label>
+        <input type="password" id="teacherPinInput" class="text-input" placeholder="Clave por defecto: 1234" />
+        <small class="helper-note">Clave predeterminada para pruebas: <strong>1234</strong></small>
+
+        <button id="teacherLoginBtn" class="primary-btn">Entrar al Panel Docente →</button>
+      </div>
+    </section>
+
+    <!-- VISTA 1: RUTAS DE APRENDIZAJE DEL ESTUDIANTE -->
+    <main id="pathView" class="view">
+      <div class="student-welcome">
+        <div>
+          <h2 id="welcomeStudentName">Hola, Estudiante</h2>
+          <p id="welcomeStudentMeta">Grado 7.º · Selecciona una ruta para aprender</p>
+        </div>
+        <button id="shareProgressBtn" class="icon-btn" title="Copiar código de avance">📤 Avance</button>
+      </div>
+
+      <div id="routesContainer" class="routes-stack"></div>
     </main>
 
-    <!-- VISTA 2: SANDBOX INTERACTIVO DEL RETO (ESTILO BRILLIANT) -->
+    <!-- VISTA 2: FASE 1 DEL TEMA (ENSEÑANZA Y EXPLICACIÓN) -->
+    <section id="lessonView" class="view">
+      <div class="challenge-header">
+        <button id="lessonBackBtn" class="icon-btn">← Rutas</button>
+        <span id="lessonDbaBadge" class="dba-pill">DBA-7-08</span>
+        <span class="step-pill">Paso 1 de 2 · Teoría</span>
+      </div>
+
+      <div class="lesson-card">
+        <span class="lesson-tag">📘 Explicación del Tema</span>
+        <h2 id="lessonTitle">Título del Tema</h2>
+        <p id="lessonSubtitle" class="lesson-sub">Subtítulo conceptual</p>
+
+        <div class="lesson-block">
+          <h4>¿En qué consiste?</h4>
+          <p id="lessonExplanation">Explicación pedagógica detallada.</p>
+        </div>
+
+        <div class="example-box">
+          <h4>💡 Ejemplo Resuelto</h4>
+          <p id="lessonExample">Ejemplo paso a paso.</p>
+        </div>
+
+        <div class="rule-box">
+          <strong>🔑 Clave para el reto:</strong>
+          <span id="lessonRule">Regla práctica.</span>
+        </div>
+      </div>
+
+      <button id="goToPracticeBtn" class="primary-btn">¡Entendido! Ir al Reto Práctico →</button>
+    </section>
+
+    <!-- VISTA 3: FASE 2 DEL TEMA (SIMULADOR PRÁCTICO) -->
     <section id="challengeView" class="view">
       <div class="challenge-header">
-        <button id="backBtn" class="icon-btn">← Ruta</button>
-        <span id="challengeDbaBadge" class="dba-pill">DBA-7-08</span>
+        <button id="challengeBackBtn" class="icon-btn">← Salir</button>
+        <button id="reviewTheoryBtn" class="theory-btn">📖 Ver Teoría</button>
         <span id="attemptsBadge" class="attempts-pill">Intentos: 3/3</span>
       </div>
 
       <div class="goal-card">
         <h3 id="challengeTitle">Título del Reto</h3>
-        <p id="challengeGoal">Descripción del objetivo pedagógico.</p>
+        <p id="challengeGoal">Descripción del objetivo.</p>
       </div>
 
-      <!-- Lienzo Gráfico Interactivo (Plano Cartesiano / Geometría) -->
       <div class="canvas-wrapper">
-        <canvas id="mathCanvas" width="360" height="270"></canvas>
+        <canvas id="mathCanvas" width="360" height="250"></canvas>
         <div class="legend-bar" id="canvasLegend">
           <span><i class="dot target"></i> Objetivo</span>
-          <span><i class="dot user"></i> Tu función</span>
+          <span><i class="dot user"></i> Tu gráfica</span>
         </div>
       </div>
 
-      <!-- Expresión Matemática Viva -->
       <div class="formula-box">
-        <span class="formula-label">Expresión en tiempo real:</span>
+        <span class="formula-label">Expresión matemática en tiempo real:</span>
         <div id="liveFormula" class="formula-text">f(x) = 1x² + 0x + 0</div>
       </div>
 
-      <!-- Controles Deslizadores (Sliders) -->
       <div id="slidersContainer" class="sliders-panel"></div>
 
-      <!-- Botón de Verificación -->
       <button id="verifyBtn" class="primary-btn">Verificar Respuesta</button>
     </section>
 
-    <!-- Modal de Retroalimentación Formativa -->
+    <!-- VISTA 4: PANEL DEL PROFESOR (AVANCE Y CREACIÓN DE RUTAS) -->
+    <section id="teacherView" class="view">
+      <div class="unit-banner teacher-banner">
+        <span class="dba-tag">Panel de Gestión Docente</span>
+        <h2>Seguimiento y Rutas Curriculares</h2>
+        <p>Monitorea el progreso de tus estudiantes y arma rutas o tareas con los módulos disponibles.</p>
+      </div>
+
+      <div class="role-tabs">
+        <button id="tabTeacherProgress" class="role-tab active">📊 Avance Estudiantes</button>
+        <button id="tabTeacherBuilder" class="role-tab">➕ Crear Ruta / Tarea</button>
+      </div>
+
+      <!-- Subvista A: Avance de Estudiantes -->
+      <div id="teacherProgressPanel" class="teacher-panel">
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <strong id="kpiTotalStudents">0</strong>
+            <span>Estudiantes</span>
+          </div>
+          <div class="kpi-box">
+            <strong id="kpiAvgProgress">0%</strong>
+            <span>Avance Prom.</span>
+          </div>
+          <div class="kpi-box">
+            <strong id="kpiTotalRoutes">0</strong>
+            <span>Rutas Activas</span>
+          </div>
+        </div>
+
+        <div class="sync-bar">
+          <button id="importStudentCodeBtn" class="icon-btn full-w">📥 Importar Código de Avance de Estudiante</button>
+        </div>
+
+        <div id="studentsProgressList" class="students-list"></div>
+      </div>
+
+      <!-- Subvista B: Creador de Rutas / Tareas -->
+      <div id="teacherBuilderPanel" class="teacher-panel hidden">
+        <div class="auth-card">
+          <label class="input-label">Título de la Ruta o Tarea</label>
+          <input type="text" id="newRouteTitle" class="text-input" placeholder="Ej. Tarea 1: Refuerzo de Polinomios" />
+
+          <label class="input-label">Grado Destino</label>
+          <select id="newRouteGrade" class="text-input">
+            <option value="Todos">Todos los grados (6.º y 7.º)</option>
+            <option value="6.º">Solo Grado 6.º</option>
+            <option value="7.º">Solo Grado 7.º</option>
+          </select>
+
+          <label class="input-label">Enseñanza e Introducción de la Ruta</label>
+          <textarea id="newRouteIntro" class="text-input" rows="3" placeholder="Escribe una breve explicación conceptual que verán los estudiantes antes de iniciar esta ruta..."></textarea>
+
+          <label class="input-label">Selecciona los Temas Implementados a Incluir:</label>
+          <div id="topicSelectorList" class="topic-checkbox-list"></div>
+
+          <button id="saveNewRouteBtn" class="primary-btn">Publicar Ruta / Tarea</button>
+        </div>
+
+        <h4 class="section-subhead">Rutas y Tareas Publicadas</h4>
+        <div id="teacherRoutesList" class="students-list"></div>
+      </div>
+    </section>
+
+    <!-- Modal General -->
     <div id="feedbackModal" class="modal hidden">
       <div class="modal-card">
         <div id="modalIcon" class="modal-icon">🎯</div>
-        <h3 id="modalTitle">¡Excelente!</h3>
-        <p id="modalMessage">Explicación conceptual aquí.</p>
+        <h3 id="modalTitle">Título</h3>
+        <p id="modalMessage">Mensaje</p>
+        <textarea id="modalCodeArea" class="text-input hidden" rows="3" placeholder="Pega aquí el código..."></textarea>
         <button id="modalActionBtn" class="primary-btn">Continuar</button>
       </div>
     </div>
