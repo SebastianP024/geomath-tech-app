@@ -1,7 +1,5 @@
-// OPCIONAL: Si creas una base de datos gratuita en Firebase Realtime Database,
-// pega aquí su URL (ej. "https://geomath-tesis-default-rtdb.firebaseio.com")
-// para que todos los celulares sincronicen el avance automáticamente en la nube.
-const FIREBASE_URL = "";
+// Base de datos en tiempo real conectada a tu proyecto Firebase
+const FIREBASE_URL = "https://geomath-tech-app-default-rtdb.firebaseio.com";
 const TEACHER_PIN = "1234";
 
 // =========================================================================
@@ -165,7 +163,7 @@ const DEFAULT_ROUTES = [
 ];
 
 // =========================================================================
-// 3. ESTADO GLOBAL Y PERSISTENCIA (LOCAL + NUBE OPCIONAL)
+// 3. ESTADO GLOBAL Y SINCRONIZACIÓN CON FIREBASE REALTIME DATABASE
 // =========================================================================
 let db = JSON.parse(localStorage.getItem("geomath_db_v3")) || {
   users: {
@@ -198,11 +196,23 @@ let remainingAttempts = 3;
 
 function saveDB() {
   localStorage.setItem("geomath_db_v3", JSON.stringify(db));
-  if (FIREBASE_URL) {
-    fetch(`${FIREBASE_URL}/geomath_db.json`, {
+  if (!FIREBASE_URL) return;
+
+  // Cada estudiante sincroniza únicamente su nodo de usuario para evitar colisiones
+  if (currentUser && currentUser.role === "student") {
+    fetch(`${FIREBASE_URL}/geomath_db/users/${currentUser.id}.json`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(db)
+      body: JSON.stringify(currentUser)
+    }).catch(() => {});
+  }
+
+  // El docente sincroniza las rutas y tareas publicadas
+  if (currentUser && currentUser.role === "teacher") {
+    fetch(`${FIREBASE_URL}/geomath_db/routes.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db.routes)
     }).catch(() => {});
   }
 }
@@ -212,9 +222,13 @@ async function syncFromCloud() {
   try {
     const res = await fetch(`${FIREBASE_URL}/geomath_db.json`);
     const cloudData = await res.json();
-    if (cloudData && cloudData.users) {
-      db.users = { ...db.users, ...cloudData.users };
-      if (cloudData.routes) db.routes = cloudData.routes;
+    if (cloudData) {
+      if (cloudData.users) {
+        db.users = { ...db.users, ...cloudData.users };
+      }
+      if (Array.isArray(cloudData.routes) && cloudData.routes.length > 0) {
+        db.routes = cloudData.routes;
+      }
       localStorage.setItem("geomath_db_v3", JSON.stringify(db));
     }
   } catch (e) {}
@@ -247,18 +261,22 @@ function renderQuickProfiles() {
   });
 }
 
-function loginStudent(name, grade) {
+async function loginStudent(name, grade) {
   const cleanName = name.trim();
   if (!cleanName) {
     showModal("⚠️", "Nombre requerido", "Por favor escribe tu nombre para guardar tu avance.", null);
     return;
   }
+
+  await syncFromCloud();
+
   const existing = Object.values(db.users).find(
     (u) => u.role === "student" && u.name.toLowerCase() === cleanName.toLowerCase()
   );
 
   if (existing) {
     currentUser = existing;
+    currentUser.completedIds = currentUser.completedIds || [];
   } else {
     const newId = "est_" + Date.now();
     currentUser = {
@@ -271,9 +289,9 @@ function loginStudent(name, grade) {
       completedIds: []
     };
     db.users[newId] = currentUser;
-    saveDB();
   }
 
+  saveDB();
   document.getElementById("topStats").classList.remove("hidden");
   document.getElementById("xpPill").classList.remove("hidden");
   document.getElementById("livesPill").classList.remove("hidden");
@@ -283,7 +301,7 @@ function loginStudent(name, grade) {
   switchView("pathView");
 }
 
-function loginTeacher(name, pin) {
+async function loginTeacher(name, pin) {
   if (pin !== TEACHER_PIN) {
     showModal("🔒", "Clave incorrecta", "La clave docente por defecto para este prototipo es 1234.", null);
     return;
@@ -293,6 +311,7 @@ function loginTeacher(name, pin) {
   document.getElementById("xpPill").classList.add("hidden");
   document.getElementById("livesPill").classList.add("hidden");
   document.getElementById("userRoleSubtitle").textContent = `Modo Docente · ${currentUser.name}`;
+  await syncFromCloud();
   renderTeacherDashboard();
   switchView("teacherView");
 }
@@ -334,13 +353,14 @@ function renderStudentRoutes() {
     `;
 
     const levelsList = section.querySelector(".levels-path");
-    route.topicIds.forEach((tId, idx) => {
+    (route.topicIds || []).forEach((tId, idx) => {
       const topic = TOPIC_BANK.find((t) => t.id === tId);
       if (!topic) return;
 
-      const isCompleted = currentUser.completedIds.includes(topic.id);
+      const completedList = currentUser.completedIds || [];
+      const isCompleted = completedList.includes(topic.id);
       const prevTopicId = idx > 0 ? route.topicIds[idx - 1] : null;
-      const isUnlocked = idx === 0 || currentUser.completedIds.includes(prevTopicId) || isCompleted;
+      const isUnlocked = idx === 0 || completedList.includes(prevTopicId) || isCompleted;
 
       const card = document.createElement("div");
       card.className = `level-card ${isCompleted ? "completed" : isUnlocked ? "unlocked" : "locked"}`;
@@ -363,7 +383,6 @@ function renderStudentRoutes() {
   });
 }
 
-// Fase 1: Mostrar Explicación del Tema antes de practicar
 function openTopicLesson(topic) {
   activeTopic = topic;
   document.getElementById("lessonDbaBadge").textContent = topic.dba;
@@ -375,7 +394,6 @@ function openTopicLesson(topic) {
   switchView("lessonView");
 }
 
-// Fase 2: Abrir Simulador Práctico
 function startChallengeSandbox() {
   if (currentUser.lives <= 0) {
     showModal("❤️", "Sin vidas disponibles", "Toca el corazón rojo arriba para recargar tus intentos.", null);
@@ -560,6 +578,7 @@ document.getElementById("verifyBtn").addEventListener("click", () => {
   }
 
   if (isCorrect) {
+    currentUser.completedIds = currentUser.completedIds || [];
     if (!currentUser.completedIds.includes(activeTopic.id)) {
       currentUser.completedIds.push(activeTopic.id);
       currentUser.xp += activeTopic.xp;
@@ -600,7 +619,7 @@ function renderTeacherDashboard() {
   document.getElementById("kpiTotalRoutes").textContent = db.routes.length;
 
   const avgPct = students.length === 0 ? 0 : Math.round(
-    students.reduce((acc, s) => acc + (s.completedIds.length / totalTopics) * 100, 0) / students.length
+    students.reduce((acc, s) => acc + ((s.completedIds || []).length / totalTopics) * 100, 0) / students.length
   );
   document.getElementById("kpiAvgProgress").textContent = `${avgPct}%`;
 
@@ -608,8 +627,9 @@ function renderTeacherDashboard() {
   list.innerHTML = "";
 
   students.forEach((st) => {
-    const pct = Math.min(100, Math.round((st.completedIds.length / totalTopics) * 100));
-    const completedNames = st.completedIds.map((id) => {
+    const completed = st.completedIds || [];
+    const pct = Math.min(100, Math.round((completed.length / totalTopics) * 100));
+    const completedNames = completed.map((id) => {
       const t = TOPIC_BANK.find((item) => item.id === id);
       return t ? `<span class="mini-tag">✓ ${t.title}</span>` : "";
     }).join("");
@@ -627,7 +647,6 @@ function renderTeacherDashboard() {
     list.appendChild(card);
   });
 
-  // Renderizar selector de temas para armar rutas
   const selector = document.getElementById("topicSelectorList");
   selector.innerHTML = "";
   TOPIC_BANK.forEach((t) => {
@@ -643,7 +662,6 @@ function renderTeacherDashboard() {
     selector.appendChild(row);
   });
 
-  // Listar rutas existentes
   const routesList = document.getElementById("teacherRoutesList");
   routesList.innerHTML = "";
   db.routes.forEach((r) => {
@@ -654,7 +672,7 @@ function renderTeacherDashboard() {
         <h4>${r.title}</h4>
         ${r.isTeacherTask ? `<button class="delete-route-btn" data-id="${r.id}">Eliminar</button>` : '<span class="route-badge">Base</span>'}
       </div>
-      <small style="color:#94a3b8">Grado: ${r.grade} · ${r.topicIds.length} temas incluidos</small>
+      <small style="color:#94a3b8">Grado: ${r.grade} · ${(r.topicIds || []).length} temas incluidos</small>
     `;
     routesList.appendChild(item);
   });
@@ -692,7 +710,7 @@ document.getElementById("saveNewRouteBtn").addEventListener("click", () => {
   document.getElementById("newRouteTitle").value = "";
   document.getElementById("newRouteIntro").value = "";
   renderTeacherDashboard();
-  showModal("✅", "Ruta Publicada", "La nueva ruta con su explicación ya está disponible para los estudiantes.", null);
+  showModal("✅", "Ruta Publicada", "La nueva ruta con su explicación ya está sincronizada para los estudiantes.", null);
 });
 
 // =========================================================================
@@ -719,7 +737,6 @@ function showModal(icon, title, message, onConfirm, codeValue = null) {
   };
 }
 
-// Eventos Login & Navegación
 document.getElementById("tabRoleStudent").onclick = () => {
   document.getElementById("tabRoleStudent").classList.add("active");
   document.getElementById("tabRoleTeacher").classList.remove("active");
@@ -752,6 +769,7 @@ document.getElementById("logoutBtn").onclick = () => {
   currentUser = null;
   document.getElementById("topStats").classList.add("hidden");
   document.getElementById("userRoleSubtitle").textContent = "Plataforma DBA · 6.º y 7.º";
+  syncFromCloud().then(renderQuickProfiles);
   renderQuickProfiles();
   switchView("authView");
 };
@@ -770,12 +788,13 @@ document.getElementById("livesPill").onclick = () => {
   }
 };
 
-// Tabs del Profesor
-document.getElementById("tabTeacherProgress").onclick = () => {
+document.getElementById("tabTeacherProgress").onclick = async () => {
   document.getElementById("tabTeacherProgress").classList.add("active");
   document.getElementById("tabTeacherBuilder").classList.remove("active");
   document.getElementById("teacherProgressPanel").classList.remove("hidden");
   document.getElementById("teacherBuilderPanel").classList.add("hidden");
+  await syncFromCloud();
+  renderTeacherDashboard();
 };
 
 document.getElementById("tabTeacherBuilder").onclick = () => {
@@ -785,10 +804,9 @@ document.getElementById("tabTeacherBuilder").onclick = () => {
   document.getElementById("teacherProgressPanel").classList.add("hidden");
 };
 
-// Exportar / Importar Código de Avance (para sincronizar sin internet)
 document.getElementById("shareProgressBtn").onclick = () => {
   const code = btoa(unescape(encodeURIComponent(JSON.stringify(currentUser))));
-  showModal("📤", "Tu Código de Avance", "Copia este código y envíaselo al profesor para registrar tu progreso en su panel:", null, code);
+  showModal("📤", "Tu Código de Avance", "Copia este código si deseas respaldar o enviar tu progreso manualmente:", null, code);
 };
 
 document.getElementById("importStudentCodeBtn").onclick = () => {
@@ -804,7 +822,6 @@ document.getElementById("importStudentCodeBtn").onclick = () => {
   }, "");
 };
 
-// Inicialización
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
