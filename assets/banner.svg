@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d16" />
+      <stop offset="55%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e1b4b" />
+    </linearGradient>
+    <linearGradient id="curveBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+    <linearGradient id="curveGreen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#34d399" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect width="1200" height="320" rx="18" fill="url(#bgGrad)" />
+
+  
+  <g stroke="#1e293b" stroke-width="1">
+    <line x1="0" y1="64" x2="1200" y2="64" />
+    <line x1="0" y1="128" x2="1200" y2="128" />
+    <line x1="0" y1="192" x2="1200" y2="192" />
+    <line x1="0" y1="256" x2="1200" y2="256" />
+    <line x1="200" y1="0" x2="200" y2="320" />
+    <line x1="400" y1="0" x2="400" y2="320" />
+    <line x1="600" y1="0" x2="600" y2="320" />
+    <line x1="800" y1="0" x2="800" y2="320" />
+    <line x1="1000" y1="0" x2="1000" y2="320" />
+  </g>
+
+  
+  <g transform="translate(760, 40)">
+    <rect x="0" y="0" width="380" height="240" rx="16" fill="#0b1120" stroke="#334155" stroke-width="1.5" />
+    <line x1="20" y1="120" x2="360" y2="120" stroke="#475569" stroke-width="1.5" />
+    <line x1="190" y1="20" x2="190" y2="220" stroke="#475569" stroke-width="1.5" />
+    
+    <path d="M 85 35 Q 190 235 295 35" fill="none" stroke="url(#curveBlue)" stroke-width="3.5" />
+    
+    <path d="M 30 120 Q 70 45 110 120 T 190 120 T 270 120 T 350 120" fill="none" stroke="url(#curveGreen)" stroke-width="3" stroke-dasharray="7 5" />
+    
+    <circle cx="190" cy="135" r="5" fill="#fbbf24" />
+    <circle cx="132" cy="120" r="5" fill="#ef4444" />
+    <circle cx="248" cy="120" r="5" fill="#ef4444" />
+    <text x="36" y="218" fill="#94a3b8" font-family="Consolas, monospace" font-size="13">f(x) = ax² + bx + c  |  y = A·sen(Bx + C)</text>
+  </g>
+
+  
+  <rect x="60" y="48" width="54" height="54" rx="14" fill="url(#curveBlue)" />
+  <text x="87" y="84" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, sans-serif" font-weight="800" font-size="30">∑</text>
+
+  
+  <rect x="130" y="54" width="290" height="28" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="1" />
+  <text x="275" y="73" text-anchor="middle" fill="#38bdf8" font-family="Segoe UI, sans-serif" font-weight="700" font-size="13">ESTÁNDARES DBA · MEN (6.° A 11.°)</text>
+
+  
+  <text x="60" y="152" fill="#f8fafc" font-family="Segoe UI, sans-serif" font-weight="800" font-size="46">GeoMath Tech</text>
+  <text x="395" y="152" fill="#34d399" font-family="Segoe UI, sans-serif" font-weight="700" font-size="24">v3.0</text>
+
+  
+  <text x="60" y="190" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="18">Plataforma Interactiva de Aprendizaje Visual y Modelación Matemática</text>
+  <text x="60" y="216" fill="#94a3b8" font-family="Segoe UI, sans-serif" font-size="15">Álgebra · Ecuaciones · Estadística · Probabilidad · Geometría · Trigonometría</text>
+
+  
+  <rect x="60" y="242" width="445" height="38" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1" />
+  <text x="78" y="266" fill="#f8fafc" font-family="Segoe UI, sans-serif" font-weight="700" font-size="14">Autor y Desarrollador: Jhojan Sebastian Pasachoa</text>
+</svg>
