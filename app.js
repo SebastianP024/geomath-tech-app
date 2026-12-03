@@ -71,26 +71,27 @@ function triggerHaptic(pattern) {
 // 2. BANCO CURRICULAR DBA (18 MÓDULOS · GRADOS 6° A 11° + SEMIÓTICA DUVAL)
 // =========================================================================
 const TOPIC_BANK = [
-  // -------------------- GRADO 6.° --------------------
+ // -------------------- GRADO 6.° (7 MÓDULOS DBA COMPLETOS) --------------------
   {
     id: "g6_prop_01",
     grade: "6°",
-    dba: "DBA 6.° · Razones y Porcentajes",
+    dba: "DBA 1, 2 y 3 · Grado 6.° · Razones y Porcentajes",
     thinking: "Pensamiento Numérico y Sistemas Numéricos",
-    duval: "Registro Fraccionario ↔ Registro Gráfico (Cuadrícula 10×10) ↔ Decimal",
-    title: "1. Proporcionalidad y Porcentaje Visual",
+    duval: "Registro Fraccionario (a/b) ↔ Registro Gráfico (Cuadrícula 10×10) ↔ Decimal y Porcentual",
+    title: "1. Razones, Proporciones y Porcentaje Visual",
     simType: "proportion_grid",
-    xp: 50,
+    xp: 55,
     lesson: {
-      subtitle: "Equivalencia entre razones, fracciones y porcentajes sobre 100",
-      explanation: "Un porcentaje expresa una razón cuyo consecuente es 100. Al representar una fracción sobre una cuadrícula de 100 unidades iguales, visualizamos directamente la proporción respecto al todo.",
-      example: "La razón 3 de cada 5 (3/5) se amplifica multiplicando por 20: 60/100, lo que equivale al 60% o 0.60.",
-      rule: "Convierte la razón dada a una fracción con denominador 100 para sombrear los cuadros exactos."
+      subtitle: "Equivalencia triple entre fracción, número decimal y tanto por ciento (%)",
+      explanation: "Un porcentaje (%) expresa una razón de proporcionalidad cuyo consecuente siempre es 100. Al representar una fracción sobre una cuadrícula de 10 × 10 = 100 unidades iguales, visualizamos cuántas centésimas corresponden al todo. Referentes clave: 50% = 1/2 = 0.50; 25% = 1/4 = 0.25; 20% = 1/5 = 0.20; 10% = 1/10 = 0.10. Error frecuente: confundir 5% (0.05 = 5 cuadros) con 50% (0.50 = 50 cuadros).",
+      example: "Paso 1: Tomamos la razón 3 de cada 5 (3/5). Paso 2: Amplificamos multiplicando numerador y denominador por 20 → (3×20)/(5×20) = 60/100. Paso 3: Convertimos a decimal (60 ÷ 100 = 0.60) y a porcentaje (60%), iluminando 6 filas completas de la cuadrícula.",
+      rule: "Divide el numerador entre el denominador (o amplifica a denominador 100) para determinar cuántos cuadros exactos iluminar."
     },
     generateChallenge() {
       const cases = [
         { frac: "1/4", pct: 25, explain: "1 ÷ 4 = 0.25, que corresponde a 25 de 100 unidades." },
         { frac: "2/5", pct: 40, explain: "2 ÷ 5 = 0.40, equivalente a 40 de 100 unidades." },
+        { frac: "1/2", pct: 50, explain: "1 ÷ 2 = 0.50, exactamente la mitad (50 de 100 unidades)." },
         { frac: "3/5", pct: 60, explain: "3 ÷ 5 = 0.60, equivalente a 60 de 100 unidades." },
         { frac: "3/4", pct: 75, explain: "3 ÷ 4 = 0.75, equivalente a 75 de 100 unidades." },
         { frac: "4/5", pct: 80, explain: "4 ÷ 5 = 0.80, equivalente a 80 de 100 unidades." }
@@ -108,7 +109,7 @@ const TOPIC_BANK = [
         microCheck: {
           question: `¿Por qué ${pick.frac} equivale exactamente al ${pick.pct}%?`,
           options: [
-            `Porque al amplificar ${pick.frac} a denominador 100 se obtiene ${pick.pct}/100`,
+            `Porque al amplificar ${pick.frac} a denominador 100 se obtiene ${pick.pct}/100 (${(pick.pct / 100).toFixed(2)})`,
             `Porque se suma 100 al numerador y al denominador de ${pick.frac}`,
             `Porque todos los porcentajes son siempre múltiplos de 3`
           ],
@@ -118,22 +119,68 @@ const TOPIC_BANK = [
     }
   },
   {
-    id: "g6_tri_01",
+    id: "g6_frac_dec_02",
     grade: "6°",
-    dba: "DBA 6.° · Área de Polígonos",
-    thinking: "Pensamiento Espacial y Sistemas Geométricos",
-    duval: "Registro Figural (Triángulo) ↔ Registro Métrico-Algebraico (A = b·h/2)",
-    title: "2. Área Dinámica del Triángulo",
-    simType: "geometry_triangle",
+    dba: "DBA 1 y 2 · Grado 6.° · Fracciones Decimales y Orden",
+    thinking: "Pensamiento Numérico y Sistemas Numéricos",
+    duval: "Registro Fraccionario (p/20, p/10) ↔ Registro Decimal (0.ab) ↔ Cuadrícula 10×10",
+    title: "2. Fracciones Decimales, Particiones y Comparación",
+    simType: "proportion_grid",
     xp: 55,
     lesson: {
-      subtitle: "Invarianza del área ante cambios de base y altura",
-      explanation: "El área de un triángulo equivale a la mitad del producto de su base por su altura perpendicular: A = (b × h) / 2. Múltiples triángulos de distinta forma pueden conservar exactamente la misma superficie.",
-      example: "Si buscamos un área de 15 cm², necesitamos que b × h = 30 (por ejemplo, b = 6 cm y h = 5 cm).",
-      rule: "Multiplica el área objetivo por 2 y busca dos dimensiones (base y altura) cuyo producto dé ese valor."
+      subtitle: "Transformación de fracciones con denominadores 10 y 20 a centésimas",
+      explanation: "En el sistema decimal, cada décima (1/10) contiene 10 centésimas (10/100 = 0.10), y cada veinteavo (1/20) equivale a 5 centésimas (5/100 = 0.05). Esta descomposición permite comparar rápidamente qué fracción representa una mayor porción de una unidad o presupuesto.",
+      example: "Contexto real: Si en una prueba de 20 preguntas aciertas 13 (13/20), amplificamos por 5: (13×5)/(20×5) = 65/100 = 0.65 = 65% de acierto.",
+      rule: "Si el denominador es 10, multiplica por 10; si el denominador es 20, multiplica por 5 para hallar el porcentaje exacto."
     },
     generateChallenge() {
-      const targets = [12, 15, 18, 20, 24];
+      const cases = [
+        { frac: "3/10", pct: 30, explain: "3 décimas son 30 centésimas (3 × 10 = 30%)." },
+        { frac: "7/20", pct: 35, explain: "Cada veinteavo vale 5%: 7 × 5 = 35%." },
+        { frac: "9/20", pct: 45, explain: "9 × 5 = 45 centésimas (45%)." },
+        { frac: "7/10", pct: 70, explain: "7 décimas son 70 centésimas (70%)." },
+        { frac: "17/20", pct: 85, explain: "17 × 5 = 85 centésimas (85%)." },
+        { frac: "9/10", pct: 90, explain: "9 décimas son 90 centésimas (90%)." }
+      ];
+      const pick = cases[Math.floor(Math.random() * cases.length)];
+      return {
+        targetPct: pick.pct,
+        goal: `Convierte la fracción ${pick.frac} a centésimas en la cuadrícula visual.`,
+        sliders: [{ id: "pct", label: "Centésimas sombreadas (%)", min: 5, max: 100, step: 5, initial: 15 }],
+        smartHint(params) {
+          return params.pct < pick.pct
+            ? `Faltan cuadros: ${pick.frac} representa una porción mayor. ${pick.explain}`
+            : `Sobran cuadros: ${pick.frac} es menor que ${params.pct}%. ${pick.explain}`;
+        },
+        microCheck: {
+          question: `¿Cuál de las siguientes comparaciones respecto a ${pick.frac} (${pick.pct}%) es verdadera?`,
+          options: [
+            `${pick.frac} equivale al decimal ${(pick.pct / 100).toFixed(2)} y representa ${pick.pct} de cada 100 partes`,
+            `${pick.frac} es mayor que 1 unidad completa`,
+            `${pick.frac} equivale a 0.0${pick.pct}`
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
+  {
+    id: "g6_tri_01",
+    grade: "6°",
+    dba: "DBA 4 y 5 · Grado 6.° · Área de Polígonos",
+    thinking: "Pensamiento Espacial y Sistemas Geométricos",
+    duval: "Registro Figural (Triángulo) ↔ Registro Métrico-Algebraico (A = b·h/2)",
+    title: "3. Área Dinámica del Triángulo e Invariancia",
+    simType: "geometry_triangle",
+    xp: 60,
+    lesson: {
+      subtitle: "Relación entre el triángulo y el rectángulo circunscrito de igual base y altura",
+      explanation: "Todo triángulo ocupa exactamente la mitad de la superficie de un rectángulo que comparte su misma base (b) y altura perpendicular (h): A = (b × h) / 2. Dos triángulos pueden tener formas muy distintas, pero si conservan igual producto b × h, encierran exactamente la misma área. Error frecuente: olvidar dividir entre 2 al multiplicar base por altura.",
+      example: "Paso 1: Para construir un triángulo de 18 cm², duplicamos el área objetivo: 18 × 2 = 36 cm². Paso 2: Buscamos dos factores de 36, por ejemplo b = 9 cm y h = 4 cm. Paso 3: Verificamos A = (9 × 4) / 2 = 36 / 2 = 18 cm².",
+      rule: "Multiplica el área objetivo por 2 y ajusta la base (b) y la altura (h) hasta que b × h sea igual a ese doble."
+    },
+    generateChallenge() {
+      const targets = [12, 15, 18, 20, 24, 30];
       const targetArea = targets[Math.floor(Math.random() * targets.length)];
       return {
         targetArea,
@@ -163,24 +210,25 @@ const TOPIC_BANK = [
   {
     id: "g6_rect_01",
     grade: "6°",
-    dba: "DBA 6.° · Perímetro y Área",
+    dba: "DBA 4 y 5 · Grado 6.° · Perímetro y Área",
     thinking: "Pensamiento Métrico y Sistemas de Medidas",
-    duval: "Registro Geométrico ↔ Registro Numérico-Ecuacional (P y A)",
-    title: "3. Perímetro vs. Área en Rectángulos",
+    duval: "Registro Geométrico ↔ Registro Numérico-Ecuacional (P = 2b+2h, A = b·h)",
+    title: "4. Perímetro vs. Área en Rectángulos",
     simType: "geometry_rect",
     xp: 65,
     lesson: {
-      subtitle: "Diferenciación entre contorno lineal (P) y superficie interior (A)",
-      explanation: "El perímetro es la longitud total del borde (P = 2b + 2h), mientras que el área mide el espacio interior (A = b × h). Dos rectángulos pueden tener igual perímetro pero diferente área.",
-      example: "Con b = 6 cm y h = 4 cm: Área = 24 cm² y Perímetro = 2(6) + 2(4) = 20 cm.",
-      rule: "Busca dos medidas que sumen la mitad del perímetro pedido y multiplicadas den el área objetivo."
+      subtitle: "Diferenciación entre contorno lineal (1D) y superficie interior (2D)",
+      explanation: "El perímetro mide la longitud total del contorno cerrado (P = 2b + 2h, en cm o m), mientras que el área cuantifica la región interior cubierta por unidades cuadradas (A = b × h, en cm² o m²). Figuras con igual perímetro pueden encerrar áreas muy diferentes: cuanto más se acerca un rectángulo a un cuadrado, mayor área encierra.",
+      example: "Contexto real: Para cercar un jardín rectangular de 24 m² con 20 m de malla, buscamos dos números que sumen la mitad del perímetro (b + h = 10) y multipliquen 24: b = 6 m y h = 4 m.",
+      rule: "Divide el perímetro pedido entre 2 para hallar b + h, y busca dos medidas con esa suma cuyo producto sea el área objetivo."
     },
     generateChallenge() {
       const pairs = [
         { b: 5, h: 3 },
         { b: 6, h: 4 },
         { b: 7, h: 3 },
-        { b: 8, h: 4 }
+        { b: 8, h: 4 },
+        { b: 9, h: 3 }
       ];
       const pick = pairs[Math.floor(Math.random() * pairs.length)];
       const targetArea = pick.b * pick.h;
@@ -210,22 +258,201 @@ const TOPIC_BANK = [
       };
     }
   },
+  {
+    id: "g6_scale_05",
+    grade: "6°",
+    dba: "DBA 4 y 6 · Grado 6.° · Escalas y Semejanza Geométrica",
+    thinking: "Pensamiento Espacial y Sistemas Geométricos",
+    duval: "Registro Visual (Ampliación k) ↔ Registro Métrico (P' = k·P, A' = k²·A)",
+    title: "5. Escalamiento Geométrico: Efecto en Perímetro y Área",
+    simType: "geometry_rect",
+    xp: 70,
+    lesson: {
+      subtitle: "Cómo crecen el perímetro y el área cuando duplicas o triplicas las dimensiones",
+      explanation: "Cuando ampliamos una figura rectangular por un factor de escala k (multiplicando tanto la base como la altura por k), su perímetro crece proporcionalmente por k, pero su área se multiplica por k². Por ejemplo, al duplicar ambos lados (k = 2), el perímetro se duplica, ¡pero el área se cuadruplica (2² = 4)!",
+      example: "Un rectángulo base de 3 cm × 2 cm tiene P = 10 cm y A = 6 cm². Si lo ampliamos al doble (k = 2), sus nuevos lados son 6 cm × 4 cm, logrando P = 20 cm (2×10) y A = 24 cm² (4×6).",
+      rule: "Multiplica las dimensiones iniciales dadas por el factor de escala pedido y verifica el nuevo perímetro y área."
+    },
+    generateChallenge() {
+      const scenarios = [
+        { b0: 3, h0: 2, k: 2 },
+        { b0: 4, h0: 2, k: 2 },
+        { b0: 3, h0: 2, k: 3 },
+        { b0: 5, h0: 3, k: 2 }
+      ];
+      const sc = scenarios[Math.floor(Math.random() * scenarios.length)];
+      const targetArea = sc.b0 * sc.k * sc.h0 * sc.k;
+      const targetPerimeter = 2 * (sc.b0 * sc.k + sc.h0 * sc.k);
+      return {
+        targetArea,
+        targetPerimeter,
+        goal: `Amplía un rectángulo inicial de ${sc.b0}×${sc.h0} cm a escala k = ${sc.k} (multiplica base y altura por ${sc.k}).`,
+        sliders: [
+          { id: "base", label: "Base ampliada (cm)", min: 2, max: 12, step: 1, initial: sc.b0 },
+          { id: "height", label: "Altura ampliada (cm)", min: 2, max: 10, step: 1, initial: sc.h0 }
+        ],
+        smartHint(params) {
+          return `Multiplica la base inicial (${sc.b0}) por ${sc.k} y la altura inicial (${sc.h0}) por ${sc.k} para alcanzar Área = ${targetArea} cm² y Perímetro = ${targetPerimeter} cm.`;
+        },
+        microCheck: {
+          question: `Al multiplicar tanto la base como la altura por k = ${sc.k}, ¿por qué factor se multiplicó el área original?`,
+          options: [
+            `Por k² = ${sc.k * sc.k}, porque ambas dimensiones (base y altura) se multiplicaron por ${sc.k}`,
+            `Por k = ${sc.k}, igual que el perímetro`,
+            `Por 2k = ${2 * sc.k}`
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
+  {
+    id: "g6_stat_06",
+    grade: "6°",
+    dba: "DBA 10 y 11 · Grado 6.° · Interpretación Estadística",
+    thinking: "Pensamiento Aleatorio y Sistemas de Datos",
+    duval: "Registro Numérico (Conjunto de Datos) ↔ Registro Gráfico (Barras) ↔ Promedio",
+    title: "6. Reparto Equitativo y Media Aritmética",
+    simType: "statistics_central",
+    xp: 65,
+    lesson: {
+      subtitle: "El promedio como punto de equilibrio de un conjunto de observaciones",
+      explanation: "La media aritmética (x̄) representa el valor que tendría cada dato si la suma total se repartiera en partes exactamente iguales entre todos los elementos: x̄ = (Suma de datos) / n. Para obtener una media deseada en 5 datos, la suma total de los 5 valores debe ser exactamente 5 × x̄.",
+      example: "Si cuatro notas son [4, 6, 6, 8] (suman 24) y queremos un promedio de 6.0 en 5 notas, la suma total debe ser 5 × 6 = 30, así que la quinta nota debe ser 30 - 24 = 6.",
+      rule: "Multiplica la media objetivo por 5 y réstale la suma de los cuatro datos fijos para hallar X₅."
+    },
+    generateChallenge() {
+      const baseData = [4, 6, 6, 8];
+      const targetMeans = [6, 7, 8];
+      const targetMean = targetMeans[Math.floor(Math.random() * targetMeans.length)];
+      const neededX5 = targetMean * 5 - 24;
+      return {
+        baseData,
+        targetMean,
+        goal: `Ajusta el quinto registro (X₅) junto a [4, 6, 6, 8] para lograr un reparto equitativo (Media) de ${targetMean}.0.`,
+        sliders: [{ id: "x5", label: "Quinto dato (X₅)", min: 2, max: 26, step: 1, initial: 4 }],
+        smartHint(params) {
+          const sum = 24 + params.x5;
+          return `Los primeros 4 datos suman 24. Con X₅ = ${params.x5}, el total es ${sum} (Media = ${(sum / 5).toFixed(1)}). Busca que sumen ${targetMean * 5}.`;
+        },
+        microCheck: {
+          question: `Para que 5 datos tengan una media aritmética de ${targetMean}.0, ¿cuánto deben sumar en total?`,
+          options: [
+            `${targetMean * 5}, porque Media × Cantidad de datos = Suma total (${targetMean} × 5)`,
+            `${targetMean + 5}`,
+            `${neededX5}`
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
+  {
+    id: "g6_eq_07",
+    grade: "6°",
+    dba: "DBA 8 y 9 · Grado 6.° · Pensamiento Variacional Inicial",
+    thinking: "Pensamiento Variacional y Sistemas Algebraicos",
+    duval: "Registro Verbal (Cantidad Desconocida) ↔ Registro Simbólico (ax + b = c) ↔ Balanza",
+    title: "7. Introducción a las Incógnitas y Equilibrio Numérico",
+    simType: "equation_balance",
+    xp: 70,
+    lesson: {
+      subtitle: "Hallar valores desconocidos mediante operaciones inversas en igualdad",
+      explanation: "Desde grado 6.° modelamos situaciones donde un número desconocido 'x' se multiplica y se suma con cantidades conocidas para igualar un total. Una igualdad funciona como una balanza de dos platillos: ambos lados deben arrojar exactamente el mismo resultado numérico.",
+      example: "Si el doble de un número más 4 es igual a 14 (2x + 4 = 14), restamos 4 (2x = 10) y dividimos entre 2 para descubrir que x = 5.",
+      rule: "Prueba o calcula el valor de x que hace que el cálculo del platillo izquierdo coincida con el número de la derecha."
+    },
+    generateChallenge() {
+      const a = 2;
+      const targetX = [3, 4, 5, 6, 7][Math.floor(Math.random() * 5)];
+      const b = [2, 4, 6][Math.floor(Math.random() * 3)];
+      const targetC = a * targetX + b;
+      return {
+        coefA: a,
+        constB: b,
+        targetC,
+        targetX,
+        goal: `Encuentra el número desconocido x que equilibra: 2x + ${b} = ${targetC}.`,
+        sliders: [{ id: "x", label: "Valor de x", min: 0, max: 10, step: 1, initial: 1 }],
+        smartHint(params) {
+          const left = a * params.x + b;
+          return left < targetC
+            ? `2(${params.x}) + ${b} = ${left}, aún es menor que ${targetC}. Sube el valor de x.`
+            : `2(${params.x}) + ${b} = ${left}, supera a ${targetC}. Baja el valor de x.`;
+        },
+        microCheck: {
+          question: `Si 2x + ${b} = ${targetC}, ¿cuánto vale únicamente el término 2x antes de dividir entre 2?`,
+          options: [
+            `${targetC - b}, resultado de restar ${b} a ${targetC}`,
+            `${targetC + b}`,
+            `${targetX}`
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
 
-  // -------------------- GRADO 7.° --------------------
+  // -------------------- GRADO 7.° (7 MÓDULOS DBA COMPLETOS) --------------------
+  {
+    id: "g7_prop_dir_01",
+    grade: "7°",
+    dba: "DBA 1, 2 y 3 · Grado 7.° · Proporcionalidad y Porcentajes Aplicados",
+    thinking: "Pensamiento Numérico y Sistemas Numéricos",
+    duval: "Registro Proporcional (a/b = c/d) ↔ Registro Gráfico (Cuadrícula 100) ↔ Decimal",
+    title: "1. Proporcionalidad Directa y Variación Porcentual",
+    simType: "proportion_grid",
+    xp: 65,
+    lesson: {
+      subtitle: "Constante de proporcionalidad k = y/x y cálculo de razones sobre 100",
+      explanation: "Dos magnitudes son directamente proporcionales cuando su cociente k = y/x permanece constante. En el ámbito financiero y comercial (descuentos, impuestos como el IVA o tasas de interés), toda razón a/b puede escalarse a una base 100 mediante la proporción a/b = p/100.",
+      example: "Si 7 de cada 25 estudiantes pertenecen al semillero de ciencias (7/25), multiplicamos por 4 para llevar la base a 100: (7×4)/(25×4) = 28/100 = 28% (pero usando múltiplos de 5: 3/20 = 15%).",
+      rule: "Plantea la proporción a/b = p/100 y despeja p = (a × 100) / b para ubicar el porcentaje exacto."
+    },
+    generateChallenge() {
+      const cases = [
+        { frac: "3/20", pct: 15, explain: "3 ÷ 20 = 0.15, equivalente al 15%." },
+        { frac: "7/20", pct: 35, explain: "7 ÷ 20 = 0.35, equivalente al 35%." },
+        { frac: "11/20", pct: 55, explain: "11 ÷ 20 = 0.55, equivalente al 55%." },
+        { frac: "13/20", pct: 65, explain: "13 ÷ 20 = 0.65, equivalente al 65%." },
+        { frac: "19/20", pct: 95, explain: "19 ÷ 20 = 0.95, equivalente al 95%." }
+      ];
+      const pick = cases[Math.floor(Math.random() * cases.length)];
+      return {
+        targetPct: pick.pct,
+        goal: `Escala la razón proporcional ${pick.frac} a base 100 en la cuadrícula.`,
+        sliders: [{ id: "pct", label: "Porcentaje proporcional (%)", min: 5, max: 100, step: 5, initial: 10 }],
+        smartHint(params) {
+          return params.pct < pick.pct
+            ? `Tu porcentaje (${params.pct}%) es menor que ${pick.frac}. ${pick.explain}`
+            : `Te excediste (${params.pct}%). ${pick.explain}`;
+        },
+        microCheck: {
+          question: `En la proporción ${pick.frac} = p/100, ¿qué operación permite hallar directamente p = ${pick.pct}?`,
+          options: [
+            `Multiplicar el numerador por 100 y dividir entre el denominador`,
+            `Sumar numerador y denominador`,
+            `Restar el numerador de 100`
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
   {
     id: "g7_eq_01",
     grade: "7°",
-    dba: "DBA 7.° · Ecuaciones Lineales en Enteros",
+    dba: "DBA 7 · Grado 7.° · Ecuaciones Lineales en Enteros",
     thinking: "Pensamiento Variacional y Sistemas Algebraicos",
     duval: "Registro Algebraico (ax + b = c) ↔ Modelo Analógico (Balanza en Equilibrio)",
-    title: "1. Equilibrio en Ecuaciones de Primer Grado",
+    title: "2. Equilibrio en Ecuaciones de Primer Grado",
     simType: "equation_balance",
-    xp: 60,
+    xp: 70,
     lesson: {
-      subtitle: "Propiedad uniforme de la igualdad mediante operaciones inversas",
-      explanation: "Una ecuación ax + b = c establece una equivalencia entre dos miembros. Para despejar 'x', aplicamos la operación inversa del término constante 'b' y dividimos entre el coeficiente 'a'.",
-      example: "En 2x + 3 = 11: restamos 3 (2x = 8) y dividimos entre 2 (x = 4).",
-      rule: "Desliza el valor de 'x' hasta que el plato izquierdo iguale exactamente al plato derecho."
+      subtitle: "Propiedad uniforme de la igualdad y manejo de signos negativos",
+      explanation: "Una ecuación lineal ax + b = c establece una equivalencia entre dos expresiones algebraicas. Según la Propiedad Uniforme de la Igualdad, si sumamos o restamos un mismo número en ambos miembros, el equilibrio se conserva. Si b es negativo (ej. 3x - 4 = 11), su operación inversa es sumar 4 en ambos lados. Error frecuente: operar términos con 'x' con términos independientes.",
+      example: "Resolver 3x - 4 = 11: Paso 1 (Inverso aditivo): sumamos 4 en ambos platillos → 3x = 15. Paso 2 (Inverso multiplicativo): dividimos entre 3 → x = 5. Paso 3 (Comprobación): 3(5) - 4 = 11.",
+      rule: "Desliza el valor de 'x' hasta que el platillo izquierdo iguale exactamente al platillo derecho."
     },
     generateChallenge() {
       const a = [2, 3][Math.floor(Math.random() * 2)];
@@ -261,16 +488,16 @@ const TOPIC_BANK = [
   {
     id: "g7_lin_01",
     grade: "7°",
-    dba: "DBA 7.° · Variación Lineal",
+    dba: "DBA 7 y 8 · Grado 7.° · Variación Lineal y Afín",
     thinking: "Pensamiento Variacional y Sistemas Algebraicos",
     duval: "Registro Algebraico f(x) = bx + c ↔ Registro Cartesiano (Recta)",
-    title: "2. Pendiente e Intercepto en la Recta",
+    title: "3. Pendiente, Intercepto y Tasa de Cambio Lineal",
     simType: "polynomial",
-    xp: 65,
+    xp: 75,
     lesson: {
-      subtitle: "Razón de cambio constante y punto de corte vertical",
-      explanation: "En una relación lineal f(x) = bx + c (con a = 0), 'b' es la pendiente (cuánto varía Y por cada unidad que avanza X) y 'c' es el valor inicial donde la recta corta el eje Y.",
-      example: "f(x) = 2x - 1 cruza el eje Y en (0, -1) y sube 2 unidades por cada paso a la derecha.",
+      subtitle: "Interpretación geométrica de la pendiente (b) y la ordenada al origen (c)",
+      explanation: "En una función lineal o afín f(x) = bx + c (manteniendo a = 0), el parámetro 'b' representa la pendiente o tasa de cambio constante (cuántas unidades sube o baja Y por cada unidad que avanza X), mientras que 'c' indica el punto de corte con el eje vertical Y en (0, c). Si b > 0 la recta crece; si b < 0 decrece.",
+      example: "Contexto real: Un servicio técnico cobra $20.000 de visita (c) más $10.000 por hora (b). En el plano: f(x) = 2x - 1 cruza el eje Y en (0, -1) y sube 2 unidades por cada paso a la derecha.",
       rule: "Mantén a = 0 para trabajar con una línea recta, fija 'c' en el corte con Y y ajusta 'b'."
     },
     generateChallenge() {
@@ -306,23 +533,159 @@ const TOPIC_BANK = [
     }
   },
   {
+    id: "g7_prop_graph_04",
+    grade: "7°",
+    dba: "DBA 2 y 7 · Grado 7.° · Proporcionalidad Directa en el Plano",
+    thinking: "Pensamiento Variacional y Sistemas Algebraicos",
+    duval: "Registro Tabular (y = k·x) ↔ Registro Cartesiano (Recta por el Origen)",
+    title: "4. Función de Proporcionalidad Directa (Corte en el Origen)",
+    simType: "polynomial",
+    xp: 75,
+    lesson: {
+      subtitle: "Diferencia entre proporcionalidad directa f(x) = bx y función afín f(x) = bx + c",
+      explanation: "Toda relación de proporcionalidad directa entre dos variables x e y se modela mediante f(x) = bx (con a = 0 y c = 0). Su característica geométrica distintiva es que la línea recta pasa obligatoriamente por el origen de coordenadas (0, 0), ya que cuando x = 0 entonces y = 0.",
+      example: "Si cada cuaderno cuesta $3.000, por 0 cuadernos pagas $0 (c = 0) y por x cuadernos pagas f(x) = 3x. La constante de proporcionalidad es b = 3.",
+      rule: "Asegúrate de dejar a = 0 y c = 0 para que la recta cruce exactamente por (0, 0) con la pendiente b indicada."
+    },
+    generateChallenge() {
+      const kOpts = [-3, -2, 2, 3, 4];
+      const tk = kOpts[Math.floor(Math.random() * kOpts.length)];
+      return {
+        target: { a: 0, b: tk, c: 0 },
+        goal: `Modela una proporcionalidad directa pura (a = 0, c = 0) con constante k = b = ${tk}.`,
+        sliders: [
+          { id: "a", label: "Curvatura (a)", min: -1, max: 1, step: 1, initial: 0 },
+          { id: "b", label: "Constante k (b)", min: -4, max: 4, step: 1, initial: 1 },
+          { id: "c", label: "Intercepto (c)", min: -3, max: 3, step: 1, initial: 1 }
+        ],
+        smartHint(params) {
+          if (params.a !== 0 || params.c !== 0) return "Para que sea proporcionalidad directa, la recta debe pasar por (0, 0): fija a = 0 y c = 0.";
+          return `Ajusta la constante de proporcionalidad b hasta ${tk}.`;
+        },
+        microCheck: {
+          question: `¿Por qué una recta que corta el eje Y en (0, 3) NO representa una proporcionalidad directa?`,
+          options: [
+            "Porque en la proporcionalidad directa si x = 0 debe cumplirse y = 0 (c = 0)",
+            "Porque las rectas proporcionales siempre son horizontales",
+            "Porque la pendiente no puede ser entera"
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
+  {
+    id: "g7_area_var_05",
+    grade: "7°",
+    dba: "DBA 4, 5 y 6 · Grado 7.° · Variación Métrica y Polígonos",
+    thinking: "Pensamiento Métrico y Sistemas de Medidas",
+    duval: "Registro Verbal-Ecuacional ↔ Registro Geométrico (Rectángulo Restringido)",
+    title: "5. Resolución de Problemas Métricos con Doble Condición",
+    simType: "geometry_rect",
+    xp: 75,
+    lesson: {
+      subtitle: "Determinación de dimensiones desconocidas a partir de perímetro y superficie",
+      explanation: "En grado 7.° articulamos el álgebra con la geometría: dadas dos restricciones simultáneas sobre un rectángulo (su perímetro total P = 2b + 2h y su área A = b × h), debemos encontrar el par único de dimensiones (b, h) que satisface ambas ecuaciones a la vez.",
+      example: "Si P = 28 cm (entonces b + h = 14) y A = 45 cm², probamos parejas que sumen 14: 9 + 5 = 14 y 9 × 5 = 45. Las dimensiones son 9 cm y 5 cm.",
+      rule: "Halla primero el semiperímetro (P ÷ 2) y busca dos números con esa suma cuyo producto sea A."
+    },
+    generateChallenge() {
+      const pairs = [
+        { b: 9, h: 5 },
+        { b: 10, h: 4 },
+        { b: 8, h: 6 },
+        { b: 11, h: 4 }
+      ];
+      const pick = pairs[Math.floor(Math.random() * pairs.length)];
+      const targetArea = pick.b * pick.h;
+      const targetPerimeter = 2 * (pick.b + pick.h);
+      return {
+        targetArea,
+        targetPerimeter,
+        goal: `Determina las dimensiones del rectángulo con Perímetro = ${targetPerimeter} cm y Área = ${targetArea} cm².`,
+        sliders: [
+          { id: "base", label: "Base (b) en cm", min: 2, max: 12, step: 1, initial: 4 },
+          { id: "height", label: "Altura (h) en cm", min: 2, max: 10, step: 1, initial: 3 }
+        ],
+        smartHint(params) {
+          return `Recuerda que b + h debe ser igual a ${targetPerimeter / 2} cm y b × h debe dar ${targetArea} cm².`;
+        },
+        microCheck: {
+          question: `Si conoces el perímetro P de un rectángulo y su base b, ¿cómo expresas algebraicamente su altura h?`,
+          options: [
+            "h = (P - 2b) / 2",
+            "h = P - b",
+            "h = P / (2b)"
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
+  {
+    id: "g7_tri_comp_06",
+    grade: "7°",
+    dba: "DBA 4 y 5 · Grado 7.° · Estrategias de Cálculo de Áreas",
+    thinking: "Pensamiento Espacial y Sistemas Geométricos",
+    duval: "Registro Ecuacional (h = 2A/b) ↔ Registro Figural (Triángulo)",
+    title: "6. Cálculo Inverso de Dimensiones en Triángulos",
+    simType: "geometry_triangle",
+    xp: 75,
+    lesson: {
+      subtitle: "Despeje de base o altura a partir de una superficie triangular conocida",
+      explanation: "A partir de la fórmula A = (b × h) / 2, podemos despejar cualquiera de las dimensiones lineales si conocemos el área total: b = (2A) / h y h = (2A) / b. Esta habilidad permite diseñar piezas triangulares con restricciones de espacio.",
+      example: "Si un vitral triangular debe tener A = 27 cm² y su base mide b = 9 cm, su altura obligatoria es h = (2 × 27) / 9 = 54 / 9 = 6 cm.",
+      rule: "Duplica el área objetivo (2A) y construye un triángulo cuyas dimensiones b y h multipliquen 2A."
+    },
+    generateChallenge() {
+      const cases = [
+        { b: 9, h: 6, area: 27 },
+        { b: 8, h: 7, area: 28 },
+        { b: 10, h: 7, area: 35 },
+        { b: 12, h: 6, area: 36 }
+      ];
+      const pick = cases[Math.floor(Math.random() * cases.length)];
+      return {
+        targetArea: pick.area,
+        goal: `Diseña un triángulo de área exacta A = ${pick.area} cm² (verifica que b × h = ${pick.area * 2}).`,
+        sliders: [
+          { id: "base", label: "Base (b) en cm", min: 2, max: 12, step: 1, initial: 6 },
+          { id: "height", label: "Altura (h) en cm", min: 2, max: 12, step: 1, initial: 4 }
+        ],
+        smartHint(params) {
+          const cur = (params.base * params.height) / 2;
+          return `Área actual: ${cur} cm². Para alcanzar ${pick.area} cm², ajusta base y altura hasta que b × h = ${pick.area * 2}.`;
+        },
+        microCheck: {
+          question: `Si un triángulo tiene área A = ${pick.area} cm² y base b = ${pick.b} cm, ¿qué fórmula entrega su altura h = ${pick.h} cm?`,
+          options: [
+            "h = (2 × A) / b",
+            "h = A / b",
+            "h = A - b"
+          ],
+          correctIdx: 0
+        }
+      };
+    }
+  },
+  {
     id: "g7_stat_01",
     grade: "7°",
-    dba: "DBA 7.° · Medidas de Tendencia Central",
+    dba: "DBA 8 y 9 · Grado 7.° · Medidas de Tendencia Central y Datos Atípicos",
     thinking: "Pensamiento Aleatorio y Sistemas de Datos",
     duval: "Registro Tabular/Datos ↔ Registro Gráfico (Barras) ↔ Estadístico (x̄, Me, Mo)",
-    title: "3. Media, Mediana y Valores Atípicos",
+    title: "7. Media, Mediana y Efecto de Valores Atípicos",
     simType: "statistics_central",
-    xp: 70,
+    xp: 80,
     lesson: {
-      subtitle: "Sensibilidad del promedio frente a datos extremos",
-      explanation: "La media aritmética (promedio) suma todos los datos y divide entre el total, por lo que es muy sensible a valores atípicos. La mediana es el dato central ordenado y resiste mejor los valores extremos.",
-      example: "En el conjunto [4, 5, 5, 6, 10], la mediana es 5 y la media es (4+5+5+6+10)/5 = 6.0.",
-      rule: "Manipula el quinto dato (dato atípico X₅) y observa cómo desplaza la línea de la media."
+      subtitle: "Sensibilidad del promedio frente a datos extremos y robustez de la mediana",
+      explanation: "Un valor atípico (outlier) es un dato anormalmente alto o bajo respecto al resto de la muestra. La media aritmética es arrastrada fuertemente por este valor extremo (cada incremento Δ en un dato cambia la media en Δ/n), mientras que la mediana permanece estable en la posición central. Por ello, en salarios o precios con valores extremos se prefiere la mediana.",
+      example: "En el conjunto [4, 6, 6, 8, 26], el dato atípico 26 eleva la media a (4+6+6+8+26)/5 = 10.0, mientras que la mediana sigue siendo exactamente 6.",
+      rule: "Manipula el quinto dato (dato atípico X₅) y observa cómo desplaza la línea de la media sin mover la mediana."
     },
     generateChallenge() {
       const baseData = [4, 6, 6, 8];
-      const targetMeans = [6, 7, 8, 9];
+      const targetMeans = [6, 7, 8, 9, 10];
       const targetMean = targetMeans[Math.floor(Math.random() * targetMeans.length)];
       const neededX5 = targetMean * 5 - baseData.reduce((a, b) => a + b, 0);
       return {
@@ -347,7 +710,6 @@ const TOPIC_BANK = [
       };
     }
   },
-
   // -------------------- GRADO 8.° --------------------
   {
     id: "g8_poly_01",
