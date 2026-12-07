@@ -1,128 +1,122 @@
 <p align="center">
-  <img src="./assets/logo.png" alt="Logo GeoMath Tech" width="150" />
+  <img src="./assets/logo.png" alt="Logo GeoMath Tech" width="165" />
 </p>
 
 <h1 align="center">GeoMath Tech · v6.0</h1>
 
 <p align="center">
-  <strong>Plataforma Interactiva de Matemáticas y Geometría (6.° a 11.°)</strong><br/>
-  Autor y Desarrollador: <strong>Jhojan Sebastian Pasachoa</strong>
+  <strong>Aprender matemáticas viendo cómo cobran vida en tiempo real (6.° a 11.°)</strong><br/>
+  Creado y desarrollado por <strong>Jhojan Sebastian Pasachoa</strong>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Versi%C3%B3n-6.0.0-10b981?style=for-the-badge" alt="Versión 6.0.0" />
-  <img src="https://img.shields.io/badge/Est%C3%A1ndares-MEN_DBA_(6%C2%B0--11%C2%B0)-3b82f6?style=for-the-badge" alt="Estándares MEN DBA" />
-  <img src="https://img.shields.io/badge/Arquitectura-Python_%2B_Flet-6366f1?style=for-the-badge" alt="Python y Flet" />
-  <img src="https://img.shields.io/badge/Nube-Firebase_Realtime_DB-f59e0b?style=for-the-badge" alt="Firebase Sync" />
+  <img src="https://img.shields.io/badge/Curr%C3%ADculo-MEN_DBA_(6%C2%B0--11%C2%B0)-3b82f6?style=for-the-badge" alt="Estándares MEN DBA" />
+  <img src="https://img.shields.io/badge/Tecnolog%C3%ADa-Python_%2B_Flet-6366f1?style=for-the-badge" alt="Python y Flet" />
+  <img src="https://img.shields.io/badge/Sincronizaci%C3%B3n-Firebase_Realtime_DB-f59e0b?style=for-the-badge" alt="Firebase Sync" />
 </p>
 
 <p align="center">
-  <strong>📦 Repositorio Oficial:</strong> <a href="https://github.com/SebastianP024/geomath-tech-app">https://github.com/SebastianP024/geomath-tech-app</a>
+  <strong>📦 Repositorio del Proyecto:</strong> <a href="https://github.com/SebastianP024/geomath-tech-app">github.com/SebastianP024/geomath-tech-app</a>
 </p>
 
 ---
 
-## 📖 Descripción General
+## 📖 ¿Qué es GeoMath Tech y por qué nació?
 
-**GeoMath Tech** es una plataforma educativa multiplataforma desarrollada en **Python + Flet** (escritorio y móvil) diseñada para transformar el aprendizaje de las matemáticas escolares mediante la **manipulación visual e interactiva de representaciones matemáticas en tiempo real**.
+Muchos estudiantes le pierden el gusto a las matemáticas porque las conocen únicamente como fórmulas quietas en un tablero o cuestionarios donde un error simplemente se tacha con rojo. **GeoMath Tech** nace para cambiar esa experiencia en el aula: es una plataforma educativa diseñada en **Python + Flet** (para computador y celular) donde cada concepto matemático se puede tocar, mover, deformar y comprobar frente a los ojos del estudiante.
 
-A diferencia de las plataformas basadas únicamente en cuestionarios estáticos de opción múltiple, GeoMath Tech coloca al estudiante frente a **laboratorios gráficos dinámicos** donde cada cambio en un parámetro numérico transforma simultáneamente una ecuación, una curva cartesiana, una balanza algebraica, una distribución estadística, una figura geométrica o una onda trigonométrica.
+Aquí, mover un deslizador no solo cambia un número: transforma al instante un triángulo y recalcula sus ángulos internos, equilibra una balanza algebraica, convierte una fracción impropia en número mixto o muestra por qué dos varillas cortas no alcanzan a cerrar una figura.
 
 ---
 
-## 🧠 Fundamento Pedagógico y Didáctico
+## 🧠 Cómo pensamos la enseñanza (Fundamento Pedagógico)
 
-El diseño instruccional de **GeoMath Tech** se sustenta en cinco pilares de la didáctica de las matemáticas contemporánea:
+Detrás de cada pantalla y cada simulador hay decisiones didácticas pensadas para el salón de clase real:
 
-### 1. Teoría de los Registros de Representación Semiótica (Raymond Duval)
-Según Raymond Duval, la comprensión conceptual en matemáticas ocurre cuando el estudiante logra **coordinar y convertir espontáneamente un mismo objeto matemático entre al menos dos registros de representación distintos**, sin confundir el objeto con su representación. Cada módulo de la plataforma hace explícita la conversión semiótica trabajada:
-* **Registro Algebraico / Simbólico:** Expresiones polinómicas $f(x) = ax^2 + bx + c$, ecuaciones lineales $ax + b = c$ y funciones sinusoidales $y = A \cdot \text{sen}(Bx + C)$.
-* **Registro Gráfico Cartesiano:** Parábolas, rectas, raíces reales (cortes con el eje $X$) y oscilaciones periódicas.
-* **Registro Figural y Métrico:** Triángulos (con alturas interiores y exteriores), cuadriláteros deformables, círculos y prismas 3D con invariantes de área, perímetro, volumen y relación pitagórica.
-* **Registro Numérico, Tabular y Estocástico:** Barras fraccionarias con conversión automática a número mixto, recta numérica con distancia al cero, diagramas de barras con media/mediana/rango y simulaciones de frecuencia relativa.
+### 1. Ver un mismo concepto desde varios lenguajes (Raymond Duval)
+Raymond Duval demostró que un estudiante comprende de verdad un objeto matemático cuando logra **pasar con naturalidad entre distintas formas de representarlo** sin confundir el dibujo o la fórmula con el concepto mismo. Por eso cada actividad conecta:
+* **El lenguaje simbólico:** Ecuaciones lineales $ax + b = c$, expresiones cuadráticas $f(x) = ax^2 + bx + c$ y razones trigonométricas.
+* **El plano y las gráficas:** Rectas, parábolas, intersecciones y ondas periódicas que reaccionan en vivo.
+* **La geometría dinámica:** Triángulos con alturas interiores y exteriores, cuadriláteros que se inclinan sin perder su área, círculos y cuerpos 3D.
+* **Lo numérico y estadístico:** Barras fraccionarias, recta numérica con distancia al cero y gráficos de barras donde la media y la mediana responden a cada dato.
 
-### 2. Niveles de Van Hiele y Detección Geométrica en Vivo (Enfoque CPA)
-Inspirado en el modelo **Concreto – Pictórico – Abstracto (CPA)** y los niveles de razonamiento geométrico de **Van Hiele (Visualización → Análisis → Deducción informal)**, los simuladores incorporan un **detector geométrico en tiempo real** que traduce en lenguaje natural lo que el estudiante construye:
-* **Triángulos por lados $(a, b, c)$:** Identifica simultáneamente su doble clasificación (*Equilátero Acutángulo*, *Isósceles Obtusángulo*, *Escaleno Rectángulo*), calcula los tres ángulos internos verificando que $\angle A + \angle B + \angle C = 180^\circ$, traza la altura exterior cuando es obtusángulo y detecta visualmente cuando los lados no alcanzan a cerrar ($a + b \le c$).
-* **Fracciones, Ángulos y Cuadriláteros:** Convierte fracciones impropias a números mixtos y detecta irreducibilidad; calcula complemento ($90^\circ - \alpha$) y suplemento ($180^\circ - \alpha$) en vivo; y distingue entre cuadrado, rectángulo y romboide mostrando la conservación del área.
+### 2. Descubrir propiedades antes de memorizar fórmulas (Van Hiele y enfoque CPA)
+Siguiendo la progresión **Concreto – Pictórico – Abstracto (CPA)** y los niveles de razonamiento geométrico de **Van Hiele**, los simuladores incorporan un **detector geométrico en vivo** que acompaña la exploración en lenguaje cotidiano:
+* **En triángulos:** Mientras el estudiante mueve los lados $(a, b, c)$, el lienzo le dice en tiempo real si armó un *Equilátero Acutángulo*, un *Isósceles Obtusángulo* o un *Escaleno Rectángulo*, muestra por qué sus ángulos siempre suman $180^\circ$, dibuja la altura por fuera cuando el triángulo se abre demasiado y avisa si los lados cortos no alcanzan a tocarse ($a + b \le c$).
+* **En fracciones, ángulos y cuadriláteros:** Traduce fracciones impropias a números mixtos, simplifica hasta la forma irreducible, calcula complemento ($90^\circ - \alpha$) y suplemento ($180^\circ - \alpha$) al instante, y deja ver por qué un rectángulo inclinado (romboide) conserva exactamente la misma área.
 
-### 3. Articulación Curricular con los Estándares del MEN (Colombia)
-El catálogo curricular está estructurado para educación básica secundaria y media (**grados 6.° a 11.°**), articulando:
-* **Cinco Pensamientos Matemáticos:** Variacional y Sistemas Algebraicos, Espacial y Sistemas Geométricos, Métrico y Sistemas de Medidas, Numérico y Sistemas Numéricos, y Aleatorio y Sistemas de Datos.
-* **Derechos Básicos de Aprendizaje (DBA):** Cada ruta y módulo responde directamente a enunciados y evidencias de aprendizaje oficiales.
-* **Estándares Básicos de Competencias (EBC) y Competencias Saber (ICFES):** Trazabilidad explícita entre *Interpretación y representación*, *Formulación y ejecución* y *Argumentación*.
-
-### 4. Ciclo Didáctico en Dos Etapas y Lectura Editorial Interactiva
+### 3. Aprender en dos etapas y sin miedo a equivocarse
 ![Arquitectura Didáctica GeoMath Tech](./assets/pedagogy-architecture.svg)
 
-1. **Etapa 1 · Conceptos previos y fundamentos visuales:** Micro-lecciones detalladas que construyen la intuición geométrica, el vocabulario técnico y las propiedades invariantes antes de introducir fórmulas. Cada explicación incluye **disparadores interactivos en el texto** (`↳ Ver este caso en la figura de abajo`) que ajustan automáticamente los deslizadores del simulador al caso descrito.
-2. **Etapa 2 · Módulos de aplicación DBA y práctica sin penalización:** Se elimina cualquier sistema de "vidas" o castigo por error. El estudiante dispone de **intentos ilimitados** y cada ingreso genera **variantes numéricas únicas** (anti-copia) con diagnóstico formativo inteligente ante errores frecuentes (por ejemplo, olvidar dividir entre 2 el área del triángulo o confundir perímetro con área).
-3. **Validación Argumentativa ("¿Por qué funcionó?"):** Micro-chequeos conceptuales previos y posteriores a la manipulación gráfica para garantizar comprensión estructural y evitar el ensayo y error mecánico.
+* **Etapa 1 · Conceptos previos y fundamentos visuales:** Antes de pedir cálculos o despejes, el estudiante recorre micro-lecciones claras donde construye la intuición del tema. Cada explicación incluye enlaces directos (`↳ Ver este caso en la figura de abajo`) que acomodan el simulador exactamente en el ejemplo que está leyendo.
+* **Etapa 2 · Módulos de aplicación DBA:** Aquí no existen "vidas" que se acaban ni castigos por fallar. El estudiante cuenta con **intentos ilimitados**, ejercicios graduales y variantes numéricas nuevas. Si comete un error habitual (como olvidar dividir entre 2 el área de un triángulo o confundir perímetro con área), el sistema le explica qué ocurrió en su cálculo y le da una pista para intentarlo de nuevo.
+* **Sección `Fundamentos` (En desarrollo):** Un espacio libre de aritmética, álgebra básica y geometría intuitiva sin etiquetas de grado, pensado para que cualquier estudiante pueda reforzar bases pendientes sin sentirse señalado.
 
-### 5. Nivelación Transversal sin Estigma (`Fundamentos` — En desarrollo)
-Biblioteca libre de **aritmética, álgebra elemental, geometría intuitiva y razonamiento proporcional** desligada de etiquetas de grado, pensada para que cualquier estudiante de secundaria o media pueda reforzar vacíos conceptuales sin sentir que retrocede de curso.
-
----
-
-## 🚀 Ecosistema de Funcionalidades por Rol
-
-### 🎒 Perfil Estudiante
-* **Ruta en Dos Etapas por Grado (`6.°` a `11.°`):** Separa los *Conceptos previos y fundamentos visuales* (Etapa 1) de los *Módulos de aplicación DBA* (Etapa 2), con seguimiento individual de avance por ejercicio.
-* **Calibración Diagnóstica Visual:** Evaluación inicial breve mediante micro-retos interactivos que sugiere la ruta óptima de inicio.
-* **Modo "Laboratorio Abierto" y Calculadora Flotante:** Exploración libre con presets rápidos, ajustes finos y calculadora integrada en pantalla.
-* **Modo Offline-First y Respaldo Portátil (`GMT-`):** Sincronización con Firebase Realtime Database y exportación/importación mediante códigos comprimidos `GMT-` para trabajar incluso sin conexión a internet.
-
-### 👩‍🏫 Perfil Docente
-* **Analítica en Tiempo Real:** Seguimiento individual y grupal por grado, tema y DBA, con detalle de aciertos, fallos y temas por reforzar.
-* **Enlace Directo por Código de Clase (`CLS-XXX`):** Vinculación inmediata de los estudiantes a su docente correspondiente.
-* **Modelo Pedagógico y Matriz DBA:** Consulta integrada de los referentes oficiales del MEN dentro de la aplicación.
-
-### 🛠️ Perfil Administrador
-* **Gestión de Cuentas y Roles:** Creación y mantenimiento de perfiles de *Estudiante*, *Profesor* y *Administrador* con asignación de grado, clase y PIN de seguridad.
+### 4. Alineación con los Estándares del MEN (Colombia)
+Todo el recorrido de **6.° a 11.°** está articulado con los **Derechos Básicos de Aprendizaje (DBA)**, los **Estándares Básicos de Competencias (EBC)** y los cinco pensamientos matemáticos del Ministerio de Educación Nacional.
 
 ---
 
-## 📚 Catálogo Curricular Implementado
+## 🚀 ¿Qué puede hacer cada perfil en la aplicación?
 
-### Estructura Detallada en Dos Etapas (Grado 6.° ampliado)
-* **Etapa 1 · Conceptos previos y fundamentos visuales (6 micro-módulos):** Recta numérica, signos y distancia al cero · Anatomía de la fracción (propias, impropias, mixtas y simplificación) · El ángulo (abertura, complemento y suplemento) · Anatomía del triángulo y altura exterior · Laboratorio vivo de clasificación doble y suma de $180^\circ$ · Regla de cierre triangular ($a + b > c$).
-* **Etapa 2 · Módulos de aplicación DBA (6 módulos):** Área del triángulo y rectángulo envolvente · Cuadrado, rectángulo y romboide · Circunferencia, círculo y $\pi$ · Volumen y área superficial de prismas 3D · Ecuaciones como balanzas en equilibrio · Estadística descriptiva (media, mediana y rango).
+### 🎒 Estudiante
+* **Ruta organizada por grado (`6.°` a `11.°`):** Avanza primero por los *Conceptos previos* (Etapa 1) y luego por los *Módulos DBA* (Etapa 2), guardando automáticamente en qué ejercicio quedó.
+* **Simuladores interactivos + Calculadora integrada:** Controles suaves (`-` y `+`), botones de casos rápidos y una calculadora emergente para no salir de la lección.
+* **Diagnóstico inicial y repaso inteligente:** Una prueba corta opcional al inicio del curso y una bandeja de repaso para fortalecer los temas donde hubo más dificultad.
+* **Funciona con o sin internet:** Guarda el progreso localmente, sincroniza con Firebase cuando hay conexión y permite llevarse el avance de un computador a otro mediante un código portátil `GMT-`.
 
-| Grado | Pensamiento MEN | Módulos Interactivos | Laboratorio Visual |
+### 👩‍🏫 Profesor
+* **Seguimiento real por estudiante y por DBA:** Consulta el avance porcentual, puntos acumulados, precisión de respuestas y qué temas específicos necesita reforzar cada alumno.
+* **Enlace rápido con el salón:** Cada docente cuenta con un código de clase (`CLS-XXX`) para que sus estudiantes se vinculen en segundos.
+* **Consulta curricular en el aula:** Acceso directo a los pilares pedagógicos y a los enunciados oficiales de los DBA por grado.
+
+### 🛠️ Administrador
+* **Control completo de cuentas:** Creación y gestión de perfiles de *Estudiante*, *Profesor* y *Administrador* con asignación de grado, grupo y PIN de acceso.
+
+---
+
+## 📚 Mapa Curricular (Grados 6.° a 11.°)
+
+* **Grado 6.° (Estructura ampliada en 2 etapas):**
+  * *Etapa 1 (6 micro-módulos previos):* Recta numérica y distancia al cero · Anatomía de fracciones y números mixtos · Ángulos, complemento y suplemento · Anatomía del triángulo y altura exterior · Clasificación doble y suma de $180^\circ$ · Regla de cierre triangular.
+  * *Etapa 2 (6 módulos DBA):* Área del triángulo · Cuadriláteros (cuadrado, rectángulo y romboide) · Circunferencia, círculo y $\pi$ · Volumen y área superficial de prismas 3D · Balanzas algebraicas · Media, mediana y rango.
+* **Grado 7.°:** Plano cartesiano, transformaciones rígidas (traslación, reflexión y rotación), escalas, ecuaciones lineales, proporcionalidad directa e inversa y estadística.
+* **Grado 8.°:** Teorema de Pitágoras, reducción de términos semejantes, operaciones con polinomios, función lineal y probabilidad.
+* **Grado 9.°:** Sistemas de ecuaciones $2\times 2$, semejanza de triángulos, vértice, concavidad y raíces de la función cuadrática.
+* **Grado 10.°:** Radianes, círculo unitario conectado con ondas seno/coseno, razones trigonométricas y trayectoria parabólica.
+* **Grado 11.°:** Límites, pendiente de la recta tangente, parámetros de ondas trigonométricas, optimización geométrica e integración numérica.
+
+---
+
+## 📅 Historia y Evolución del Proyecto (2026)
+
+Esta tabla recoge el camino recorrido durante el año: desde las primeras pruebas web en febrero hasta la arquitectura actual en Python/Flet con detección geométrica en vivo.
+
+| Versión | Fecha (2026) | ¿Qué construimos en esta etapa? | ¿Por qué fue importante para el aprendizaje? |
 | :--- | :--- | :--- | :--- |
-| **6.°** | Numérico, Espacial y Métrico | 6 Conceptos Previos + Triángulos, Cuadriláteros, Círculo, Prismas 3D, Balanzas y Estadística | Detector Vivo de Triángulos · Transportador · Fracciones · Sólidos 3D |
-| **7.°** | Variacional, Espacial y Aleatorio | Plano Cartesiano, Transformaciones Rígidas, Escalas, Ecuaciones Lineales, Proporcionalidad y Estadística | Plano de Transformaciones · Balanza Algebraica · Diagrama Estadístico |
-| **8.°** | Variacional y Aleatorio | Teorema de Pitágoras, Reducción de Términos Semejantes, Adición de Polinomios, Función Lineal y Probabilidad | Triángulo Pitagórico · Plano Cartesiano Polinómico · Ruleta Estocástica |
-| **9.°** | Variacional, Espacial y Métrico | Sistemas 2×2, Semejanza, Concavidad y Vértice de la Parábola, Raíces y Ceros | Graficador Cuadrático · Intersección de Rectas · Triángulo Rectángulo |
-| **10.°** | Espacial, Métrico y Variacional | Radianes, Círculo Unitario Conectado, Razones Trigonométricas, Radio/Superficie y Trayectoria Parabólica | Círculo Unitario + Onda Seno · Círculo Métrico · Modelación Física |
-| **11.°** | Variacional y Cálculo | Límites y Tangentes, Laboratorio de Ondas (Amplitud/Frecuencia), Desfase Horizontal, Optimización e Integración | Osciloscopio Trigonométrico · Optimización Rectangular · Área bajo Curva |
+| **`v1.0.0`** | **18 de febrero de 2026** | Nace la primera versión web PWA (`HTML/CSS/JS`) con soporte sin conexión y los primeros simuladores de polinomios y geometría plana. | Permitió llevar visualizaciones matemáticas al celular de los estudiantes incluso en aulas sin internet estable. |
+| **`v1.5.0`** | **14 de mayo de 2026** | Conexión con **Firebase Realtime Database** por usuario y creación de la primera vista de seguimiento para el docente. | Hizo posible que el profesor viera el trabajo real de cada estudiante sin depender de cuadernos o capturas sueltas. |
+| **`v2.0.0`** | **22 de agosto de 2026** | Organización de cada tema en **dos momentos** (explicación teórica + laboratorio interactivo), acceso por roles y armador de rutas de clase. | Evitó que los estudiantes entraran a mover controles a ciegas sin entender primero qué estaban explorando. |
+| **`v2.5.0`** | **19 de octubre de 2026** | Incorporación de la **ficha semiótica de Raymond Duval**, balanza de ecuaciones, cuadrícula de porcentajes, círculo y triángulo pitagórico. | Conectó explícitamente las fórmulas con su dibujo y su tabla numérica dentro de una misma actividad. |
+| **`v3.0.0`** | **1 de diciembre de 2026** | Cobertura completa de **6.° a 11.°**, eliminación del sistema de "vidas", diagnóstico inicial, variantes anti-copia y Radar de Dificultades docente. | Eliminó la ansiedad por equivocarse y convirtió el error en una oportunidad de exploración con ejercicios siempre frescos. |
+| **`v4.0.0`** | **2 de diciembre de 2026** | Salto a aplicación nativa multiplataforma en **Python + Flet** (`main.py`, `simulators.py`, `sync_cloud.py`), calculadora flotante y códigos portátiles `GMT-`. | Logró una interfaz más fluida, uniforme entre computador y móvil, y fácil de transportar entre equipos sin conexión. |
+| **`v5.0.0`** | **4 de diciembre de 2026** | Creación del **Detector Geométrico en Vivo** (doble clasificación de triángulos, alturas exteriores, regla de cierre, complemento/suplemento y números mixtos) y diagnóstico de errores. | El simulador empezó a "conversar" con el estudiante en tiempo real, explicándole qué figura acaba de construir y por qué. |
+| **`v6.0.0`** | **5 de diciembre de 2026** | Lectura editorial continua con disparadores interactivos (`↳ Ver este caso en la figura`), **Grado 6.° dividido en 2 etapas** (6 conceptos previos + 6 módulos DBA) y sección **Fundamentos**. | Garantizó que ningún estudiante llegue a calcular áreas o ecuaciones sin dominar antes las bases visuales del tema. |
 
 ---
 
-## 📅 Evolución Cronológica del Proyecto (2026)
+## 🛠️ Estructura del Código
 
-| Versión | Fecha (2026) | Hitos Principales |
-| :--- | :--- | :--- |
-| **`v1.0.0`** | 18 de febrero de 2026 | Arquitectura base PWA (`HTML/CSS/JS`), soporte offline y primeros simuladores de polinomios y geometría plana. |
-| **`v1.5.0`** | 14 de mayo de 2026 | Integración de Firebase Realtime Database por nodo de usuario y vista inicial de seguimiento docente. |
-| **`v2.0.0`** | 22 de agosto de 2026 | Diseño instruccional en dos fases (Teoría + Simulador), inicio de sesión profesional y armador de rutas docentes. |
-| **`v2.5.0`** | 19 de octubre de 2026 | Ficha semiótica de Raymond Duval, balanza de ecuaciones, cuadrícula porcentual, círculo, Pitágoras y retroalimentación sonora/háptica. |
-| **`v3.0.0`** | 1 de diciembre de 2026 | Catálogo completo `6.°–11.°`, eliminación de vidas, calibración diagnóstica, variantes anti-copia, Radar de Dificultades y Mapa Curricular MEN. |
-| **`v4.0.0`** | 2 de diciembre de 2026 | Edición nativa en **Python/Flet** (`main.py`, `simulators.py`, `sync_cloud.py`) con renderizado vectorial en `flet.canvas`, calculadora flotante y respaldo portátil sin conexión (`GMT-`). |
-| **`v5.0.0`** | 4 de diciembre de 2026 | Incorporación del **Detector Geométrico en Vivo** (doble clasificación de triángulos, verificación de desigualdad triangular, alturas exteriores en obtusángulos, complemento/suplemento de ángulos y números mixtos) y diagnóstico inteligente de errores. |
-| **`v6.0.0`** | 5 de diciembre de 2026 | Lectura editorial continua con disparadores interactivos hacia el simulador (`↳ Ver este caso en la figura`), estructura en **dos etapas** en Grado 6.° (6 conceptos previos + 6 módulos DBA) y sección **Fundamentos** (en desarrollo). |
-
----
-
-## 🛠️ Arquitectura Técnica
-
-* **Interfaz y Motor Gráfico:** Python 3.11+ y **Flet (`flet.canvas`)** con diseño adaptativo móvil/escritorio (`main.py`, `simulators.py`, `theme.py`).
-* **Currículo y Pedagogía:** Módulos independientes por grado en `courses/` (`__init__.py`, `grado_6.py` a `grado_11.py`) y matriz curricular oficial en `pedagogy_dba.py`.
-* **Persistencia y Nube:** **Firebase Realtime Database** mediante API REST (`sync_cloud.py`) con caché local JSON y respaldo offline `GMT-`.
-
----
-
-## 📄 Autoría y Créditos
-
-Desarrollado por **Jhojan Sebastian Pasachoa**.  
-Repositorio oficial: [github.com/SebastianP024/geomath-tech-app](https://github.com/SebastianP024/geomath-tech-app)
+```text
+geomath-tech-app/
+├── main.py                 # Aplicación principal, menú lateral, roles y lectura interactiva
+├── simulators.py           # Motores gráficos en Flet Canvas con detección geométrica en vivo
+├── theme.py                # Paleta oscura, tipografía y componentes visuales reutilizables
+├── pedagogy_dba.py         # Referentes didácticos y matriz oficial de DBA (6.° a 11.°)
+├── sync_cloud.py           # Guardado local JSON, códigos offline GMT- y sincronización Firebase
+├── courses/
+│   ├── __init__.py         # Integrador curricular (Etapa 1 + Etapa 2) y generador dinámico
+│   ├── grado_6.py          # Grado 6.° (6 micro-módulos previos + 6 módulos DBA)
+│   └── grado_7.py .. 11.py # Currículo interactivo para grados 7.° a 11.°
+└── assets/                 # Logotipo oficial e ilustraciones pedagógicas
