@@ -1,4 +1,4 @@
-const CACHE_NAME = "geomath-tech-v3.1";
+const CACHE_NAME = "geomath-tech-v3.3";
 const ASSETS = [
   "./",
   "./index.html",
