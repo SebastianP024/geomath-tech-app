@@ -1,22 +1,30 @@
-![Portada GeoMath Tech](./assets/banner.svg)
+<p align="center">
+  <img src="./assets/logo.png" alt="Logo GeoMath Tech" width="150" />
+</p>
+
+<h1 align="center">GeoMath Tech · v6.0</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Versi%C3%B3n-6.0.0-10b981?style=for-the-badge" alt="Versión 6.0.0" />
-  <img src="https://img.shields.io/badge/Est%C3%A1ndares-MEN%20DBA%20(6%C2%B0--11%C2%B0)-3b82f6?style=for-the-badge" alt="Estándares MEN DBA" />
-  <img src="https://img.shields.io/badge/Arquitectura-PWA%20%2B%20Android%20APK%20%2B%20Python%2FFlet-6366f1?style=for-the-badge" alt="PWA, Android APK y Python Flet" />
-  <img src="https://img.shields.io/badge/Nube-Firebase%20Realtime%20DB-f59e0b?style=for-the-badge" alt="Firebase Sync" />
+  <strong>Plataforma Interactiva de Matemáticas y Geometría (6.° a 11.°)</strong><br/>
+  Autor y Desarrollador: <strong>Jhojan Sebastian Pasachoa</strong>
 </p>
 
 <p align="center">
-  <strong>🌐 Aplicación Web en Vivo:</strong> <a href="https://sebastianp024.github.io/geomath-tech-app/">https://sebastianp024.github.io/geomath-tech-app/</a><br/>
-  <strong>Autor y Desarrollador:</strong> Jhojan Sebastian Pasachoa
+  <img src="https://img.shields.io/badge/Versi%C3%B3n-6.0.0-10b981?style=for-the-badge" alt="Versión 6.0.0" />
+  <img src="https://img.shields.io/badge/Est%C3%A1ndares-MEN_DBA_(6%C2%B0--11%C2%B0)-3b82f6?style=for-the-badge" alt="Estándares MEN DBA" />
+  <img src="https://img.shields.io/badge/Arquitectura-Python_%2B_Flet-6366f1?style=for-the-badge" alt="Python y Flet" />
+  <img src="https://img.shields.io/badge/Nube-Firebase_Realtime_DB-f59e0b?style=for-the-badge" alt="Firebase Sync" />
+</p>
+
+<p align="center">
+  <strong>📦 Repositorio Oficial:</strong> <a href="https://github.com/SebastianP024/geomath-tech-app">https://github.com/SebastianP024/geomath-tech-app</a>
 </p>
 
 ---
 
 ## 📖 Descripción General
 
-**GeoMath Tech** es una plataforma educativa multiplataforma (Progressive Web App, aplicación móvil Android `.apk` y edición nativa en **Python + Flet**) diseñada para transformar el aprendizaje de las matemáticas escolares mediante la **manipulación visual e interactiva de representaciones matemáticas en tiempo real**.
+**GeoMath Tech** es una plataforma educativa multiplataforma desarrollada en **Python + Flet** (escritorio y móvil) diseñada para transformar el aprendizaje de las matemáticas escolares mediante la **manipulación visual e interactiva de representaciones matemáticas en tiempo real**.
 
 A diferencia de las plataformas basadas únicamente en cuestionarios estáticos de opción múltiple, GeoMath Tech coloca al estudiante frente a **laboratorios gráficos dinámicos** donde cada cambio en un parámetro numérico transforma simultáneamente una ecuación, una curva cartesiana, una balanza algebraica, una distribución estadística, una figura geométrica o una onda trigonométrica.
 
@@ -60,20 +68,17 @@ Biblioteca libre de **aritmética, álgebra elemental, geometría intuitiva y ra
 
 ### 🎒 Perfil Estudiante
 * **Ruta en Dos Etapas por Grado (`6.°` a `11.°`):** Separa los *Conceptos previos y fundamentos visuales* (Etapa 1) de los *Módulos de aplicación DBA* (Etapa 2), con seguimiento individual de avance por ejercicio.
-* **Calibración Diagnóstica Visual:** Evaluación inicial breve mediante micro-retos interactivos que sugiere la ruta óptima de inicio (se omite automáticamente cuando el docente asigna una tarea directa).
-* **Modo "Laboratorio Abierto" y Calculadora Flotante:** Exploración libre sin metas ni impacto en XP, con presets rápidos, ajustes finos y calculadora integrada en pantalla.
-* **Sistema Escalable de Insignias:** Medallas desbloqueables por dominio de rutas y hábitos de precisión (ej. *Primer Despegue*, *Precisión Quirúrgica*, *Científico Explorador*, *Maestro de Ruta*).
+* **Calibración Diagnóstica Visual:** Evaluación inicial breve mediante micro-retos interactivos que sugiere la ruta óptima de inicio.
+* **Modo "Laboratorio Abierto" y Calculadora Flotante:** Exploración libre con presets rápidos, ajustes finos y calculadora integrada en pantalla.
 * **Modo Offline-First y Respaldo Portátil (`GMT-`):** Sincronización con Firebase Realtime Database y exportación/importación mediante códigos comprimidos `GMT-` para trabajar incluso sin conexión a internet.
 
-### 👩‍🏫 Perfil Docente (Multiplataforma: Móvil y Escritorio)
-* **Analítica en Tiempo Real y Escala Nacional (`1.0` a `5.0`):** Tabla panorámica con buscador, filtros por grado o grupo, detalle de aciertos/fallos por tema y DBA, última conexión y conversión automática a calificación colombiana.
-* **Radar de Dificultades del Grupo:** Identifica automáticamente el módulo con mayor fricción (acumulación de intentos, pistas solicitadas y fallos en micro-chequeos) y el módulo mejor dominado.
-* **Mapa de Progresión Curricular MEN (`6.°` a `11.°`):** Línea de tiempo interactiva con DBA, EBC, Evidencias de Aprendizaje y Competencias Saber, con botones para proyectar temas en el Laboratorio Abierto o asignar tramos completos como tarea.
-* **Armador de Rutas Personalizadas:** Creación de talleres con trazabilidad de grado y DBA mediante códigos de enlace de clase (`CLS-XXX`).
+### 👩‍🏫 Perfil Docente
+* **Analítica en Tiempo Real:** Seguimiento individual y grupal por grado, tema y DBA, con detalle de aciertos, fallos y temas por reforzar.
+* **Enlace Directo por Código de Clase (`CLS-XXX`):** Vinculación inmediata de los estudiantes a su docente correspondiente.
+* **Modelo Pedagógico y Matriz DBA:** Consulta integrada de los referentes oficiales del MEN dentro de la aplicación.
 
-### 🛠️ Perfil Creador / Administrador
-* **Gestión Individual y por Lote:** Creación de cuentas con asignación explícita de rol (Estudiante / Profesor / Administrador) y enlace directo entre docentes y grupos.
-* **Directorio de Mantenimiento:** Búsqueda, reasignación de grado/grupo, restablecimiento de contraseñas/PIN y limpieza de cuentas.
+### 🛠️ Perfil Administrador
+* **Gestión de Cuentas y Roles:** Creación y mantenimiento de perfiles de *Estudiante*, *Profesor* y *Administrador* con asignación de grado, clase y PIN de seguridad.
 
 ---
 
@@ -94,19 +99,7 @@ Biblioteca libre de **aritmética, álgebra elemental, geometría intuitiva y ra
 
 ---
 
-## 📸 Galería Visual de la Plataforma
-
-> **Nota para capturas reales:** Puedes guardar capturas de pantalla de tu celular o navegador dentro de la carpeta `assets/screenshots/` con los nombres indicados en la tabla para mostrar la interfaz real junto a los diagramas vectoriales.
-
-| Vista Móvil · Laboratorio Cartesiano | Panel Docente · Radar y Escala 1.0–5.0 | Mapa Curricular MEN (6.° a 11.°) |
-| :---: | :---: | :---: |
-| *Captura pendiente (`assets/screenshots/lab-movil.png`)* | *Captura pendiente (`assets/screenshots/panel-docente.png`)* | *Captura pendiente (`assets/screenshots/mapa-men.png`)* |
-
----
-
 ## 📅 Evolución Cronológica del Proyecto (2026)
-
-El historial detallado de cada actualización se encuentra documentado en el archivo **[CHANGELOG.md](./CHANGELOG.md)**:
 
 | Versión | Fecha (2026) | Hitos Principales |
 | :--- | :--- | :--- |
@@ -114,7 +107,7 @@ El historial detallado de cada actualización se encuentra documentado en el arc
 | **`v1.5.0`** | 14 de mayo de 2026 | Integración de Firebase Realtime Database por nodo de usuario y vista inicial de seguimiento docente. |
 | **`v2.0.0`** | 22 de agosto de 2026 | Diseño instruccional en dos fases (Teoría + Simulador), inicio de sesión profesional y armador de rutas docentes. |
 | **`v2.5.0`** | 19 de octubre de 2026 | Ficha semiótica de Raymond Duval, balanza de ecuaciones, cuadrícula porcentual, círculo, Pitágoras y retroalimentación sonora/háptica. |
-| **`v3.0.0`** | 1 de diciembre de 2026 | Catálogo completo `6.°–11.°` (18 módulos), eliminación de vidas, calibración diagnóstica, Laboratorio Abierto, variantes anti-copia, micro-chequeos, Radar de Dificultades, Mapa Curricular MEN y Panel de Administración del Creador. |
+| **`v3.0.0`** | 1 de diciembre de 2026 | Catálogo completo `6.°–11.°`, eliminación de vidas, calibración diagnóstica, variantes anti-copia, Radar de Dificultades y Mapa Curricular MEN. |
 | **`v4.0.0`** | 2 de diciembre de 2026 | Edición nativa en **Python/Flet** (`main.py`, `simulators.py`, `sync_cloud.py`) con renderizado vectorial en `flet.canvas`, calculadora flotante y respaldo portátil sin conexión (`GMT-`). |
 | **`v5.0.0`** | 4 de diciembre de 2026 | Incorporación del **Detector Geométrico en Vivo** (doble clasificación de triángulos, verificación de desigualdad triangular, alturas exteriores en obtusángulos, complemento/suplemento de ángulos y números mixtos) y diagnóstico inteligente de errores. |
 | **`v6.0.0`** | 5 de diciembre de 2026 | Lectura editorial continua con disparadores interactivos hacia el simulador (`↳ Ver este caso en la figura`), estructura en **dos etapas** en Grado 6.° (6 conceptos previos + 6 módulos DBA) y sección **Fundamentos** (en desarrollo). |
@@ -123,9 +116,9 @@ El historial detallado de cada actualización se encuentra documentado en el arc
 
 ## 🛠️ Arquitectura Técnica
 
-* **Frontend Web PWA:** HTML5 Semántico, CSS3 Responsive (Mobile-First + Vista Escritorio Expandida para Docentes), JavaScript Vanilla ES6+ y motores gráficos nativos en **HTML5 Canvas 2D**, `manifest.json` y `sw.js`.
-* **Edición Nativa Python / Flet:** `main.py`, `simulators.py` (`flet.canvas`), `theme.py`, `pedagogy_dba.py`, `sync_cloud.py` y módulos curriculares independientes en `courses/` (`grado_6.py` a `grado_11.py`).
-* **Backend en la Nube:** **Firebase Realtime Database** mediante API REST (`JSON`) con aislamiento de escritura por usuario y cola de sincronización offline.
+* **Interfaz y Motor Gráfico:** Python 3.11+ y **Flet (`flet.canvas`)** con diseño adaptativo móvil/escritorio (`main.py`, `simulators.py`, `theme.py`).
+* **Currículo y Pedagogía:** Módulos independientes por grado en `courses/` (`__init__.py`, `grado_6.py` a `grado_11.py`) y matriz curricular oficial en `pedagogy_dba.py`.
+* **Persistencia y Nube:** **Firebase Realtime Database** mediante API REST (`sync_cloud.py`) con caché local JSON y respaldo offline `GMT-`.
 
 ---
 
