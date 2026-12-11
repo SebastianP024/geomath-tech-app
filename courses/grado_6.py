@@ -1,1541 +1,1809 @@
 """
 ============================================================================
-GEOMATH TECH v6.0 — CURRÍCULO COMPLETO DE GRADO 6.°
-Estructura en 2 Etapas:
-  · Etapa 1: Conceptos previos y fundamentos visuales (6 micro-módulos)
-  · Etapa 2: Módulos de aplicación y DBA (6 módulos)
+CURSOS GEOMATH TECH — GRADO 6° (CONOCIMIENTOS PREVIOS + 30 TEMAS DE 6°)
+Pensamiento Numérico, Espacial, Métrico, Variacional y Aleatorio (MEN Colombia).
+5 módulos de conocimientos previos (Etapa 1) + 30 módulos de 6° (Etapa 2) · DBA 1–11.
 ============================================================================
 """
 
 import random
 
-GRADE_6_ROUTE = {
-    "badge": "GRADO 6.° · PENSAMIENTO NUMÉRICO, GEOMÉTRICO Y MÉTRICO",
-    "title": "De los fundamentos visuales a la geometría plana y espacial",
-    "purpose": (
-        "Construye primero las bases visuales de números, fracciones, ángulos y triángulos "
-        "en la Etapa 1, y aplícalas luego en áreas, volúmenes, ecuaciones y estadística en la Etapa 2."
-    ),
-}
 
-GRADE_6_QUICK_TEST = [
-    {
-        "q": "Si un triángulo tiene lados de 3 cm, 4 cm y 10 cm, ¿qué ocurre al intentar cerrarlo?",
-        "opts": [
-            "Forma un triángulo obtusángulo",
-            "No alcanza a cerrar porque 3 + 4 es menor que 10",
-            "Forma un triángulo equilátero",
-        ],
-        "ok": 1,
-    },
-    {
-        "q": "¿Cuánto mide el suplemento de un ángulo de 135°?",
-        "opts": ["45°", "55°", "90°"],
-        "ok": 0,
-    },
-    {
-        "q": "Un triángulo tiene base de 8 cm y altura de 5 cm. ¿Cuál es su área?",
-        "opts": ["40 cm²", "20 cm²", "13 cm²"],
-        "ok": 1,
-    },
-]
+def _ex(
+    idx: int,
+    level_name: str,
+    prompt: str,
+    answer: float,
+    unit: str,
+    hint: str,
+    explanation: str,
+    sim_params: dict | None = None,
+    error_type: str = "",
+) -> dict:
+    return {
+        "level": f"Ejercicio {idx} de 5 · {level_name}",
+        "prompt": prompt,
+        "answer": answer,
+        "unit": unit,
+        "hint": hint,
+        "explanation": explanation,
+        "sim_params": sim_params or {},
+        "error_type": error_type,
+    }
 
-GRADE_6_MODULES = [
-    # ======================================================================
-    # ETAPA 1 · CONCEPTOS PREVIOS Y FUNDAMENTOS VISUALES
-    # ======================================================================
+
+GRADE_6_MODULES: list[dict] = [
+    # ==================================================================
+    # ETAPA 1: CONOCIMIENTOS PREVIOS (CP1 A CP5)
+    # ==================================================================
     {
-        "id": "g6_p1_enteros",
-        "grade": "6°",
+        "id": "g6_prev_01",
+        "code": "CP1",
         "stage": 1,
-        "topic": "Recta numérica y enteros",
-        "title": "Concepto previo 1 · La recta numérica, signos y distancia al cero",
-        "tag": "Previo · Numérico",
-        "dba_ref": "Previo · DBA 1 y 2",
-        "xp": 25,
-        "sim_type": "number_line",
-        "params": {"start": -4, "delta": 7},
-        "explore": "Desplaza el punto desde un número negativo hasta cruzar el cero hacia la derecha.",
-        "mission_check": lambda p: p.get("start", 0) < 0 and (p.get("start", 0) + p.get("delta", 0)) > 0,
-        "presets": [
-            {"label": "Cruzar el cero (-4 + 7)", "params": {"start": -4, "delta": 7}},
-            {"label": "Retroceder (-2 - 6)", "params": {"start": -2, "delta": -6}},
-            {"label": "Números opuestos (-6 + 6)", "params": {"start": -6, "delta": 6}},
-        ],
-        "context": (
-            "Antes de operar con ecuaciones o coordenadas en el plano cartesiano, necesitas dominar cómo "
-            "funcionan los números a ambos lados del cero. En la recta numérica cada número tiene dos rasgos: "
-            "su signo (que indica dirección) y su valor absoluto (que indica distancia)."
-        ),
+        "dba": "Conocimientos previos · Pensamiento Numérico",
+        "title": "Conocimientos previos · Operaciones con naturales y jerarquía de cálculo",
+        "summary": "Repaso de adición, sustracción, multiplicación, división y orden de resolución con paréntesis.",
+        "piar_guide": "Resuelve primero lo que está dentro de paréntesis, luego multiplicaciones/divisiones y al final sumas/restas.",
+        "sim_type": "recta_numerica",
+        "sim_params": {"a": 0, "b": 8},
         "steps": [
             {
-                "title": "1. El cero como punto de referencia",
-                "detail": (
-                    "El 0 no es 'nada': es el origen o nivel de referencia (como el nivel del mar o 0 °C). "
-                    "Hacia la derecha se ubican los números positivos (+) y hacia la izquierda los negativos (-). "
-                    "Mientras más a la izquierda esté un número, menor es su valor: por eso -8 es menor que -2."
-                ),
-                "try_params": {"start": -2, "delta": -6},
-                "try_label": "Ver en la recta cómo -2 retrocede hasta -8",
+                "title": "Paso 1 · Prioridad de los paréntesis",
+                "text": "Si una expresión tiene paréntesis, calcula primero su interior antes de operar con los números de afuera.",
+                "trigger": {"label": "Explorar escala de 0 a 8", "params": {"a": 0, "b": 8}},
             },
             {
-                "title": "2. Sumar es avanzar; restar es retroceder",
-                "detail": (
-                    "Cuando sumas un número positivo, te mueves pasos hacia la derecha. Si partes de -4 y avanzas "
-                    "7 pasos a la derecha, los primeros 4 pasos te llevan hasta el 0 y los 3 pasos restantes te dejan en +3."
-                ),
-                "try_params": {"start": -4, "delta": 7},
-                "try_label": "Probar el salto -4 + 7 = +3 en la recta",
+                "title": "Paso 2 · Multiplicación y división antes que suma y resta",
+                "text": "En 8 + 4 × 3 se resuelve primero 4 × 3 = 12 y luego 8 + 12 = 20.",
             },
             {
-                "title": "3. Valor absoluto y números opuestos",
-                "detail": (
-                    "El valor absoluto |x| mide cuántos pasos hay desde el número hasta el cero, sin importar el lado. "
-                    "Por ejemplo, |-6| = 6 y |+6| = 6. Dos números con la misma distancia al cero pero signos contrarios "
-                    "se llaman opuestos y al sumarse siempre regresan al origen: -6 + 6 = 0."
-                ),
-                "try_params": {"start": -6, "delta": 6},
-                "try_label": "Observar dos números opuestos (-6 + 6 = 0)",
+                "title": "Paso 3 · Verificación en problemas de compras",
+                "text": "Calcula el costo parcial de cada grupo de artículos y luego suma o resta del dinero disponible.",
             },
         ],
-        "rule": "Distancia al cero: |a| ≥ 0 siempre   ·   Opuestos: (-a) + (+a) = 0",
-        "mistake": "Creer que -9 es mayor que -3 solo porque 9 > 3; en la recta, -9 está más lejos a la izquierda.",
-        "warmups": [
+    },
+    {
+        "id": "g6_prev_02",
+        "code": "CP2",
+        "stage": 1,
+        "dba": "Conocimientos previos · Pensamiento Numérico",
+        "title": "Conocimientos previos · Múltiplos, divisores, MCM y MCD",
+        "summary": "Identificación de factores, divisibilidad básica, mínimo común múltiplo y máximo común divisor.",
+        "piar_guide": "Los múltiplos crecen multiplicando (4, 8, 12...); los divisores caben exactos dentro del número.",
+        "sim_type": "proporcionalidad",
+        "sim_params": {"k": 4, "x": 3},
+        "steps": [
             {
-                "q": "Si estás en -5 y avanzas 8 unidades hacia la derecha, ¿en qué número quedas?",
-                "opts": ["-13", "+3", "-3"],
-                "ok": 1,
-                "fb": "Exacto: 5 pasos te llevan al 0 y los otros 3 te ubican en +3.",
+                "title": "Paso 1 · Múltiplos y mínimo común múltiplo (MCM)",
+                "text": "El MCM de dos números es el menor múltiplo positivo que comparten (por ejemplo, MCM(4, 6) = 12).",
+                "trigger": {"label": "Ver secuencia de múltiplos de 4", "params": {"k": 4, "x": 3}},
             },
             {
-                "q": "¿Cuál es el valor absoluto |-9|?",
-                "opts": ["-9", "0", "9"],
-                "ok": 2,
-                "fb": "Correcto: el valor absoluto mide la distancia al cero y siempre es positivo.",
+                "title": "Paso 2 · Divisores y máximo común divisor (MCD)",
+                "text": "El MCD es el mayor número que divide exactamente a dos cantidades sin dejar residuo.",
+            },
+            {
+                "title": "Paso 3 · Coincidencias periódicas",
+                "text": "Cuando dos eventos se repiten cada cierto tiempo, vuelven a coincidir en el MCM de sus períodos.",
+            },
+        ],
+    },
+    {
+        "id": "g6_prev_03",
+        "code": "CP3",
+        "stage": 1,
+        "dba": "Conocimientos previos · Pensamiento Numérico",
+        "title": "Conocimientos previos · Noción visual de fracción y reparto equitativo",
+        "summary": "Lectura de partes iguales de una unidad, mitades, cuartos, tercios y repartos cotidianos.",
+        "piar_guide": "Cuenta primero el total de partes iguales en que se divide la figura y luego las partes sombreadas.",
+        "sim_type": "fracciones",
+        "sim_params": {"num": 1, "den": 4},
+        "steps": [
+            {
+                "title": "Paso 1 · Partes iguales de un todo",
+                "text": "Una fracción solo representa partes válidas cuando todas las divisiones de la unidad tienen exactamente el mismo tamaño.",
+                "trigger": {"label": "Visualizar 1/4 de la unidad", "params": {"num": 1, "den": 4}},
+            },
+            {
+                "title": "Paso 2 · Mitades, tercios y cuartos",
+                "text": "1/2 equivale a dividir entre 2; 1/3 entre 3; 1/4 entre 4.",
+                "trigger": {"label": "Visualizar 1/2 de la unidad", "params": {"num": 1, "den": 2}},
+            },
+            {
+                "title": "Paso 3 · Complemento para completar la unidad",
+                "text": "Si tomas 3/8 de una torta, quedan 8/8 − 3/8 = 5/8 de torta.",
+            },
+        ],
+    },
+    {
+        "id": "g6_prev_04",
+        "code": "CP4",
+        "stage": 1,
+        "dba": "Conocimientos previos · Pensamiento Métrico",
+        "title": "Conocimientos previos · Unidades de medida y perímetro básico",
+        "summary": "Conversiones esenciales (m a cm, kg a g, horas a minutos) y suma de bordes de figuras planas.",
+        "piar_guide": "1 metro = 100 cm, 1 kilogramo = 1000 g y 1 hora = 60 minutos.",
+        "sim_type": "area_compuesta",
+        "sim_params": {"base": 6, "altura": 4},
+        "steps": [
+            {
+                "title": "Paso 1 · Equivalencias de longitud, masa y tiempo",
+                "text": "Multiplica por 100 para pasar de metros a centímetros; por 1000 de kilogramos a gramos; por 60 de horas a minutos.",
+                "trigger": {"label": "Observar rectángulo de 6 × 4", "params": {"base": 6, "altura": 4}},
+            },
+            {
+                "title": "Paso 2 · Perímetro como recorrido alrededor",
+                "text": "El perímetro es la suma de las longitudes de todos los lados exteriores de un polígono.",
+            },
+            {
+                "title": "Paso 3 · Misma unidad antes de sumar",
+                "text": "Antes de sumar dos medidas, asegúrate de convertir ambas a la misma unidad.",
+            },
+        ],
+    },
+    {
+        "id": "g6_prev_05",
+        "code": "CP5",
+        "stage": 1,
+        "dba": "Conocimientos previos · Pensamiento Aleatorio",
+        "title": "Conocimientos previos · Lectura de tablas de frecuencia y pictogramas",
+        "summary": "Extracción de totales, diferencias y frecuencias máximas a partir de registros organizados.",
+        "piar_guide": "Revisa siempre cuánto vale cada símbolo o ícono en la leyenda del pictograma.",
+        "sim_type": "recta_numerica",
+        "sim_params": {"a": 2, "b": 8},
+        "steps": [
+            {
+                "title": "Paso 1 · Frecuencia absoluta y total",
+                "text": "La frecuencia indica cuántas veces se repite cada categoría; la suma de todas las frecuencias es el total encuestado.",
+                "trigger": {"label": "Comparar frecuencias en escala", "params": {"a": 2, "b": 8}},
+            },
+            {
+                "title": "Paso 2 · Comparación entre categorías",
+                "text": "Para saber cuánto más tiene una categoría que otra, resta la frecuencia menor de la mayor.",
+            },
+            {
+                "title": "Paso 3 · Escala en pictogramas",
+                "text": "Multiplica el número de íconos dibujados por el valor unitario de cada ícono.",
+            },
+        ],
+    },
+
+    # ==================================================================
+    # ETAPA 2: 30 TEMAS COMPLETOS DE GRADO 6° (01 A 30 · DBA 1 A 11)
+    # ==================================================================
+    {
+        "id": "g6_p1_enteros",
+        "code": "01",
+        "stage": 2,
+        "dba": "DBA 1 · Pensamiento Numérico",
+        "title": "Números enteros, recta numérica, adición y sustracción",
+        "summary": "Comprensión de los enteros positivos y negativos respecto al origen 0, desplazamientos y operaciones básicas.",
+        "piar_guide": "Usa colores diferenciados (azul para avanzar a la derecha +, rojo para retroceder a la izquierda −) desde el 0.",
+        "sim_type": "recta_numerica",
+        "sim_params": {"a": -4, "b": 6},
+        "steps": [
+            {
+                "title": "Paso 1 · El origen 0 y el sentido de los signos",
+                "text": "En la recta numérica el 0 es el punto de referencia. Hacia la derecha se ubican los enteros positivos (+) y hacia la izquierda los enteros negativos (−).",
+                "trigger": {"label": "Ubicar −4 y +6 en la recta", "params": {"a": -4, "b": 6}},
+            },
+            {
+                "title": "Paso 2 · Adición con igual y diferente signo",
+                "text": "Si tienen el mismo signo se suman sus valores absolutos y se conserva el signo. Si tienen distinto signo se restan y prevalece el signo del de mayor distancia al cero.",
+                "trigger": {"label": "Simular desplazamiento de −7 a +3", "params": {"a": -7, "b": 3}},
+            },
+            {
+                "title": "Paso 3 · Sustracción como suma del opuesto",
+                "text": "Restar un número entero equivale a sumar su opuesto aditivo: a − (−b) = a + b.",
             },
         ],
     },
     {
         "id": "g6_p2_fracciones",
-        "grade": "6°",
-        "stage": 1,
-        "topic": "Anatomía de la fracción",
-        "title": "Concepto previo 2 · Fracciones propias, impropias, mixtas y equivalentes",
-        "tag": "Previo · Racionales",
-        "dba_ref": "Previo · DBA 1 y 3",
-        "xp": 25,
-        "sim_type": "fraction_bar",
-        "params": {"num": 3, "den": 4},
-        "explore": "Haz que el numerador supere al denominador para ver cómo se forma un número mixto.",
-        "mission_check": lambda p: p.get("num", 1) > p.get("den", 1),
-        "presets": [
-            {"label": "Propia (3/4)", "params": {"num": 3, "den": 4}},
-            {"label": "Impropia y mixto (7/4)", "params": {"num": 7, "den": 4}},
-            {"label": "Simplificable (6/8)", "params": {"num": 6, "den": 8}},
-        ],
-        "context": (
-            "Una fracción no es dos números separados por una raya: es una sola cantidad que compara "
-            "cuántas partes tomas frente al tamaño en que se dividió cada unidad completa."
-        ),
+        "code": "02",
+        "stage": 2,
+        "dba": "DBA 2 · Pensamiento Numérico",
+        "title": "Fracciones, decimales y porcentajes como representaciones",
+        "summary": "Interpretación parte-todo, conversión entre fracción, decimal y porcentaje, y fracción como operador.",
+        "piar_guide": "Observa primero en cuántas partes iguales se divide la unidad (denominador) y cuántas se toman (numerador).",
+        "sim_type": "fracciones",
+        "sim_params": {"num": 3, "den": 4},
         "steps": [
             {
-                "title": "1. Denominador (tamaño) y Numerador (cantidad)",
-                "detail": (
-                    "El denominador (abajo) indica en cuántas partes exactamente iguales se parte cada unidad entera. "
-                    "El numerador (arriba) cuenta cuántas de esas porciones tomas. Si el numerador es menor que el "
-                    "denominador, la fracción es propia y vale menos de 1 unidad."
-                ),
-                "try_params": {"num": 3, "den": 4},
-                "try_label": "Ver la fracción propia 3/4 (0.75 = 75%)",
+                "title": "Paso 1 · Numerador y denominador",
+                "text": "El denominador indica en cuántas partes iguales se divide la unidad; el numerador cuántas de esas partes se consideran.",
+                "trigger": {"label": "Representar 3/4 en el simulador", "params": {"num": 3, "den": 4}},
             },
             {
-                "title": "2. Fracciones impropias y números mixtos",
-                "detail": (
-                    "Cuando el numerador es mayor que el denominador (por ejemplo 7/4), necesitas más de una unidad completa. "
-                    "Como 4 cuartos forman 1 entero y sobran 3 cuartos, 7/4 equivale exactamente al número mixto 1 entero y 3/4."
-                ),
-                "try_params": {"num": 7, "den": 4},
-                "try_label": "Ver en la barra cómo 7/4 se convierte en 1 entero y 3/4",
+                "title": "Paso 2 · Equivalencia decimal y porcentual",
+                "text": "Al dividir numerador entre denominador se obtiene el decimal (3 ÷ 4 = 0.75), y al multiplicar por 100 se obtiene el porcentaje (75%).",
+                "trigger": {"label": "Representar 2/5 (0.40 = 40%)", "params": {"num": 2, "den": 5}},
             },
             {
-                "title": "3. Fracciones equivalentes y simplificación",
-                "detail": (
-                    "Si divides el numerador y el denominador por un mismo divisor común, obtienes una fracción más sencilla "
-                    "que representa exactamente la misma proporción y el mismo porcentaje. Cuando ya no tienen divisores en común, "
-                    "se llama fracción irreducible."
-                ),
-                "try_params": {"num": 6, "den": 8},
-                "try_label": "Comprobar que 6/8 se simplifica a 3/4 (75%)",
-            },
-        ],
-        "rule": "Propia: num < den (< 1)   ·   Unitaria: num = den (= 1)   ·   Impropia: num > den (> 1)",
-        "mistake": "Pensar que 1/8 es mayor que 1/4 porque 8 > 4; al partir en 8 trozos, cada pedazo es más pequeño.",
-        "warmups": [
-            {
-                "q": "¿A qué número mixto equivale la fracción impropia 9/4?",
-                "opts": ["1 entero y 1/4", "2 enteros y 1/4", "2 enteros y 3/4"],
-                "ok": 1,
-                "fb": "Muy bien: 4 × 2 = 8 cuartos (2 enteros) y sobra 1 cuarto.",
-            },
-            {
-                "q": "Si simplificas 10/15 dividiendo arriba y abajo entre 5, ¿qué obtienes?",
-                "opts": ["2/3", "5/10", "2/5"],
-                "ok": 0,
-                "fb": "Correcto: 10 ÷ 5 = 2 y 15 ÷ 5 = 3, que es irreducible.",
+                "title": "Paso 3 · Fracción de una cantidad",
+                "text": "Para calcular a/b de una cantidad N, divide N entre b y multiplica el resultado por a.",
             },
         ],
     },
     {
-        "id": "g6_p3_angulos",
-        "grade": "6°",
-        "stage": 1,
-        "topic": "Ángulos, complemento y suplemento",
-        "title": "Concepto previo 3 · El ángulo: abertura, clasificación, complemento y suplemento",
-        "tag": "Previo · Geometría",
-        "dba_ref": "Previo · DBA 4 y 6",
-        "xp": 25,
-        "sim_type": "protractor",
-        "params": {"angle": 45},
-        "explore": "Ajusta el transportador hasta formar un ángulo obtuso (mayor de 90° y menor de 180°).",
-        "mission_check": lambda p: 90 < p.get("angle", 45) < 180,
-        "presets": [
-            {"label": "Agudo (35°)", "params": {"angle": 35}},
-            {"label": "Recto (90°)", "params": {"angle": 90}},
-            {"label": "Obtuso (135°)", "params": {"angle": 135}},
-            {"label": "Llano (180°)", "params": {"angle": 180}},
-        ],
-        "context": (
-            "Un ángulo no mide qué tan largos son sus lados, sino cuánto gira o se abre una semirrecta respecto "
-            "a otra desde un punto común llamado vértice. Dominar los ángulos es el paso indispensable antes de "
-            "estudiar triángulos y polígonos."
-        ),
+        "id": "g6_p3_proporcionalidad",
+        "code": "03",
+        "stage": 2,
+        "dba": "DBA 3 · Pensamiento Numérico",
+        "title": "Proporcionalidad directa e inversa en situaciones cotidianas",
+        "summary": "Identificación de la constante de proporcionalidad y resolución mediante reducción a la unidad.",
+        "piar_guide": "Verifica primero si al duplicar una magnitud la otra también se duplica (directa) o se reduce a la mitad (inversa).",
+        "sim_type": "proporcionalidad",
+        "sim_params": {"k": 3, "x": 4},
         "steps": [
             {
-                "title": "1. Las cuatro familias de ángulos según su abertura",
-                "detail": (
-                    "Si la abertura está entre 1° y 89° es un ángulo agudo (cerrado). Si mide exactamente 90° forma "
-                    "una esquina perfecta y se llama ángulo recto. Entre 91° y 179° es un ángulo obtuso (abierto), "
-                    "y al llegar a 180° forma una línea recta llamada ángulo llano."
-                ),
-                "try_params": {"angle": 90},
-                "try_label": "Fijar el transportador en un ángulo recto de 90°",
+                "title": "Paso 1 · Razón constante y/x = k (Directa)",
+                "text": "Dos magnitudes son directamente proporcionales cuando su cociente es constante: si 1 cuaderno cuesta $3, 4 cuadernos cuestan 4 × $3 = $12.",
+                "trigger": {"label": "Probar constante k = 3", "params": {"k": 3, "x": 4}},
             },
             {
-                "title": "2. Ángulos complementarios (suman 90°)",
-                "detail": (
-                    "Dos ángulos agudos son complementarios cuando juntos completan una esquina recta de 90°. "
-                    "Para hallar el complemento de un ángulo α, simplemente restas: 90° - α. Por ejemplo, el complemento "
-                    "de 35° es 55°."
-                ),
-                "try_params": {"angle": 35},
-                "try_label": "Ver el complemento de 35° en el transportador",
+                "title": "Paso 2 · Producto constante x · y = k (Inversa)",
+                "text": "Dos magnitudes son inversamente proporcionales cuando al aumentar una, la otra disminuye manteniendo constante su producto.",
+                "trigger": {"label": "Probar constante k = 5", "params": {"k": 5, "x": 3}},
             },
             {
-                "title": "3. Ángulos suplementarios (suman 180°)",
-                "detail": (
-                    "Dos ángulos son suplementarios cuando juntos completan medio giro (un ángulo llano de 180°). "
-                    "Se calcula como 180° - α. Por ejemplo, si un ángulo mide 135°, le faltan 45° para completar los 180°."
-                ),
-                "try_params": {"angle": 135},
-                "try_label": "Ver un ángulo obtuso de 135° y su suplemento de 45°",
-            },
-        ],
-        "rule": "Complemento = 90° - α (si α ≤ 90°)   ·   Suplemento = 180° - α",
-        "mistake": "Pensar que al alargar los lados de un ángulo en el dibujo aumenta su medida en grados; la abertura sigue siendo la misma.",
-        "warmups": [
-            {
-                "q": "Si un ángulo mide 62°, ¿cuánto mide su ángulo complementario?",
-                "opts": ["118°", "28°", "38°"],
-                "ok": 1,
-                "fb": "Exacto: 90° - 62° = 28°.",
-            },
-            {
-                "q": "¿Cómo se clasifica un ángulo de 125° y cuál es su suplemento?",
-                "opts": ["Obtuso · suplemento 55°", "Agudo · suplemento 55°", "Obtuso · complemento 35°"],
-                "ok": 0,
-                "fb": "Correcto: como pasa de 90° es obtuso, y 180° - 125° = 55°.",
+                "title": "Paso 3 · Método de reducción a la unidad",
+                "text": "Calcula siempre el valor correspondiente a 1 unidad antes de hallar el valor para cualquier otra cantidad.",
             },
         ],
     },
-    {
-        "id": "g6_p4_tri_anatomia",
-        "grade": "6°",
-        "stage": 1,
-        "topic": "Anatomía y altura del triángulo",
-        "title": "Concepto previo 4 · Vértices, lados y altura (interior vs. exterior)",
-        "tag": "Previo · Triángulos",
-        "dba_ref": "Previo · DBA 4 y 6",
-        "xp": 30,
-        "sim_type": "triangle",
-        "params": {"a": 6, "b": 5, "c": 5},
-        "explore": "Construye un triángulo obtusángulo (por ejemplo a = 5, b = 4, c = 8) para ver cómo la altura amarilla cae por fuera de la base.",
-        "mission_check": lambda p: (
-            sorted([p.get("a", 6), p.get("b", 5), p.get("c", 5)])[0]
-            + sorted([p.get("a", 6), p.get("b", 5), p.get("c", 5)])[1]
-            > sorted([p.get("a", 6), p.get("b", 5), p.get("c", 5)])[2]
-            and sorted([p.get("a", 6), p.get("b", 5), p.get("c", 5)])[0] ** 2
-            + sorted([p.get("a", 6), p.get("b", 5), p.get("c", 5)])[1] ** 2
-            < sorted([p.get("a", 6), p.get("b", 5), p.get("c", 5)])[2] ** 2
-        ),
-        "presets": [
-            {"label": "Altura interior (6, 5, 5)", "params": {"a": 6, "b": 5, "c": 5}},
-            {"label": "Altura = lado (4, 3, 5)", "params": {"a": 4, "b": 3, "c": 5}},
-            {"label": "Altura exterior (5, 4, 8)", "params": {"a": 5, "b": 4, "c": 8}},
-        ],
-        "context": (
-            "El triángulo es el polígono más rígido y fundamental de toda la geometría: cualquier otro polígono "
-            "(cuadrados, pentágonos, hexágonos) se puede descomponer en triángulos. Antes de clasificarlos o calcular "
-            "su área, conviene entender sus partes y, en especial, qué es realmente su altura."
-        ),
-        "steps": [
-            {
-                "title": "1. Vértices, lados y ángulos opuestos",
-                "detail": (
-                    "Todo triángulo tiene 3 vértices (esquinas), 3 lados (segmentos) y 3 ángulos internos. "
-                    "Cada lado está 'frente' a un vértice: al lado más largo siempre se le opone el ángulo más abierto, "
-                    "y al lado más corto se le opone el ángulo más cerrado."
-                ),
-                "try_params": {"a": 6, "b": 5, "c": 5},
-                "try_label": "Observar un triángulo simétrico con base a = 6",
-            },
-            {
-                "title": "2. ¿Qué es la altura? (La línea amarilla perpendicular)",
-                "detail": (
-                    "La altura (h) no es un lado inclinado: es la distancia vertical en ángulo recto (90°) desde el vértice "
-                    "superior hasta la línea de la base. Como todo triángulo tiene 3 lados que pueden servir de base, "
-                    "todo triángulo tiene exactamente 3 alturas."
-                ),
-                "try_params": {"a": 4, "b": 3, "c": 5},
-                "try_label": "Ver un triángulo rectángulo donde la altura coincide con el lado b = 3",
-            },
-            {
-                "title": "3. ¿Por qué en algunos triángulos la altura cae por fuera?",
-                "detail": (
-                    "Cuando el triángulo tiene un ángulo obtuso junto a la base, el vértice superior se inclina tanto hacia un "
-                    "lado que la línea vertical (amarilla) cae por fuera del segmento de la base, sobre su prolongación (línea gris). "
-                    "Aun así, esa distancia vertical sigue siendo su altura real."
-                ),
-                "try_params": {"a": 5, "b": 4, "c": 8},
-                "try_label": "Probar el triángulo obtusángulo (5, 4, 8) con altura exterior",
-            },
-        ],
-        "rule": "Todo triángulo tiene 3 vértices, 3 lados y 3 alturas perpendiculares a cada base.",
-        "mistake": "Confundir la longitud de un lado inclinado con la altura vertical del triángulo.",
-        "warmups": [
-            {
-                "q": "¿Cuántas alturas diferentes se pueden trazar en un mismo triángulo?",
-                "opts": ["1 sola altura", "2 alturas", "3 alturas (una por cada base)"],
-                "ok": 2,
-                "fb": "Correcto: cada uno de los 3 lados puede elegirse como base con su altura perpendicular.",
-            },
-            {
-                "q": "¿Cuándo cae una altura por fuera del triángulo?",
-                "opts": ["Cuando el triángulo es obtusángulo", "Cuando es equilátero", "Nunca cae por fuera"],
-                "ok": 0,
-                "fb": "Exacto: en los triángulos obtusángulos dos de sus alturas caen sobre la prolongación externa de los lados.",
-            },
-        ],
-    },
-    {
-        "id": "g6_p5_tri_clasif",
-        "grade": "6°",
-        "stage": 1,
-        "topic": "Laboratorio vivo de triángulos",
-        "title": "Concepto previo 5 · Doble clasificación (lados y ángulos) y suma de 180°",
-        "tag": "Previo · Triángulos",
-        "dba_ref": "Previo · DBA 6",
-        "xp": 30,
-        "sim_type": "triangle",
-        "params": {"a": 6, "b": 6, "c": 6},
-        "explore": "Varía los tres lados (a, b, c) para observar cómo cambia en vivo el doble nombre del triángulo y cómo sus ángulos siempre suman 180°.",
-        "mission_check": lambda p: (
-            len({p.get("a", 6), p.get("b", 6), p.get("c", 6)}) == 3
-            and sorted([p.get("a", 6), p.get("b", 6), p.get("c", 6)])[0]
-            + sorted([p.get("a", 6), p.get("b", 6), p.get("c", 6)])[1]
-            > sorted([p.get("a", 6), p.get("b", 6), p.get("c", 6)])[2]
-        ),
-        "presets": [
-            {"label": "Equilátero Acutángulo (6,6,6)", "params": {"a": 6, "b": 6, "c": 6}},
-            {"label": "Isósceles Obtusángulo (8,5,5)", "params": {"a": 8, "b": 5, "c": 5}},
-            {"label": "Escaleno Rectángulo (5,3,4)", "params": {"a": 5, "b": 3, "c": 4}},
-            {"label": "Escaleno Acutángulo (7,6,5)", "params": {"a": 7, "b": 6, "c": 5}},
-        ],
-        "context": (
-            "Todo triángulo tiene una identidad doble: se clasifica al mismo tiempo por la medida de sus lados "
-            "y por la abertura de sus ángulos internos. Además, sin importar cuánto lo estires o lo encojas, "
-            "sus tres ángulos internos obedecen una ley invariante."
-        ),
-        "steps": [
-            {
-                "title": "1. Primer apellido: según sus lados",
-                "detail": (
-                    "• Equilátero: sus 3 lados son iguales (y sus 3 ángulos miden siempre 60°).\n"
-                    "• Isósceles: tiene 2 lados iguales y 1 distinto (los ángulos opuestos a los lados iguales también son iguales).\n"
-                    "• Escaleno: sus 3 lados tienen medidas diferentes."
-                ),
-                "try_params": {"a": 6, "b": 6, "c": 6},
-                "try_label": "Ver el Equilátero (6, 6, 6) con tres ángulos de 60°",
-            },
-            {
-                "title": "2. Segundo apellido: según sus ángulos",
-                "detail": (
-                    "• Acutángulo: sus 3 ángulos internos son agudos (< 90°).\n"
-                    "• Rectángulo: tiene exactamente 1 ángulo recto (= 90°).\n"
-                    "• Obtusángulo: tiene exactamente 1 ángulo obtuso (> 90°)."
-                ),
-                "try_params": {"a": 5, "b": 3, "c": 4},
-                "try_label": "Probar el Escaleno Rectángulo (5, 3, 4) con ángulo de 90°",
-            },
-            {
-                "title": "3. La ley de los 180°",
-                "detail": (
-                    "Observa la segunda línea del simulador: sin importar cómo muevas los deslizadores, la suma de los "
-                    "tres ángulos internos siempre da 180°. Si abres mucho un ángulo (obtusángulo), los otros dos "
-                    "se vuelven necesariamente muy agudos para compensar."
-                ),
-                "try_params": {"a": 8, "b": 5, "c": 5},
-                "try_label": "Ver el Isósceles Obtusángulo (8, 5, 5) sumando 180°",
-            },
-        ],
-        "rule": "Suma de ángulos internos: ∠A + ∠B + ∠C = 180° en todo triángulo.",
-        "mistake": "Pensar que un triángulo puede tener dos ángulos rectos o dos ángulos obtusos (superarían los 180° antes de cerrar).",
-        "warmups": [
-            {
-                "q": "Si un triángulo tiene ángulos de 40° y 60°, ¿cuánto mide el tercer ángulo?",
-                "opts": ["80°", "100°", "90°"],
-                "ok": 0,
-                "fb": "Muy bien: 40° + 60° = 100°, y 180° - 100° = 80° (Acutángulo).",
-            },
-            {
-                "q": "¿Puede existir un triángulo que sea Equilátero y Obtusángulo al mismo tiempo?",
-                "opts": ["Sí, si sus lados son muy largos", "No, todo equilátero tiene 3 ángulos de 60° (es acutángulo)", "Sí, si mide 10 cm"],
-                "ok": 1,
-                "fb": "Exacto: al tener 3 lados iguales, sus 3 ángulos miden siempre 60°, por lo que todo equilátero es acutángulo.",
-            },
-        ],
-    },
-    {
-        "id": "g6_p6_tri_cierre",
-        "grade": "6°",
-        "stage": 1,
-        "topic": "Regla de cierre triangular",
-        "title": "Concepto previo 6 · Desigualdad triangular: ¿cuándo alcanzan a tocarse los lados?",
-        "tag": "Previo · Triángulos",
-        "dba_ref": "Previo · DBA 6",
-        "xp": 30,
-        "sim_type": "triangle",
-        "params": {"a": 9, "b": 3, "c": 4},
-        "explore": "Aumenta los lados b o c hasta que su suma supere la base a = 9 y logres cerrar el triángulo.",
-        "mission_check": lambda p: (
-            sorted([p.get("a", 9), p.get("b", 3), p.get("c", 4)])[0]
-            + sorted([p.get("a", 9), p.get("b", 3), p.get("c", 4)])[1]
-            > sorted([p.get("a", 9), p.get("b", 3), p.get("c", 4)])[2]
-        ),
-        "presets": [
-            {"label": "No cierra (9, 3, 4)", "params": {"a": 9, "b": 3, "c": 4}},
-            {"label": "Límite plano (8, 4, 4)", "params": {"a": 8, "b": 4, "c": 4}},
-            {"label": "Cierra válido (8, 5, 4)", "params": {"a": 8, "b": 5, "c": 4}},
-        ],
-        "context": (
-            "Si tomas tres varillas de cualquier longitud, no siempre podrás armar un triángulo con ellas. "
-            "Existe una condición geométrica exacta llamada desigualdad triangular que decide si la figura "
-            "puede cerrarse o si los brazos quedan separados en el aire."
-        ),
-        "steps": [
-            {
-                "title": "1. Cuando los dos brazos cortos no alcanzan",
-                "detail": (
-                    "Imagina una base de 9 cm y dos brazos laterales de 3 cm y 4 cm. Aunque los acuestes por completo "
-                    "sobre la base, 3 + 4 = 7 cm, así que queda un hueco de 2 cm en el centro y las puntas nunca se tocan."
-                ),
-                "try_params": {"a": 9, "b": 3, "c": 4},
-                "try_label": "Observar cómo (9, 3, 4) queda abierto en el simulador",
-            },
-            {
-                "title": "2. El caso límite: cuando suman exactamente igual",
-                "detail": (
-                    "Si la base mide 8 cm y los otros dos lados miden 4 cm y 4 cm, sus puntas se tocan justo en el medio, "
-                    "pero quedan completamente aplastados sobre la base sin altura ni área (es un segmento, no un triángulo)."
-                ),
-                "try_params": {"a": 8, "b": 4, "c": 4},
-                "try_label": "Probar el caso límite (8, 4, 4) donde 4 + 4 = 8",
-            },
-            {
-                "title": "3. La condición de cierre (a + b > c)",
-                "detail": (
-                    "Para que el triángulo se levante y cierre con área positiva, la suma de los dos lados más cortos "
-                    "debe ser estrictamente mayor que el lado más largo."
-                ),
-                "try_params": {"a": 8, "b": 5, "c": 4},
-                "try_label": "Aumentar b a 5 para que (8, 5, 4) cierre el triángulo",
-            },
-        ],
-        "rule": "Desigualdad triangular: (lado corto 1) + (lado corto 2) > (lado mayor)",
-        "mistake": "Creer que si dos lados suman igual al tercero (como 4 + 4 = 8) ya se forma un triángulo.",
-        "warmups": [
-            {
-                "q": "¿Con cuál de estos tríos de medidas SÍ se puede construir un triángulo?",
-                "opts": ["2 cm, 3 cm y 6 cm", "4 cm, 4 cm y 8 cm", "5 cm, 6 cm y 9 cm"],
-                "ok": 2,
-                "fb": "Correcto: 5 + 6 = 11, que es mayor que 9.",
-            },
-            {
-                "q": "Si dos lados de un triángulo miden 5 cm y 7 cm, ¿cuál es el máximo valor entero que puede tener el tercer lado?",
-                "opts": ["12 cm", "11 cm", "13 cm"],
-                "ok": 1,
-                "fb": "Muy bien: debe ser menor que 5 + 7 = 12, así que el entero máximo es 11 cm.",
-            },
-        ],
-    },
-
-    # ======================================================================
-    # ETAPA 2 · MÓDULOS DE APLICACIÓN Y DBA
-    # ======================================================================
     {
         "id": "g6_tri_04",
-        "grade": "6°",
+        "code": "04",
         "stage": 2,
-        "topic": "Área del triángulo",
-        "title": "Módulo 1 · Área del triángulo y su relación con el rectángulo",
-        "tag": "DBA 4 y 5 · Medida",
-        "dba_ref": "DBA 4 · Geometría y Medida",
-        "xp": 35,
-        "sim_type": "triangle",
-        "params": {"base": 6, "h": 4},
-        "explore": "Cambia la base y la altura para comprobar que el triángulo ocupa siempre la mitad del rectángulo punteado.",
-        "mission_check": lambda p: (p.get("base", 6) * p.get("h", 4)) / 2 >= 24,
-        "presets": [
-            {"label": "Base 6 × Altura 4", "params": {"base": 6, "h": 4}},
-            {"label": "Base 8 × Altura 6", "params": {"base": 8, "h": 6}},
-            {"label": "Base 10 × Altura 5", "params": {"base": 10, "h": 5}},
-        ],
-        "context": (
-            "Ahora que dominas la anatomía y altura del triángulo en la Etapa 1, calcular su área es muy natural: "
-            "todo triángulo cabe exactamente dos veces dentro de un rectángulo con su misma base y su misma altura."
-        ),
+        "dba": "DBA 4 · Pensamiento Métrico",
+        "title": "Área del triángulo y su relación con el rectángulo",
+        "summary": "Deducción geométrica de A = (base × altura) ÷ 2 a partir de la mitad de un rectángulo o paralelogramo.",
+        "piar_guide": "Multiplica primero base × altura y al final divide siempre entre 2.",
+        "sim_type": "triangulo_anatomia",
+        "sim_params": {"base": 8, "altura": 5, "desplazamiento": 4},
         "steps": [
             {
-                "title": "1. El rectángulo envolvente (base × altura)",
-                "detail": (
-                    "Observa el marco rectangular tenue alrededor del triángulo en el simulador: su área completa es "
-                    "base × altura. La altura amarilla divide la figura en dos mitades exactas."
-                ),
-                "try_params": {"base": 6, "h": 4},
-                "try_label": "Ver el triángulo de 6 × 4 dentro de su rectángulo de 24 u²",
+                "title": "Paso 1 · Dos triángulos iguales forman un rectángulo",
+                "text": "Al trazar una diagonal en un rectángulo de base b y altura h se obtienen dos triángulos congruentes; cada uno ocupa exactamente la mitad del área.",
+                "trigger": {"label": "Ver triángulo de base 8 y altura 5", "params": {"base": 8, "altura": 5, "desplazamiento": 4}},
             },
             {
-                "title": "2. Dividir entre 2 para obtener el área",
-                "detail": (
-                    "Como el triángulo cubre exactamente la mitad del rectángulo, su fórmula es A = (base × altura) ÷ 2. "
-                    "Para base 8 y altura 6, el rectángulo mide 48 u² y el triángulo mide 24 u²."
-                ),
-                "try_params": {"base": 8, "h": 6},
-                "try_label": "Comprobar que para 8 × 6 el área del triángulo es 24 u²",
+                "title": "Paso 2 · Fórmula general del área triangular",
+                "text": "Área = (base × altura) ÷ 2. La altura debe ser siempre perpendicular (90°) a la base.",
+                "trigger": {"label": "Ver triángulo de base 6 y altura 4", "params": {"base": 6, "altura": 4, "desplazamiento": 3}},
             },
             {
-                "title": "3. Despejar una dimensión faltante",
-                "detail": (
-                    "Si conoces el área y una medida (por ejemplo la base), multiplica primero el área por 2 para "
-                    "recuperar el rectángulo completo y luego divide entre la medida conocida: h = (2 × A) ÷ base."
-                ),
-            },
-        ],
-        "rule": "Área del triángulo: A = (b × h) ÷ 2   ·   Altura: h = (2 × A) ÷ b",
-        "mistake": "Olvidar dividir entre 2 y entregar el área del rectángulo completo.",
-        "warmups": [
-            {
-                "q": "Un triángulo tiene base 10 cm y altura 6 cm. ¿Cuál es su área?",
-                "opts": ["60 cm²", "30 cm²", "16 cm²"],
-                "ok": 1,
-                "fb": "Correcto: (10 × 6) ÷ 2 = 30 cm².",
-            },
-            {
-                "q": "Si el área de un triángulo es 24 cm² y su base mide 8 cm, ¿cuánto mide su altura?",
-                "opts": ["3 cm", "6 cm", "12 cm"],
-                "ok": 1,
-                "fb": "Muy bien: el rectángulo doble mide 48 cm², y 48 ÷ 8 = 6 cm.",
+                "title": "Paso 3 · Variación proporcional",
+                "text": "Si mantienes la base fija y duplicas la altura, el área del triángulo también se duplica.",
             },
         ],
     },
     {
-        "id": "g6_area_05",
-        "grade": "6°",
+        "id": "g6_cua_05",
+        "code": "05",
         "stage": 2,
-        "topic": "Cuadriláteros: perímetro y área",
-        "title": "Módulo 2 · Cuadrado, rectángulo y romboide: contorno vs. superficie",
-        "tag": "DBA 4 y 5 · Medida",
-        "dba_ref": "DBA 5 · Perímetro y Área",
-        "xp": 35,
-        "sim_type": "grid_area",
-        "params": {"w": 5, "h": 4, "skew": 0},
-        "explore": "Forma primero un cuadrado perfecto (base = altura, inclinación = 0) y luego inclínalo para ver qué pasa con el área.",
-        "mission_check": lambda p: p.get("skew", 0) > 0,
-        "presets": [
-            {"label": "Cuadrado (5 × 5)", "params": {"w": 5, "h": 5, "skew": 0}},
-            {"label": "Rectángulo (6 × 4)", "params": {"w": 6, "h": 4, "skew": 0}},
-            {"label": "Romboide inclinado", "params": {"w": 6, "h": 4, "skew": 2}},
-        ],
-        "context": (
-            "En la vida cotidiana se confunden dos medidas distintas: el perímetro (los metros de cerca alrededor de un lote) "
-            "y el área (las baldosas necesarias para cubrir el piso interior)."
-        ),
+        "dba": "DBA 4 · Pensamiento Métrico",
+        "title": "Cuadrado, rectángulo y cuadriláteros: perímetro y área",
+        "summary": "Diferenciación entre contorno lineal (unidades) y superficie interior (unidades cuadradas).",
+        "piar_guide": "El perímetro suma los 4 bordes; el área multiplica base por altura perpendicular.",
+        "sim_type": "area_compuesta",
+        "sim_params": {"base": 8, "altura": 5},
         "steps": [
             {
-                "title": "1. Perímetro: la suma del borde exterior",
-                "detail": (
-                    "El perímetro es una longitud lineal (en cm o m) que recorre los 4 lados exteriores. "
-                    "En un rectángulo de base b y altura h, P = 2b + 2h. Si b = h, se convierte en un cuadrado con P = 4b."
-                ),
-                "try_params": {"w": 5, "h": 5, "skew": 0},
-                "try_label": "Formar un cuadrado perfecto de 5 × 5 (P = 20 u, A = 25 u²)",
+                "title": "Paso 1 · Perímetro (contorno) vs. Área (superficie)",
+                "text": "El perímetro mide la longitud total del borde en cm o m. El área mide cuántas unidades cuadradas cubren el interior en cm² o m².",
+                "trigger": {"label": "Observar rectángulo de 8 × 5", "params": {"base": 8, "altura": 5}},
             },
             {
-                "title": "2. Área: unidades cuadradas que cubren el interior",
-                "detail": (
-                    "El área cuenta cuántos cuadrados de 1 × 1 caben dentro de la figura: A = base × altura (en u²)."
-                ),
-                "try_params": {"w": 6, "h": 4, "skew": 0},
-                "try_label": "Ver un rectángulo de 6 × 4 con área 24 u²",
+                "title": "Paso 2 · Área del cuadrado y del rectángulo",
+                "text": "En el rectángulo A = base × altura. En el cuadrado, como todos sus lados son iguales, A = lado × lado = lado².",
+                "trigger": {"label": "Observar cuadrado de 6 × 6", "params": {"base": 6, "altura": 6}},
             },
             {
-                "title": "3. Deformar a romboide conserva el área",
-                "detail": (
-                    "Si inclinas el rectángulo desplazando su techo hacia la derecha sin cambiar la base ni la altura vertical, "
-                    "obtienes un romboide. El triángulo que sobresale a la derecha es exactamente el mismo que falta a la izquierda, "
-                    "por lo que el área sigue siendo base × altura."
-                ),
-                "try_params": {"w": 6, "h": 4, "skew": 2},
-                "try_label": "Inclinar la figura a romboide manteniendo A = 24 u²",
-            },
-        ],
-        "rule": "Rectángulo/Romboide: A = b × h   ·   Rectángulo: P = 2(b + h)",
-        "mistake": "Multiplicar la base por el lado inclinado en un romboide en lugar de usar la altura perpendicular.",
-        "warmups": [
-            {
-                "q": "Un cuadrado tiene un perímetro de 32 cm. ¿Cuánto mide su área?",
-                "opts": ["64 cm²", "16 cm²", "128 cm²"],
-                "ok": 0,
-                "fb": "Exacto: cada lado mide 32 ÷ 4 = 8 cm, y su área es 8 × 8 = 64 cm².",
-            },
-            {
-                "q": "Si inclinas un rectángulo de 7 × 3 para volverlo romboide sin cambiar su altura, ¿cuál es su nueva área?",
-                "opts": ["21 u² (no cambia)", "Aumenta a 28 u²", "Disminuye a 14 u²"],
-                "ok": 0,
-                "fb": "Correcto: mientras base y altura vertical no cambien, el área sigue siendo 21 u².",
+                "title": "Paso 3 · Suma de ángulos interiores = 360°",
+                "text": "Todo cuadrilátero convexo se divide en dos triángulos mediante una diagonal, por lo que sus 4 ángulos suman 360°.",
             },
         ],
     },
     {
-        "id": "g6_circ_06",
-        "grade": "6°",
+        "id": "g6_cir_06",
+        "code": "06",
         "stage": 2,
-        "topic": "Circunferencia, círculo y π",
-        "title": "Módulo 3 · El número π, longitud de la circunferencia y área del círculo",
-        "tag": "DBA 4 y 5 · Medida",
-        "dba_ref": "DBA 4 · Geometría y Medida",
-        "xp": 35,
-        "sim_type": "circle_pi",
-        "params": {"r": 3},
-        "explore": "Cambia el radio r para observar cómo el diámetro siempre es el doble y cómo crece el área.",
-        "mission_check": lambda p: p.get("r", 3) >= 5,
-        "presets": [
-            {"label": "Radio 2 cm", "params": {"r": 2}},
-            {"label": "Radio 5 cm", "params": {"r": 5}},
-            {"label": "Radio 7 cm", "params": {"r": 7}},
-        ],
-        "context": (
-            "En toda rueda, moneda o plato redondo ocurre un fenómeno sorprendente: si divides el borde exterior "
-            "(circunferencia) entre su ancho completo (diámetro), el resultado es siempre la misma constante universal: π ≈ 3.14."
-        ),
+        "dba": "DBA 5 · Pensamiento Métrico",
+        "title": "Circunferencia y círculo: el número π, longitud y área",
+        "summary": "Relación entre radio (r), diámetro (D = 2r), longitud L = 2πr y área A = πr² usando π ≈ 3.14.",
+        "piar_guide": "Verifica siempre si el enunciado entrega el radio (centro al borde) o el diámetro (borde a borde).",
+        "sim_type": "poligono_regular",
+        "sim_params": {"n": 8, "lado": 5},
         "steps": [
             {
-                "title": "1. Radio (r) y Diámetro (d = 2r)",
-                "detail": (
-                    "El radio (segmento amarillo) va desde el centro hasta el borde. El diámetro cruza todo el círculo "
-                    "pasando por el centro, por lo que mide exactamente el doble del radio: d = 2r."
-                ),
-                "try_params": {"r": 3},
-                "try_label": "Ver un círculo con radio r = 3 cm y diámetro d = 6 cm",
+                "title": "Paso 1 · Radio, diámetro y el número π ≈ 3.14",
+                "text": "El diámetro mide el doble del radio (D = 2r). Al dividir la longitud de cualquier circunferencia entre su diámetro siempre resulta π ≈ 3.14.",
+                "trigger": {"label": "Aproximar círculo con polígono de 8 lados", "params": {"n": 8, "lado": 5}},
             },
             {
-                "title": "2. Longitud de la circunferencia (el borde)",
-                "detail": (
-                    "Como el diámetro cabe π (≈ 3.14) veces alrededor del borde, el perímetro de la circunferencia es "
-                    "L = π × d, o escrito con el radio: L = 2 × π × r."
-                ),
-                "try_params": {"r": 5},
-                "try_label": "Calcular L para r = 5 cm (d = 10 cm → L ≈ 31.4 cm)",
+                "title": "Paso 2 · Longitud de la circunferencia (perímetro)",
+                "text": "L = 2 × π × r = π × D. Mide el contorno del círculo en unidades lineales (cm, m).",
             },
             {
-                "title": "3. Área del círculo (el interior)",
-                "detail": (
-                    "Para hallar la superficie interior se eleva primero el radio al cuadrado (r × r) y se multiplica por π: "
-                    "A = π × r². Para r = 5 cm, r² = 25 y A ≈ 3.14 × 25 = 78.5 cm²."
-                ),
-            },
-        ],
-        "rule": "Diámetro: d = 2r   ·   Circunferencia: L = 2πr   ·   Área: A = πr² (π ≈ 3.14)",
-        "mistake": "Calcular r² multiplicando r × 2 en lugar de multiplicar r × r.",
-        "warmups": [
-            {
-                "q": "Si una pizza circular tiene diámetro de 10 cm, ¿cuánto mide su radio?",
-                "opts": ["20 cm", "5 cm", "3.14 cm"],
-                "ok": 1,
-                "fb": "Correcto: el radio es la mitad del diámetro (10 ÷ 2 = 5 cm).",
-            },
-            {
-                "q": "Con π = 3.14, ¿cuál es el área de un círculo de radio 4 cm?",
-                "opts": ["25.12 cm²", "50.24 cm²", "12.56 cm²"],
-                "ok": 1,
-                "fb": "Muy bien: r² = 4 × 4 = 16, y 3.14 × 16 = 50.24 cm².",
+                "title": "Paso 3 · Área del círculo",
+                "text": "A = π × r². Primero eleva el radio al cuadrado (r × r) y luego multiplica por 3.14.",
             },
         ],
     },
     {
-        "id": "g6_vol_07",
-        "grade": "6°",
+        "id": "g6_pri_07",
+        "code": "07",
         "stage": 2,
-        "topic": "Volumen de prismas y cubos",
-        "title": "Módulo 4 · Espacio 3D: volumen y área superficial de prismas",
-        "tag": "DBA 4 y 5 · 3D",
-        "dba_ref": "DBA 4 y 5 · Cuerpos Geométricos",
-        "xp": 35,
-        "sim_type": "prism_3d",
-        "params": {"l": 4, "w": 3, "h": 2},
-        "explore": "Ajusta largo, ancho y alto hasta formar un cubo perfecto donde las tres dimensiones sean iguales.",
-        "mission_check": lambda p: p.get("l", 4) == p.get("w", 3) == p.get("h", 2),
-        "presets": [
-            {"label": "Caja (4 × 3 × 2)", "params": {"l": 4, "w": 3, "h": 2}},
-            {"label": "Cubo perfecto (4 × 4 × 4)", "params": {"l": 4, "w": 4, "h": 4}},
-            {"label": "Torre alta (3 × 2 × 6)", "params": {"l": 3, "w": 2, "h": 6}},
-        ],
-        "context": (
-            "Cuando pasamos de una hoja plana (2D) a una caja o tanque (3D), medimos cuántos cubitos unitarios "
-            "de 1 × 1 × 1 caben en su interior (volumen) y cuánto cartón se necesita para forrar sus 6 caras (área superficial)."
-        ),
+        "dba": "DBA 5 · Pensamiento Métrico",
+        "title": "Prismas y cuerpos geométricos 3D: volumen y superficie",
+        "summary": "Cálculo del espacio ocupado (V = largo × ancho × alto) y área total de las caras en cubos y prismas.",
+        "piar_guide": "El volumen cuenta cuántos cubitos unitarios de 1 × 1 × 1 caben dentro de la caja.",
+        "sim_type": "area_compuesta",
+        "sim_params": {"base": 5, "altura": 4},
         "steps": [
             {
-                "title": "1. Primer piso × cantidad de pisos (Volumen)",
-                "detail": (
-                    "En el primer piso de la caja caben largo × ancho cubitos (el área de la base). Si apilas h pisos "
-                    "iguales hacia arriba, el volumen total es V = largo × ancho × alto, expresado en unidades cúbicas (u³)."
-                ),
-                "try_params": {"l": 4, "w": 3, "h": 2},
-                "try_label": "Ver una caja de 4 × 3 × 2 (base 12 u², volumen 24 u³)",
+                "title": "Paso 1 · De 2D a 3D: área de la base por altura",
+                "text": "Un prisma rectangular tiene tres dimensiones: largo (l), ancho (w) y alto (h). Su volumen es V = l × w × h.",
+                "trigger": {"label": "Visualizar base de 5 × 4", "params": {"base": 5, "altura": 4}},
             },
             {
-                "title": "2. El cubo como caso especial de prisma",
-                "detail": (
-                    "Cuando largo, ancho y alto tienen exactamente la misma medida (l = w = h = a), el prisma es un cubo "
-                    "y su volumen se resume como V = a × a × a = a³."
-                ),
-                "try_params": {"l": 4, "w": 4, "h": 4},
-                "try_label": "Formar un cubo perfecto de 4 × 4 × 4 (volumen 64 u³)",
+                "title": "Paso 2 · Volumen del cubo",
+                "text": "En un cubo todas las aristas miden lo mismo (a), por lo que V = a × a × a = a³.",
             },
             {
-                "title": "3. Área superficial total (las 6 caras)",
-                "detail": (
-                    "Un prisma rectangular tiene 3 parejas de caras opuestas iguales (arriba/abajo, frente/atrás, izquierda/derecha). "
-                    "Su área exterior total es A_sup = 2 × (l·w + l·h + w·h)."
-                ),
-            },
-        ],
-        "rule": "Volumen del prisma: V = l × w × h (u³)   ·   Cubo: V = a³",
-        "mistake": "Sumar largo + ancho + alto en lugar de multiplicarlos para calcular el volumen.",
-        "warmups": [
-            {
-                "q": "Una caja mide 5 cm de largo, 4 cm de ancho y 3 cm de alto. ¿Cuántos cubitos de 1 cm³ caben dentro?",
-                "opts": ["12 cm³", "60 cm³", "47 cm³"],
-                "ok": 1,
-                "fb": "Exacto: 5 × 4 × 3 = 60 cm³.",
-            },
-            {
-                "q": "¿Cuál es el volumen de un cubo cuya arista mide 3 cm?",
-                "opts": ["9 cm³", "27 cm³", "18 cm³"],
-                "ok": 1,
-                "fb": "Correcto: 3 × 3 × 3 = 27 cm³.",
+                "title": "Paso 3 · Unidades cúbicas y capacidad",
+                "text": "El volumen se expresa en cm³ o m³. Un cubo de 10 cm de arista tiene 1000 cm³, equivalente a 1 litro.",
             },
         ],
     },
     {
         "id": "g6_ecu_08",
-        "grade": "6°",
+        "code": "08",
         "stage": 2,
-        "topic": "Igualdades y balanzas",
-        "title": "Módulo 5 · Ecuaciones de primer grado como balanzas en equilibrio",
-        "tag": "DBA 8 y 9 · Álgebra",
-        "dba_ref": "DBA 8 y 9 · Pensamiento Variacional",
-        "xp": 35,
-        "sim_type": "balance_scale",
-        "params": {"coef": 2, "x_val": 4, "extra": 3},
-        "explore": "Ajusta los controles para observar cómo ambos platillos conservan exactamente el mismo peso.",
-        "mission_check": lambda p: p.get("coef", 2) >= 3 and p.get("extra", 3) >= 4,
-        "presets": [
-            {"label": "2x + 3 = 11", "params": {"coef": 2, "x_val": 4, "extra": 3}},
-            {"label": "3x + 5 = 20", "params": {"coef": 3, "x_val": 5, "extra": 5}},
-            {"label": "4x + 2 = 26", "params": {"coef": 4, "x_val": 6, "extra": 2}},
-        ],
-        "context": (
-            "Una ecuación es como una balanza de dos platillos nivelada: lo que hay a la izquierda pesa "
-            "exactamente lo mismo que lo que hay a la derecha. Para descubrir cuánto pesa cada caja misteriosa 'x', "
-            "aplicamos operaciones inversas en ambos lados."
-        ),
+        "dba": "DBA 9 · Pensamiento Variacional",
+        "title": "Ecuaciones de primer grado y balanza algebraica",
+        "summary": "Resolución de ecuaciones lineales de la forma x + a = b y ax + b = c conservando el equilibrio.",
+        "piar_guide": "Lo que sumes, restes o dividas en un plato de la balanza debes hacerlo exactamente igual en el otro plato.",
+        "sim_type": "proporcionalidad",
+        "sim_params": {"k": 2, "x": 4},
         "steps": [
             {
-                "title": "1. Traducir el problema a la balanza",
-                "detail": (
-                    "Si tienes 2 cajas iguales de peso x junto con 3 pesas sueltas en el platillo izquierdo, y 11 pesas "
-                    "en el derecho, la igualdad se escribe: 2x + 3 = 11."
-                ),
-                "try_params": {"coef": 2, "x_val": 4, "extra": 3},
-                "try_label": "Ver el equilibrio 2x + 3 = 11 en la balanza",
+                "title": "Paso 1 · Principio de equilibrio de la igualdad",
+                "text": "Una ecuación representa una balanza en equilibrio: ambos miembros tienen exactamente el mismo valor numérico.",
+                "trigger": {"label": "Modelar relación lineal 2x", "params": {"k": 2, "x": 4}},
             },
             {
-                "title": "2. Despejar en dos pasos inversos",
-                "detail": (
-                    "Primero quitas las 3 pesas sueltas de ambos lados: 2x = 11 - 3 = 8. "
-                    "Luego repartes el peso restante entre las 2 cajas iguales: x = 8 ÷ 2 = 4."
-                ),
-                "try_params": {"coef": 3, "x_val": 5, "extra": 5},
-                "try_label": "Probar 3x + 5 = 20 → x = (20 - 5) ÷ 3 = 5",
+                "title": "Paso 2 · Despeje mediante operaciones inversas",
+                "text": "Para resolver ax + b = c, primero resta b en ambos lados (ax = c − b) y luego divide entre a: x = (c − b) ÷ a.",
             },
             {
-                "title": "3. Comprobación inmediata",
-                "detail": (
-                    "Reemplaza siempre el valor hallado en la expresión original: 3(5) + 5 = 15 + 5 = 20. "
-                    "Como ambos lados coinciden, la solución es segura."
-                ),
-            },
-        ],
-        "rule": "Si a·x + b = c   →   x = (c - b) ÷ a",
-        "mistake": "Dividir entre 'a' antes de restar la constante suelta 'b'.",
-        "warmups": [
-            {
-                "q": "En la ecuación 3x + 4 = 19, ¿cuál es el primer paso para despejar x?",
-                "opts": ["Restar 4 en ambos lados (3x = 15)", "Dividir 19 entre 3", "Sumar 4 a 19"],
-                "ok": 0,
-                "fb": "Exacto: primero quitas las 4 unidades sueltas para dejar 3x = 15, y luego x = 5.",
-            },
-            {
-                "q": "Si 4x - 2 = 18, ¿cuánto vale x?",
-                "opts": ["4", "5", "20"],
-                "ok": 1,
-                "fb": "Correcto: 4x = 18 + 2 = 20, y 20 ÷ 4 = 5.",
+                "title": "Paso 3 · Verificación de la solución",
+                "text": "Sustituye el valor hallado de x en la ecuación original para comprobar que ambos lados dan el mismo resultado.",
             },
         ],
     },
     {
         "id": "g6_est_09",
-        "grade": "6°",
+        "code": "09",
         "stage": 2,
-        "topic": "Media, mediana y rango",
-        "title": "Módulo 6 · Estadística descriptiva: resumen y dispersión de datos",
-        "tag": "DBA 10 y 11 · Datos",
-        "dba_ref": "DBA 10 y 11 · Aleatorio",
-        "xp": 35,
-        "sim_type": "bar_chart",
-        "params": {"d1": 4, "d2": 6, "d3": 8, "d4": 6},
-        "explore": "Modifica las alturas de las barras para ver cómo cambian la media, la mediana y el rango.",
-        "mission_check": lambda p: (p.get("d1", 4) + p.get("d2", 6) + p.get("d3", 8) + p.get("d4", 6)) == 28,
-        "presets": [
-            {"label": "Equilibrado (4, 6, 8, 6)", "params": {"d1": 4, "d2": 6, "d3": 8, "d4": 6}},
-            {"label": "Dato extremo (2, 3, 3, 12)", "params": {"d1": 2, "d2": 3, "d3": 3, "d4": 12}},
-            {"label": "Uniforme (7, 7, 7, 7)", "params": {"d1": 7, "d2": 7, "d3": 7, "d4": 7}},
-        ],
-        "context": (
-            "Cuando recolectas calificaciones, tiempos o estaturas, necesitas medidas que resuman todo el grupo "
-            "en un solo número representativo y te indiquen qué tan parejos o dispersos están los datos."
-        ),
+        "dba": "DBA 10–11 · Pensamiento Aleatorio",
+        "title": "Estadística descriptiva: media, mediana, moda y rango",
+        "summary": "Organización de conjuntos de datos y cálculo de medidas de tendencia central y dispersión.",
+        "piar_guide": "Antes de calcular la mediana o el rango, ordena siempre todos los datos de menor a mayor.",
+        "sim_type": "recta_numerica",
+        "sim_params": {"a": 2, "b": 8},
         "steps": [
             {
-                "title": "1. Media aritmética (reparto equitativo)",
-                "detail": (
-                    "La media suma todos los datos y los reparte en partes iguales entre el total de observaciones. "
-                    "Para (4, 6, 8, 6), la suma es 24 y al dividir entre 4 datos obtenemos Media = 6."
-                ),
-                "try_params": {"d1": 4, "d2": 6, "d3": 8, "d4": 6},
-                "try_label": "Ver el conjunto (4, 6, 8, 6) con media = 6",
+                "title": "Paso 1 · Media aritmética (promedio)",
+                "text": "Se obtiene sumando todos los datos y dividiendo el total entre la cantidad de observaciones.",
+                "trigger": {"label": "Observar amplitud de datos de 2 a 8", "params": {"a": 2, "b": 8}},
             },
             {
-                "title": "2. Mediana (el valor del centro ordenado)",
-                "detail": (
-                    "Ordena siempre los datos de menor a mayor. Si hay una cantidad par de datos (como 4), la mediana es el "
-                    "promedio de los dos valores centrales. En (2, 3, 3, 12) los dos del centro son 3 y 3, así que Mediana = 3 "
-                    "(mucho más fiel que la media 5 cuando hay un dato extremo como 12)."
-                ),
-                "try_params": {"d1": 2, "d2": 3, "d3": 3, "d4": 12},
-                "try_label": "Probar el efecto de un dato extremo en (2, 3, 3, 12)",
+                "title": "Paso 2 · Mediana y moda",
+                "text": "La mediana es el dato ubicado exactamente en el centro al ordenar de menor a mayor. La moda es el valor con mayor frecuencia.",
             },
             {
-                "title": "3. Rango (amplitud entre extremos)",
-                "detail": (
-                    "El rango mide qué tan separados están los datos: Rango = Dato mayor - Dato menor. "
-                    "Si todos los datos son iguales, el rango es 0."
-                ),
-                "try_params": {"d1": 7, "d2": 7, "d3": 7, "d4": 7},
-                "try_label": "Ver datos idénticos (7, 7, 7, 7) con rango = 0",
+                "title": "Paso 3 · Rango como medida de dispersión",
+                "text": "El rango mide la diferencia entre el dato máximo y el dato mínimo: Rango = Mayor − Menor.",
             },
         ],
-        "rule": "Media = Suma ÷ n   ·   Mediana = Centro ordenado   ·   Rango = Máx - Mín",
-        "mistake": "Calcular la mediana sin haber ordenado primero los datos de menor a mayor.",
-        "warmups": [
+    },
+    {
+        "id": "g6_t10_orden_abs",
+        "code": "10",
+        "stage": 2,
+        "dba": "DBA 1 · Pensamiento Numérico",
+        "title": "Orden, comparación y valor absoluto en números enteros",
+        "summary": "Relaciones mayor que (>), menor que (<), opuestos aditivos y valor absoluto |n| en la recta numérica.",
+        "piar_guide": "Entre dos números negativos siempre es mayor el que está más cerca del cero (más a la derecha).",
+        "sim_type": "recta_numerica",
+        "sim_params": {"a": -8, "b": -2},
+        "steps": [
             {
-                "q": "¿Cuál es la mediana de los datos ordenados: 3, 5, 9, 11?",
-                "opts": ["5", "7", "9"],
-                "ok": 1,
-                "fb": "Exacto: el promedio entre los dos valores centrales (5 y 9) es (5 + 9) ÷ 2 = 7.",
+                "title": "Paso 1 · Criterio de orden en la recta",
+                "text": "Todo número ubicado a la derecha de otro en la recta numérica es mayor. Por ejemplo, −2 > −8 porque −2 está a 2 unidades del cero y −8 está a 8 unidades.",
+                "trigger": {"label": "Comparar −8 y −2 en la recta", "params": {"a": -8, "b": -2}},
             },
             {
-                "q": "En el grupo (15, 8, 22, 10), ¿cuál es el rango?",
-                "opts": ["14", "7", "12"],
-                "ok": 0,
-                "fb": "Correcto: el mayor es 22 y el menor es 8; 22 - 8 = 14.",
+                "title": "Paso 2 · Valor absoluto y opuesto aditivo",
+                "text": "El valor absoluto |n| mide la distancia desde n hasta 0 sin importar el signo: |−9| = 9 y |+9| = 9. Dos números son opuestos si suman 0.",
+                "trigger": {"label": "Ver opuestos −6 y +6", "params": {"a": -6, "b": 6}},
+            },
+            {
+                "title": "Paso 3 · Comparación en contextos reales",
+                "text": "Una temperatura de −2 °C es más cálida (mayor) que una de −10 °C, y una profundidad de −5 m está más cerca de la superficie que −20 m.",
+            },
+        ],
+    },
+    {
+        "id": "g6_t11_mult_div_z",
+        "code": "11",
+        "stage": 2,
+        "dba": "DBA 1 · Pensamiento Numérico",
+        "title": "Multiplicación y división exacta de números enteros",
+        "summary": "Aplicación de la ley de signos en productos y cocientes de enteros y variación uniforme.",
+        "piar_guide": "Signos iguales dan resultado positivo (+); signos diferentes dan resultado negativo (−).",
+        "sim_type": "recta_numerica",
+        "sim_params": {"a": -4, "b": 3},
+        "steps": [
+            {
+                "title": "Paso 1 · Producto como suma reiterada",
+                "text": "Multiplicar 3 × (−4) significa repetir 3 veces una disminución de 4 unidades: (−4) + (−4) + (−4) = −12.",
+                "trigger": {"label": "Visualizar −4 y +3", "params": {"a": -4, "b": 3}},
+            },
+            {
+                "title": "Paso 2 · Regla de los signos",
+                "text": "(+)·(+) = (+), (−)·(−) = (+), (+)·(−) = (−) y (−)·(+) = (−). La misma regla se cumple en la división exacta.",
+            },
+            {
+                "title": "Paso 3 · Variaciones constantes",
+                "text": "Si una variable desciende k unidades cada hora durante t horas, el cambio total se modela como t × (−k).",
+            },
+        ],
+    },
+    {
+        "id": "g6_t12_frac_equiv",
+        "code": "12",
+        "stage": 2,
+        "dba": "DBA 2 · Pensamiento Numérico",
+        "title": "Fracciones propias, impropias, mixtas y equivalentes",
+        "summary": "Representación parte-todo, simplificación, amplificación y conversión entre números mixtos y fracciones impropias.",
+        "piar_guide": "Observa primero en cuántas partes iguales se divide la unidad (denominador) y cuántas se toman (numerador).",
+        "sim_type": "fracciones",
+        "sim_params": {"num": 3, "den": 4},
+        "steps": [
+            {
+                "title": "Paso 1 · Fracciones propias e impropias",
+                "text": "Una fracción propia tiene numerador menor que el denominador (3/4 < 1). Una fracción impropia tiene numerador mayor o igual (7/4 > 1).",
+                "trigger": {"label": "Representar 3/4", "params": {"num": 3, "den": 4}},
+            },
+            {
+                "title": "Paso 2 · Amplificación y simplificación",
+                "text": "Al multiplicar o dividir numerador y denominador por el mismo entero distinto de cero se obtiene una fracción equivalente (3/4 = 6/8).",
+                "trigger": {"label": "Ver 6/8 equivalente a 3/4", "params": {"num": 6, "den": 8}},
+            },
+            {
+                "title": "Paso 3 · Conversión de mixto a impropio",
+                "text": "Para convertir un número mixto E a/b a fracción impropia, multiplica el entero por el denominador y suma el numerador: (E × b + a) / b.",
+            },
+        ],
+    },
+    {
+        "id": "g6_t13_frac_recta",
+        "code": "13",
+        "stage": 2,
+        "dba": "DBA 2 · Pensamiento Numérico",
+        "title": "Ubicación de fracciones y decimales en la recta numérica",
+        "summary": "Subdivisión de la unidad en partes iguales para ubicar y ordenar números racionales positivos.",
+        "piar_guide": "Divide el segmento entre 0 y 1 según el denominador antes de contar las marcas hacia la derecha.",
+        "sim_type": "fracciones",
+        "sim_params": {"num": 3, "den": 4},
+        "steps": [
+            {
+                "title": "Paso 1 · Subdivisión de cada unidad",
+                "text": "Para ubicar a/b en la recta, divide cada unidad en b partes iguales y avanza a segmentos desde el 0.",
+                "trigger": {"label": "Observar 3/4 (0.75)", "params": {"num": 3, "den": 4}},
+            },
+            {
+                "title": "Paso 2 · Conversión a expresión decimal",
+                "text": "Toda fracción se convierte a número decimal dividiendo el numerador entre el denominador (por ejemplo, 3/4 = 0.75).",
+            },
+            {
+                "title": "Paso 3 · Punto medio entre dos decimales",
+                "text": "El número ubicado exactamente a la mitad entre dos decimales x e y se calcula como (x + y) ÷ 2.",
+            },
+        ],
+    },
+    {
+        "id": "g6_t14_frac_oper",
+        "code": "14",
+        "stage": 2,
+        "dba": "DBA 2 · Pensamiento Numérico",
+        "title": "Operaciones con fracciones: suma, resta y fracción de un número",
+        "summary": "Adición y sustracción de fracciones homogéneas y heterogéneas y cálculo de partes de una cantidad.",
+        "piar_guide": "Para calcular a/b de N, divide primero N entre b y luego multiplica el resultado por a.",
+        "sim_type": "fracciones",
+        "sim_params": {"num": 3, "den": 5},
+        "steps": [
+            {
+                "title": "Paso 1 · Fracciones homogéneas",
+                "text": "Cuando tienen el mismo denominador, se suman o restan directamente los numeradores y se conserva el denominador.",
+                "trigger": {"label": "Ver 3/5 de una unidad", "params": {"num": 3, "den": 5}},
+            },
+            {
+                "title": "Paso 2 · Fracciones heterogéneas",
+                "text": "Cuando tienen distinto denominador, se amplifican a un denominador común antes de sumar o restar (1/2 + 1/4 = 2/4 + 1/4 = 3/4).",
+            },
+            {
+                "title": "Paso 3 · Fracción como operador",
+                "text": "Calcular 3/5 de 40 consiste en dividir 40 en 5 grupos iguales (8) y tomar 3 de ellos (3 × 8 = 24).",
+            },
+        ],
+    },
+    {
+        "id": "g6_t15_decimales",
+        "code": "15",
+        "stage": 2,
+        "dba": "DBA 2 · Pensamiento Numérico",
+        "title": "Números decimales: valor posicional y operaciones básicas",
+        "summary": "Lectura de décimas, centésimas y milésimas, adición, sustracción y producto por enteros y potencias de 10.",
+        "piar_guide": "Alinea siempre los puntos decimales en columna antes de sumar o restar.",
+        "sim_type": "recta_numerica",
+        "sim_params": {"a": 2, "b": 6},
+        "steps": [
+            {
+                "title": "Paso 1 · Décimas, centésimas y milésimas",
+                "text": "La primera cifra después del punto indica décimas (0.1), la segunda centésimas (0.01) y la tercera milésimas (0.001).",
+                "trigger": {"label": "Explorar escala de 2 a 6", "params": {"a": 2, "b": 6}},
+            },
+            {
+                "title": "Paso 2 · Suma y resta alineada",
+                "text": "Completa con ceros a la derecha si es necesario para igualar cifras decimales antes de sumar o restar.",
+            },
+            {
+                "title": "Paso 3 · Multiplicación por 10, 100 y 1000",
+                "text": "Al multiplicar un decimal por 10 el punto avanza 1 lugar a la derecha; por 100 avanza 2 lugares.",
+            },
+        ],
+    },
+    {
+        "id": "g6_t16_porcentajes",
+        "code": "16",
+        "stage": 2,
+        "dba": "DBA 3 · Pensamiento Numérico",
+        "title": "Razones, porcentajes y descuentos en situaciones cotidianas",
+        "summary": "Comprensión del porcentaje como razón de denominador 100 y cálculo de rebajas e incrementos.",
+        "piar_guide": "Recuerda: 50% es la mitad (÷ 2), 25% la cuarta parte (÷ 4) y 10% la décima parte (÷ 10).",
+        "sim_type": "proporcionalidad",
+        "sim_params": {"k": 2, "x": 5},
+        "steps": [
+            {
+                "title": "Paso 1 · El porcentaje como fracción de 100",
+                "text": "Un porcentaje p% representa p partes de cada 100 (p/100). Así, 25% = 25/100 = 0.25.",
+                "trigger": {"label": "Ver proporción base", "params": {"k": 2, "x": 5}},
+            },
+            {
+                "title": "Paso 2 · Cálculo de porcentaje de una cantidad",
+                "text": "Para hallar el p% de N, multiplica N × p y divide entre 100.",
+            },
+            {
+                "title": "Paso 3 · Descuentos e incrementos",
+                "text": "En un descuento se resta el porcentaje calculado al precio inicial; en un impuesto o incremento se suma.",
+            },
+        ],
+    },
+    {
+        "id": "g6_t17_prop_directa",
+        "code": "17",
+        "stage": 2,
+        "dba": "DBA 3 · Pensamiento Numérico",
+        "title": "Proporcionalidad directa y regla de tres simple",
+        "summary": "Magnitudes que crecen o disminuyen en la misma proporción manteniendo constante y/x = k.",
+        "piar_guide": "Calcula primero el valor de 1 unidad (reducción a la unidad) antes de multiplicar por la cantidad pedida.",
+        "sim_type": "proporcionalidad",
+        "sim_params": {"k": 3, "x": 4},
+        "steps": [
+            {
+                "title": "Paso 1 · Constante de proporcionalidad k",
+                "text": "Dos magnitudes son directamente proporcionales cuando al duplicar o triplicar una, la otra también se duplica o triplica.",
+                "trigger": {"label": "Probar constante k = 3", "params": {"k": 3, "x": 4}},
+            },
+            {
+                "title": "Paso 2 · Reducción a la unidad",
+                "text": "Si 3 cuadernos cuestan $12, 1 cuaderno cuesta $4 (k = 4). Entonces 7 cuadernos cuestan 7 × $4 = $28.",
+            },
+            {
+                "title": "Paso 3 · Regla de tres simple directa",
+                "text": "Plantea la igualdad de razones a/b = c/x y despeja x = (b × c) ÷ a.",
+            },
+        ],
+    },
+    {
+        "id": "g6_t18_prop_inversa",
+        "code": "18",
+        "stage": 2,
+        "dba": "DBA 3 · Pensamiento Numérico",
+        "title": "Proporcionalidad inversa y reparto proporcional",
+        "summary": "Magnitudes cuyo producto x · y = k permanece constante (más trabajadores, menos tiempo).",
+        "piar_guide": "Verifica si al aumentar una magnitud la otra disminuye en la misma proporción.",
+        "sim_type": "proporcionalidad",
+        "sim_params": {"k": 6, "x": 4},
+        "steps": [
+            {
+                "title": "Paso 1 · Producto constante x · y = k",
+                "text": "En la proporcionalidad inversa, si duplicas las personas que hacen un trabajo al mismo ritmo, el tiempo se divide entre 2.",
+                "trigger": {"label": "Ver relación k = 6", "params": {"k": 6, "x": 4}},
+            },
+            {
+                "title": "Paso 2 · Cálculo de la magnitud desconocida",
+                "text": "Si x₁ personas tardan y₁ horas, entonces x₂ personas tardarán (x₁ × y₁) ÷ x₂ horas.",
+            },
+            {
+                "title": "Paso 3 · Reparto proporcional directo",
+                "text": "Para repartir una cantidad en partes proporcionales a 2 y 3, divide el total entre (2 + 3 = 5) partes iguales.",
+            },
+        ],
+    },
+    {
+        "id": "g6_t19_angulos",
+        "code": "19",
+        "stage": 2,
+        "dba": "DBA 6 · Pensamiento Espacial",
+        "title": "El ángulo: abertura, clasificación, complemento y suplemento",
+        "summary": "Medida en grados sexagesimales, ángulos agudos, rectos, obtusos, llanos, complementarios y suplementarios.",
+        "piar_guide": "Usa el ángulo recto de 90° como referencia visual para distinguir agudos (< 90°) y obtusos (> 90°).",
+        "sim_type": "poligono_regular",
+        "sim_params": {"n": 4, "lado": 5},
+        "steps": [
+            {
+                "title": "Paso 1 · Clasificación según su abertura",
+                "text": "Agudo: entre 0° y 90°. Recto: exactamente 90°. Obtuso: entre 90° y 180°. Llano: 180°.",
+                "trigger": {"label": "Observar ángulos rectos de 90°", "params": {"n": 4, "lado": 5}},
+            },
+            {
+                "title": "Paso 2 · Ángulos complementarios (90°)",
+                "text": "Dos ángulos son complementarios cuando sus medidas suman exactamente 90°.",
+                "trigger": {"label": "Observar triángulo equilátero (60°)", "params": {"n": 3, "lado": 5}},
+            },
+            {
+                "title": "Paso 3 · Ángulos suplementarios (180°)",
+                "text": "Dos ángulos son suplementarios cuando sus medidas suman 180° (forman un ángulo llano).",
+            },
+        ],
+    },
+    {
+        "id": "g6_t20_paralelas",
+        "code": "20",
+        "stage": 2,
+        "dba": "DBA 6 · Pensamiento Espacial",
+        "title": "Ángulos entre rectas paralelas y una secante",
+        "summary": "Ángulos opuestos por el vértice, adyacentes sobre una recta, correspondientes y alternos internos.",
+        "piar_guide": "Los ángulos opuestos por el vértice siempre miden exactamente lo mismo.",
+        "sim_type": "poligono_regular",
+        "sim_params": {"n": 6, "lado": 5},
+        "steps": [
+            {
+                "title": "Paso 1 · Opuestos por el vértice y adyacentes",
+                "text": "Cuando dos rectas se cortan, los ángulos opuestos son iguales y dos ángulos vecinos sobre la misma recta suman 180°.",
+                "trigger": {"label": "Explorar simetría en hexágono", "params": {"n": 6, "lado": 5}},
+            },
+            {
+                "title": "Paso 2 · Paralelas cortadas por una secante",
+                "text": "Al cortar dos rectas paralelas con una transversal, los ángulos correspondientes y alternos internos conservan la misma medida.",
+            },
+            {
+                "title": "Paso 3 · Colaterales internos",
+                "text": "Los dos ángulos interiores situados del mismo lado de la secante son suplementarios (suman 180°).",
+            },
+        ],
+    },
+    {
+        "id": "g6_t21_tri_altura",
+        "code": "21",
+        "stage": 2,
+        "dba": "DBA 6 · Pensamiento Espacial",
+        "title": "Vértices, lados y altura de un triángulo (interior vs. exterior)",
+        "summary": "Identificación de base y altura perpendicular en triángulos acutángulos, rectángulos y obtusángulos.",
+        "piar_guide": "La altura siempre forma un ángulo de 90° con la base o con su prolongación.",
+        "sim_type": "triangulo_anatomia",
+        "sim_params": {"base": 8, "altura": 5, "desplazamiento": 3},
+        "steps": [
+            {
+                "title": "Paso 1 · Altura interior",
+                "text": "La altura es el segmento perpendicular trazado desde un vértice hasta el lado opuesto (base).",
+                "trigger": {"label": "Ver altura interior", "params": {"base": 8, "altura": 5, "desplazamiento": 3}},
+            },
+            {
+                "title": "Paso 2 · Altura exterior en triángulos obtusángulos",
+                "text": "Cuando el vértice superior se desplaza fuera de la base, el triángulo es obtusángulo y su altura cae sobre la prolongación.",
+                "trigger": {"label": "Ver altura exterior", "params": {"base": 5, "altura": 4, "desplazamiento": 7}},
+            },
+            {
+                "title": "Paso 3 · Validez de la fórmula de área",
+                "text": "Aunque la altura caiga por fuera de la base, el área sigue siendo exactamente (base × altura) ÷ 2.",
+            },
+        ],
+    },
+    {
+        "id": "g6_t22_tri_clasif",
+        "code": "22",
+        "stage": 2,
+        "dba": "DBA 6 · Pensamiento Espacial",
+        "title": "Clasificación de triángulos y suma de ángulos internos (180°)",
+        "summary": "Clasificación por lados (equilátero, isósceles, escaleno) y por ángulos; teorema de los 180°.",
+        "piar_guide": "Para hallar el tercer ángulo de un triángulo, suma los dos conocidos y réstalos de 180°.",
+        "sim_type": "triangulo_anatomia",
+        "sim_params": {"base": 6, "altura": 5, "desplazamiento": 3},
+        "steps": [
+            {
+                "title": "Paso 1 · Clasificación por lados",
+                "text": "Equilátero (3 lados iguales y 3 ángulos de 60°), isósceles (2 lados iguales) y escaleno (3 lados distintos).",
+                "trigger": {"label": "Ver triángulo simétrico", "params": {"base": 6, "altura": 5, "desplazamiento": 3}},
+            },
+            {
+                "title": "Paso 2 · Clasificación por ángulos",
+                "text": "Acutángulo (3 ángulos agudos), rectángulo (1 ángulo recto de 90°) y obtusángulo (1 ángulo obtuso > 90°).",
+            },
+            {
+                "title": "Paso 3 · Suma constante de 180°",
+                "text": "En todo triángulo plano, la suma de sus tres ángulos interiores es siempre 180°.",
+            },
+        ],
+    },
+    {
+        "id": "g6_t23_tri_cierre",
+        "code": "23",
+        "stage": 2,
+        "dba": "DBA 6 · Pensamiento Espacial",
+        "title": "Desigualdad triangular: condición de cierre de un triángulo",
+        "summary": "Verificación de existencia de triángulos a partir de tres segmentos dados (a + b > c).",
+        "piar_guide": "Suma siempre los dos lados más cortos; si esa suma no supera al lado más largo, el triángulo no cierra.",
+        "sim_type": "triangulo_anatomia",
+        "sim_params": {"base": 6, "altura": 4, "desplazamiento": 3},
+        "steps": [
+            {
+                "title": "Paso 1 · ¿Cuándo cierran tres lados?",
+                "text": "La suma de las longitudes de los dos lados menores debe ser estrictamente mayor que la del lado mayor.",
+                "trigger": {"label": "Explorar triángulo de base 6", "params": {"base": 6, "altura": 4, "desplazamiento": 3}},
+            },
+            {
+                "title": "Paso 2 · Caso válido de cierre",
+                "text": "Con lados 5, 6 y 8 se cumple 5 + 6 = 11 > 8, por lo que los extremos sí se unen formando un vértice.",
+                "trigger": {"label": "Explorar triángulo de base 8", "params": {"base": 8, "altura": 5, "desplazamiento": 4}},
+            },
+            {
+                "title": "Paso 3 · Rango de valores del tercer lado",
+                "text": "Dados dos lados a y b, el tercer lado x siempre cumple: |a − b| < x < a + b.",
+            },
+        ],
+    },
+    {
+        "id": "g6_t24_poligonos",
+        "code": "24",
+        "stage": 2,
+        "dba": "DBA 6 · Pensamiento Espacial",
+        "title": "Polígonos regulares: lados, ángulos interiores y diagonales",
+        "summary": "Propiedades de pentágonos, hexágonos y octágonos regulares mediante (n − 2) × 180°.",
+        "piar_guide": "Cuenta los lados n del polígono; desde un vértice siempre se forman (n − 2) triángulos.",
+        "sim_type": "poligono_regular",
+        "sim_params": {"n": 6, "lado": 5},
+        "steps": [
+            {
+                "title": "Paso 1 · Suma de ángulos interiores",
+                "text": "Al trazar diagonales desde un vértice se obtienen (n − 2) triángulos, por lo que la suma interior es (n − 2) × 180°.",
+                "trigger": {"label": "Explorar hexágono regular (n = 6)", "params": {"n": 6, "lado": 5}},
+            },
+            {
+                "title": "Paso 2 · Medida de cada ángulo interior",
+                "text": "En un polígono regular de n lados iguales, cada ángulo mide [(n − 2) × 180°] ÷ n.",
+                "trigger": {"label": "Explorar pentágono regular (n = 5)", "params": {"n": 5, "lado": 6}},
+            },
+            {
+                "title": "Paso 3 · Diagonales desde un vértice",
+                "text": "Desde un único vértice de un polígono de n lados se pueden trazar exactamente (n − 3) diagonales.",
+            },
+        ],
+    },
+    {
+        "id": "g6_t25_cartesiano",
+        "code": "25",
+        "stage": 2,
+        "dba": "DBA 7 · Pensamiento Espacial",
+        "title": "El plano cartesiano: coordenadas (x, y) y los cuatro cuadrantes",
+        "summary": "Localización de puntos mediante pares ordenados (abscisa x, ordenada y) en los cuadrantes I, II, III y IV.",
+        "piar_guide": "Desplázate primero horizontalmente (eje X) y luego verticalmente (eje Y).",
+        "sim_type": "recta_numerica",
+        "sim_params": {"a": -3, "b": 4},
+        "steps": [
+            {
+                "title": "Paso 1 · Orden del par (x, y)",
+                "text": "La primera coordenada x indica el movimiento horizontal desde (0, 0) y la segunda y indica el movimiento vertical.",
+                "trigger": {"label": "Ubicar posiciones −3 y +4", "params": {"a": -3, "b": 4}},
+            },
+            {
+                "title": "Paso 2 · Signos en los cuatro cuadrantes",
+                "text": "Cuadrante I: (+, +). Cuadrante II: (−, +). Cuadrante III: (−, −). Cuadrante IV: (+, −).",
+                "trigger": {"label": "Ubicar posiciones −5 y +2", "params": {"a": -5, "b": 2}},
+            },
+            {
+                "title": "Paso 3 · Distancias horizontales y verticales",
+                "text": "Entre dos puntos con igual ordenada y, la distancia horizontal es |x₂ − x₁|.",
+            },
+        ],
+    },
+    {
+        "id": "g6_t26_traslacion",
+        "code": "26",
+        "stage": 2,
+        "dba": "DBA 7 · Pensamiento Espacial",
+        "title": "Traslación y reflexión de figuras en el plano cartesiano",
+        "summary": "Movimientos rígidos que conservan forma y tamaño (isometrías): desplazamiento y simetría axial.",
+        "piar_guide": "En una traslación o reflexión los lados y el área de la figura NO cambian.",
+        "sim_type": "area_compuesta",
+        "sim_params": {"base": 6, "altura": 4},
+        "steps": [
+            {
+                "title": "Paso 1 · Traslación mediante vector (dx, dy)",
+                "text": "Trasladar una figura consiste en sumar dx a todas sus coordenadas x y dy a todas sus coordenadas y sin girarla.",
+                "trigger": {"label": "Observar figura base 6 × 4", "params": {"base": 6, "altura": 4}},
+            },
+            {
+                "title": "Paso 2 · Reflexión respecto a los ejes",
+                "text": "Al reflejar sobre el eje Y cambia el signo de x: (x, y) → (−x, y). Sobre el eje X cambia el signo de y: (x, y) → (x, −y).",
+            },
+            {
+                "title": "Paso 3 · Conservación de medidas (Isometría)",
+                "text": "Tanto la traslación como la reflexión conservan intactos los ángulos, las longitudes de los lados y el área.",
+            },
+        ],
+    },
+    {
+        "id": "g6_t27_homotecia",
+        "code": "27",
+        "stage": 2,
+        "dba": "DBA 7 · Pensamiento Espacial",
+        "title": "Rotación y homotecia (ampliación y reducción a escala)",
+        "summary": "Giros alrededor del origen y cambios de tamaño proporcionales mediante factor de escala k.",
+        "piar_guide": "Cuando duplicas los lados de un rectángulo (k = 2), su área se multiplica por 2² = 4.",
+        "sim_type": "proporcionalidad",
+        "sim_params": {"k": 2, "x": 4},
+        "steps": [
+            {
+                "title": "Paso 1 · Rotación alrededor del origen",
+                "text": "Al girar una figura 90°, 180° o 270°, sus lados mantienen exactamente su longitud y su área.",
+            },
+            {
+                "title": "Paso 2 · Factor de escala k en longitudes",
+                "text": "Al ampliar o reducir una figura por un factor k, cada lado y su perímetro se multiplican por k.",
+                "trigger": {"label": "Ampliar con factor k = 2", "params": {"k": 2, "x": 4}},
+            },
+            {
+                "title": "Paso 3 · Efecto k² en el área",
+                "text": "Como el área crece tanto a lo largo como a lo ancho, el área nueva se multiplica por k².",
+            },
+        ],
+    },
+    {
+        "id": "g6_t28_compuestas",
+        "code": "28",
+        "stage": 2,
+        "dba": "DBA 4 · Pensamiento Métrico",
+        "title": "Perímetro y área de figuras compuestas por descomposición",
+        "summary": "Cálculo de superficies irregulares dividiéndolas en rectángulos y triángulos conocidos o por sustracción.",
+        "piar_guide": "Divide la figura en rectángulos y triángulos simples antes de sumar o restar sus áreas.",
+        "sim_type": "area_compuesta",
+        "sim_params": {"base": 8, "altura": 6},
+        "steps": [
+            {
+                "title": "Paso 1 · Estrategia de descomposición aditiva",
+                "text": "Divide una figura compuesta en dos rectángulos o en un rectángulo más un triángulo y suma sus áreas parciales.",
+                "trigger": {"label": "Ver rectángulo de 8 × 6", "params": {"base": 8, "altura": 6}},
+            },
+            {
+                "title": "Paso 2 · Estrategia de sustracción",
+                "text": "Calcula el área del rectángulo completo que envuelve la figura y réstale el área de la región recortada.",
+            },
+            {
+                "title": "Paso 3 · Contorno exterior",
+                "text": "Para el perímetro de una figura compuesta, suma únicamente los segmentos que forman el borde exterior.",
+            },
+        ],
+    },
+    {
+        "id": "g6_t29_rampas",
+        "code": "29",
+        "stage": 2,
+        "dba": "DBA 5 · Pensamiento Métrico",
+        "title": "Pendiente, inclinación y diseño de rampas accesibles (NTC 4143)",
+        "summary": "Aplicación de razones, porcentajes y geometría al diseño universal de rampas en el colegio.",
+        "piar_guide": "Pendiente (%) = (altura vertical h ÷ largo horizontal L) × 100.",
+        "sim_type": "triangulo_anatomia",
+        "sim_params": {"base": 8, "altura": 2, "desplazamiento": 0},
+        "steps": [
+            {
+                "title": "Paso 1 · Fórmula de pendiente porcentual",
+                "text": "Pendiente (%) = (altura h ÷ largo horizontal L) × 100. Una pendiente alta dificulta el desplazamiento autónomo en silla de ruedas.",
+                "trigger": {"label": "Ver perfil triangular de rampa", "params": {"base": 8, "altura": 2, "desplazamiento": 0}},
+            },
+            {
+                "title": "Paso 2 · Norma técnica de accesibilidad NTC 4143",
+                "text": "Para garantizar seguridad y autonomía, la pendiente recomendada en rampas peatonales no debe superar el 8%.",
+                "trigger": {"label": "Comparar con inclinación mayor", "params": {"base": 6, "altura": 4, "desplazamiento": 0}},
+            },
+            {
+                "title": "Paso 3 · Cálculo del largo horizontal requerido",
+                "text": "Para salvar un desnivel h con una pendiente máxima del 8% (0.08), se necesita un largo L = h ÷ 0.08.",
+            },
+        ],
+    },
+    {
+        "id": "g6_t30_patrones",
+        "code": "30",
+        "stage": 2,
+        "dba": "DBA 8 · Pensamiento Variacional",
+        "title": "Patrones numéricos, secuencias y generalización",
+        "summary": "Identificación de reglas de formación aditivas y multiplicativas y cálculo del término n-ésimo.",
+        "piar_guide": "Calcula primero la diferencia constante entre un término y el siguiente.",
+        "sim_type": "proporcionalidad",
+        "sim_params": {"k": 4, "x": 5},
+        "steps": [
+            {
+                "title": "Paso 1 · Regularidades multiplicativas",
+                "text": "En una secuencia como 4, 8, 12, 16..., cada posición n se obtiene multiplicando 4 × n.",
+                "trigger": {"label": "Ver regla 4n para n = 5", "params": {"k": 4, "x": 5}},
+            },
+            {
+                "title": "Paso 2 · Reglas con término inicial",
+                "text": "Si una secuencia inicia en 5 y aumenta de 3 en 3 (5, 8, 11, 14...), su expresión general es 3n + 2.",
+            },
+            {
+                "title": "Paso 3 · Patrones geométricos con palillos",
+                "text": "Al unir figuras compartiendo un lado, el número de elementos necesarios sigue una regla lineal an + b.",
             },
         ],
     },
 ]
 
-GRADE_6_EXERCISES = {
+
+GRADE_6_EXERCISES: dict[str, list[dict]] = {
+    # ------------------------------------------------------------------
+    # EJERCICIOS DE CONOCIMIENTOS PREVIOS (CP1 A CP5)
+    # ------------------------------------------------------------------
+    "g6_prev_01": [
+        _ex(1, "Básico", "Calcula respetando la jerarquía: 8 + 4 × 3.", 20, "", "Resuelve primero 4 × 3 y luego suma 8.", "8 + (4 × 3) = 8 + 12 = 20.", {"a": 0, "b": 8}),
+        _ex(2, "Básico", "Calcula el valor de (15 − 7) × 5.", 40, "", "Resuelve primero el paréntesis 15 − 7 = 8.", "8 × 5 = 40.", {"a": 2, "b": 8}),
+        _ex(3, "Intermedio", "Calcula 36 ÷ 4 + 2 × 6.", 21, "", "Resuelve la división y la multiplicación por separado y suma.", "9 + 12 = 21.", {"a": 3, "b": 7}),
+        _ex(4, "Intermedio", "Calcula 50 − 3 × (4 + 6).", 20, "", "Primero 4 + 6 = 10, luego 3 × 10 = 30.", "50 − 30 = 20.", {"a": 2, "b": 6}),
+        _ex(5, "Aplicación", "Compras 4 cuadernos a $3 cada uno y 2 lápices a $2 cada uno. Si pagas con $25, ¿cuánto te devuelven?", 9, "$", "Calcula (4 × 3) + (2 × 2) y réstalo de 25.", "25 − (12 + 4) = 25 − 16 = $9.", {"a": 3, "b": 8}),
+    ],
+    "g6_prev_02": [
+        _ex(1, "Básico", "¿Cuál es el mínimo común múltiplo (MCM) de 4 y 6?", 12, "", "Múltiplos de 4: 4, 8, 12...; de 6: 6, 12...", "El menor múltiplo común de 4 y 6 es 12.", {"k": 4, "x": 3}),
+        _ex(2, "Básico", "¿Cuál es el máximo común divisor (MCD) de 18 y 24?", 6, "", "Busca el mayor número que divide exactamente a 18 y a 24.", "Los divisores comunes son 1, 2, 3 y 6; el mayor es 6.", {"k": 6, "x": 4}),
+        _ex(3, "Intermedio", "¿Cuál es el menor múltiplo de 7 que es mayor que 30?", 35, "", "Multiplica 7 × 5.", "7 × 4 = 28 y 7 × 5 = 35.", {"k": 7, "x": 5}),
+        _ex(4, "Intermedio", "¿Cuánto suman todos los divisores positivos del número 12?", 28, "", "Los divisores de 12 son 1, 2, 3, 4, 6 y 12.", "1 + 2 + 3 + 4 + 6 + 12 = 28.", {"k": 3, "x": 4}),
+        _ex(5, "Aplicación", "Un faro destella cada 6 segundos y otro cada 9 segundos. Si coinciden ahora, ¿en cuántos segundos volverán a coincidir?", 18, "s", "Halla el MCM de 6 y 9.", "MCM(6, 9) = 18 segundos.", {"k": 6, "x": 3}),
+    ],
+    "g6_prev_03": [
+        _ex(1, "Básico", "Una pizza se corta en 8 porciones iguales y te comes 3. ¿Cuántas octavas partes quedan?", 5, "octavos", "Resta 8 − 3.", "8/8 − 3/8 = 5/8 (quedan 5 octavos).", {"num": 5, "den": 8}),
+        _ex(2, "Básico", "¿Cuánto es la mitad (1/2) de 30?", 15, "", "Divide 30 entre 2.", "30 ÷ 2 = 15.", {"num": 1, "den": 2}),
+        _ex(3, "Intermedio", "¿Cuántos minutos equivalen a un cuarto (1/4) de hora?", 15, "min", "Divide 60 minutos entre 4.", "60 ÷ 4 = 15 minutos.", {"num": 1, "den": 4}),
+        _ex(4, "Intermedio", "Si 2/3 de una cinta miden 10 cm, ¿cuántos centímetros mide la cinta completa?", 15, "cm", "Cada tercio mide 10 ÷ 2 = 5 cm.", "3 × 5 = 15 cm.", {"num": 2, "den": 3}),
+        _ex(5, "Aplicación", "En una bolsa hay 20 canicas; 1/4 son rojas y el resto azules. ¿Cuántas canicas azules hay?", 15, "canicas", "1/4 de 20 = 5 rojas; resta de 20.", "20 − 5 = 15 canicas azules.", {"num": 3, "den": 4}),
+    ],
+    "g6_prev_04": [
+        _ex(1, "Básico", "Convierte 3.5 metros a centímetros.", 350, "cm", "Multiplica 3.5 × 100.", "3.5 × 100 = 350 cm.", {"base": 7, "altura": 5}),
+        _ex(2, "Básico", "¿Cuántos minutos hay en 2 horas y media?", 150, "min", "2 horas son 120 min más 30 min.", "(2 × 60) + 30 = 150 minutos.", {"base": 5, "altura": 3}),
+        _ex(3, "Intermedio", "Calcula el perímetro de un triángulo equilátero de 9 cm de lado.", 27, "cm", "Suma los 3 lados iguales: 9 + 9 + 9.", "3 × 9 = 27 cm.", {"base": 6, "altura": 3}),
+        _ex(4, "Intermedio", "Una caja pesa 2 kg y otra pesa 750 g. ¿Cuántos gramos pesan las dos juntas?", 2750, "g", "Convierte 2 kg = 2000 g y suma 750 g.", "2000 + 750 = 2750 g.", {"base": 8, "altura": 4}),
+        _ex(5, "Aplicación", "Una cancha mide 20 m de largo por 12 m de ancho. Si das 2 vueltas completas por su borde, ¿cuántos metros recorres?", 128, "m", "1 vuelta = 2 × (20 + 12) = 64 m.", "2 × 64 = 128 m.", {"base": 8, "altura": 6}),
+    ],
+    "g6_prev_05": [
+        _ex(1, "Básico", "En una tabla de asistencia: Lunes 6, Martes 9 y Miércoles 5 estudiantes. ¿Cuál es el total?", 20, "", "Suma las tres frecuencias.", "6 + 9 + 5 = 20.", {"a": 5, "b": 8}),
+        _ex(2, "Básico", "Deportes favoritos: Fútbol 14, Baloncesto 8, Natación 10. ¿Cuál es la diferencia entre el más y el menos elegido?", 6, "", "Resta 14 − 8.", "14 − 8 = 6.", {"a": 4, "b": 8}),
+        _ex(3, "Intermedio", "En un pictograma cada dibujo de libro representa 4 libros leídos. Si aparecen 6 dibujos, ¿cuántos libros son?", 24, "libros", "Multiplica 6 × 4.", "6 × 4 = 24 libros.", {"a": 4, "b": 6}),
+        _ex(4, "Intermedio", "De 40 encuestados, 12 prefieren ciencias, 18 matemáticas y el resto arte. ¿Cuántos prefieren arte?", 10, "", "Resta 12 + 18 = 30 de 40.", "40 − 30 = 10.", {"a": 2, "b": 8}),
+        _ex(5, "Aplicación", "Las ventas de una tienda en 4 días fueron 12, 16, 20 y 24 unidades. ¿Cuál fue el promedio diario?", 18, "unidades", "Suma los 4 días y divide entre 4.", "(12 + 16 + 20 + 24) ÷ 4 = 72 ÷ 4 = 18.", {"a": 3, "b": 8}),
+    ],
+
+    # ------------------------------------------------------------------
+    # EJERCICIOS DE LOS 30 TEMAS DE GRADO 6° (01 A 30)
+    # ------------------------------------------------------------------
     "g6_p1_enteros": [
-        {
-            "level": "Ejercicio 1 de 5 · Básico",
-            "prompt": "Estás en -4 en la recta numérica y avanzas 7 pasos hacia la derecha. ¿En qué número quedas?",
-            "answer": 3,
-            "unit": "",
-            "hint": "4 pasos te llevan al 0 y sobran 3 pasos más a la derecha.",
-            "explanation": "-4 + 7 = 3.",
-        },
-        {
-            "level": "Ejercicio 2 de 5 · Intermedio",
-            "prompt": "La temperatura estaba en 5 °C y bajó 9 °C durante la madrugada. ¿Cuál es la temperatura final?",
-            "answer": -4,
-            "unit": "°C",
-            "hint": "Desde 5 °C bajas 5 grados hasta 0 °C y luego bajas 4 grados más.",
-            "explanation": "5 - 9 = -4 °C.",
-        },
-        {
-            "level": "Ejercicio 3 de 5 · Aplicado",
-            "prompt": "¿Cuál es el valor absoluto |-8|, es decir, la distancia entre -8 y el origen 0?",
-            "answer": 8,
-            "unit": "unidades",
-            "hint": "El valor absoluto cuenta los pasos hasta el cero sin signo negativo.",
-            "explanation": "|-8| = 8 unidades.",
-        },
-        {
-            "level": "Ejercicio 4 de 5 · Análisis",
-            "prompt": "Un submarino está a -6 m y sube 6 m. ¿A qué profundidad queda respecto al nivel del mar?",
-            "answer": 0,
-            "unit": "m",
-            "hint": "-6 y +6 son números opuestos.",
-            "explanation": "-6 + 6 = 0 m.",
-        },
-        {
-            "level": "Ejercicio 5 de 5 · Reto",
-            "prompt": "Calcula el resultado de: -3 - 5 + 10",
-            "answer": 2,
-            "unit": "",
-            "hint": "Primero retrocede: -3 - 5 = -8, y luego avanza 10 pasos a la derecha.",
-            "explanation": "-8 + 10 = 2.",
-        },
+        _ex(1, "Básico", "Calcula (−4) + (+6).", 2, "", "Signos distintos: resta 6 − 4 y conserva el signo del mayor (+).", "(−4) + (+6) = +2.", {"a": -4, "b": 6}, "signo_invertido"),
+        _ex(2, "Básico", "Calcula (−7) + (−5).", -12, "", "Signos iguales: suma 7 + 5 y conserva el signo negativo.", "(−7) + (−5) = −12.", {"a": -7, "b": -5}, "signo_invertido"),
+        _ex(3, "Intermedio", "Calcula 6 − (−9).", 15, "", "Restar −9 equivale a sumar +9.", "6 − (−9) = 6 + 9 = 15.", {"a": 6, "b": 8}, "signo_invertido"),
+        _ex(4, "Intermedio", "La temperatura pasó de −3 °C en la madrugada a +9 °C al mediodía. ¿Cuál fue el cambio?", 12, "°C", "De −3 a 0 hay 3 grados, más 9 grados hasta +9.", "9 − (−3) = 9 + 3 = 12 °C.", {"a": -3, "b": 8}, "signo_invertido"),
+        _ex(5, "Aplicación", "Un ascensor parte del sótano −2 y sube 11 pisos. ¿A qué piso llega?", 9, "piso", "Avanza 11 unidades hacia la derecha desde −2.", "−2 + 11 = +9 (piso 9).", {"a": -2, "b": 8}, "signo_invertido"),
     ],
     "g6_p2_fracciones": [
-        {
-            "level": "Ejercicio 1 de 5 · Básico",
-            "prompt": "Escribe el valor decimal equivalente a la fracción propia 3/4.",
-            "answer": 0.75,
-            "unit": "",
-            "hint": "Divide 3 entre 4 (tres cuartos equivalen al 75%).",
-            "explanation": "3 ÷ 4 = 0.75.",
-        },
-        {
-            "level": "Ejercicio 2 de 5 · Intermedio",
-            "prompt": "Al convertir la fracción impropia 7/4 a número mixto, ¿cuántos enteros completos se forman?",
-            "answer": 1,
-            "unit": "enteros",
-            "hint": "4 cuartos forman 1 entero y quedan 3/4.",
-            "explanation": "7/4 = 1 entero y 3/4.",
-        },
-        {
-            "level": "Ejercicio 3 de 5 · Aplicado",
-            "prompt": "Si simplificas al máximo la fracción 6/8, ¿cuál es el numerador de la fracción irreducible?",
-            "answer": 3,
-            "unit": "",
-            "hint": "Divide numerador y denominador entre 2.",
-            "explanation": "6/8 = 3/4, numerador = 3.",
-        },
-        {
-            "level": "Ejercicio 4 de 5 · Análisis",
-            "prompt": "¿A cuántos enteros completos equivale la fracción 12/4?",
-            "answer": 3,
-            "unit": "enteros",
-            "hint": "Divide 12 entre 4.",
-            "explanation": "12 ÷ 4 = 3 enteros exactos.",
-        },
-        {
-            "level": "Ejercicio 5 de 5 · Reto",
-            "prompt": "Convierte el número mixto '2 enteros y 1/2' a fracción impropia. ¿Cuál es su numerador?",
-            "answer": 5,
-            "unit": "",
-            "hint": "En 2 enteros hay 4 medios; súmale 1 medio más.",
-            "explanation": "2 × 2 + 1 = 5 (fracción 5/2).",
-        },
+        _ex(1, "Básico", "Calcula 3/5 de 40.", 24, "", "Divide 40 ÷ 5 y multiplica el resultado por 3.", "40 ÷ 5 = 8; 8 × 3 = 24.", {"num": 3, "den": 5}),
+        _ex(2, "Básico", "¿A qué número decimal equivale la fracción 3/4?", 0.75, "", "Divide el numerador 3 entre el denominador 4.", "3 ÷ 4 = 0.75.", {"num": 3, "den": 4}),
+        _ex(3, "Intermedio", "Calcula el 25% de 80.", 20, "", "El 25% equivale a la cuarta parte (÷ 4).", "80 ÷ 4 = 20.", {"num": 1, "den": 4}, "falta_multiplicar_100"),
+        _ex(4, "Intermedio", "Calcula 1/2 + 1/4 en forma decimal.", 0.75, "", "Convierte 1/2 en 2/4 y suma 1/4.", "2/4 + 1/4 = 3/4 = 0.75.", {"num": 3, "den": 4}),
+        _ex(5, "Aplicación", "Un libro tiene 120 páginas. Si leíste 3/8, ¿cuántas páginas leíste?", 45, "págs", "Divide 120 ÷ 8 = 15 y multiplica por 3.", "15 × 3 = 45 páginas.", {"num": 3, "den": 8}),
     ],
-    "g6_p3_angulos": [
-        {
-            "level": "Ejercicio 1 de 5 · Básico",
-            "prompt": "¿Cuánto mide el ángulo complementario de un ángulo de 35°?",
-            "answer": 55,
-            "unit": "°",
-            "hint": "Dos ángulos complementarios suman 90°.",
-            "explanation": "90° - 35° = 55°.",
-        },
-        {
-            "level": "Ejercicio 2 de 5 · Intermedio",
-            "prompt": "¿Cuánto mide el ángulo suplementario de un ángulo obtuso de 115°?",
-            "answer": 65,
-            "unit": "°",
-            "hint": "Dos ángulos suplementarios suman 180°.",
-            "explanation": "180° - 115° = 65°.",
-        },
-        {
-            "level": "Ejercicio 3 de 5 · Aplicado",
-            "prompt": "¿Cuántos grados mide exactamente un ángulo recto?",
-            "answer": 90,
-            "unit": "°",
-            "hint": "Es la mitad de un ángulo llano (180°).",
-            "explanation": "Un ángulo recto mide 90°.",
-        },
-        {
-            "level": "Ejercicio 4 de 5 · Análisis",
-            "prompt": "Para un ángulo de 48°, resta su complemento (42°) de su suplemento (132°). ¿Cuánto da?",
-            "answer": 90,
-            "unit": "°",
-            "hint": "Calcula 132 - 42.",
-            "explanation": "132° - 42° = 90° (siempre hay 90° de diferencia).",
-        },
-        {
-            "level": "Ejercicio 5 de 5 · Reto",
-            "prompt": "Dos ángulos son suplementarios (suman 180°) y uno mide el doble del otro. ¿Cuánto mide el ángulo menor?",
-            "answer": 60,
-            "unit": "°",
-            "hint": "x + 2x = 180° → 3x = 180°.",
-            "explanation": "180° ÷ 3 = 60° (y el mayor mide 120°).",
-        },
-    ],
-    "g6_p4_tri_anatomia": [
-        {
-            "level": "Ejercicio 1 de 5 · Básico",
-            "prompt": "¿Cuántas alturas diferentes se pueden trazar en total dentro o fuera de un triángulo?",
-            "answer": 3,
-            "unit": "alturas",
-            "hint": "Hay una altura perpendicular por cada uno de sus lados.",
-            "explanation": "Todo triángulo tiene 3 vértices y 3 alturas.",
-        },
-        {
-            "level": "Ejercicio 2 de 5 · Intermedio",
-            "prompt": "Un triángulo rectángulo tiene lados de 6 cm, 8 cm y 10 cm. Si tomas el lado de 8 cm como base, ¿cuánto mide su altura?",
-            "answer": 6,
-            "unit": "cm",
-            "hint": "Los dos catetos (6 y 8) forman un ángulo recto entre sí.",
-            "explanation": "La altura perpendicular a la base de 8 cm es el otro cateto: 6 cm.",
-        },
-        {
-            "level": "Ejercicio 3 de 5 · Aplicado",
-            "prompt": "Un triángulo obtusángulo tiene base de 10 cm y una altura exterior de 4 cm. ¿Cuál es su área?",
-            "answer": 20,
-            "unit": "cm²",
-            "hint": "Aunque la altura caiga por fuera, la fórmula sigue siendo (base × altura) ÷ 2.",
-            "explanation": "(10 × 4) ÷ 2 = 20 cm².",
-        },
-        {
-            "level": "Ejercicio 4 de 5 · Análisis",
-            "prompt": "Un triángulo tiene base 5 cm y altura 2 cm. Si duplicas su altura a 4 cm, ¿en cuántos cm² aumenta su área?",
-            "answer": 5,
-            "unit": "cm²",
-            "hint": "Área inicial = 5 cm²; área nueva = 10 cm².",
-            "explanation": "10 - 5 = 5 cm² de aumento.",
-        },
-        {
-            "level": "Ejercicio 5 de 5 · Reto",
-            "prompt": "Un triángulo tiene área de 24 cm² y su base mide 8 cm. ¿Cuánto mide su altura?",
-            "answer": 6,
-            "unit": "cm",
-            "hint": "h = (2 × 24) ÷ 8.",
-            "explanation": "48 ÷ 8 = 6 cm.",
-        },
-    ],
-    "g6_p5_tri_clasif": [
-        {
-            "level": "Ejercicio 1 de 5 · Básico",
-            "prompt": "¿Cuánto suman siempre los tres ángulos internos de cualquier triángulo?",
-            "answer": 180,
-            "unit": "°",
-            "hint": "Equivale a un ángulo llano.",
-            "explanation": "∠A + ∠B + ∠C = 180°.",
-        },
-        {
-            "level": "Ejercicio 2 de 5 · Intermedio",
-            "prompt": "En un triángulo escaleno dos ángulos miden 50° y 60°. ¿Cuánto mide el tercer ángulo?",
-            "answer": 70,
-            "unit": "°",
-            "hint": "Resta 50 + 60 de 180.",
-            "explanation": "180° - 110° = 70°.",
-        },
-        {
-            "level": "Ejercicio 3 de 5 · Aplicado",
-            "prompt": "¿Cuánto mide cada uno de los tres ángulos internos de un triángulo equilátero?",
-            "answer": 60,
-            "unit": "°",
-            "hint": "Divide 180° en 3 ángulos iguales.",
-            "explanation": "180° ÷ 3 = 60°.",
-        },
-        {
-            "level": "Ejercicio 4 de 5 · Análisis",
-            "prompt": "Un triángulo rectángulo isósceles tiene un ángulo de 90° y dos ángulos iguales. ¿Cuánto mide cada ángulo agudo?",
-            "answer": 45,
-            "unit": "°",
-            "hint": "Quedan 90° por repartir en dos ángulos iguales.",
-            "explanation": "(180° - 90°) ÷ 2 = 45°.",
-        },
-        {
-            "level": "Ejercicio 5 de 5 · Reto",
-            "prompt": "Un triángulo tiene ángulos de 30°, 40° y 110°. ¿Por cuántos grados supera su ángulo obtuso a un ángulo recto (90°)?",
-            "answer": 20,
-            "unit": "°",
-            "hint": "Calcula 110° - 90°.",
-            "explanation": "110° - 90° = 20°.",
-        },
-    ],
-    "g6_p6_tri_cierre": [
-        {
-            "level": "Ejercicio 1 de 5 · Básico",
-            "prompt": "Si los dos lados cortos de una figura miden 3 cm y 4 cm, ¿cuánto suman juntos?",
-            "answer": 7,
-            "unit": "cm",
-            "hint": "Suma 3 + 4.",
-            "explanation": "3 + 4 = 7 cm (el tercer lado debe ser menor que 7 cm).",
-        },
-        {
-            "level": "Ejercicio 2 de 5 · Intermedio",
-            "prompt": "Dos lados de un triángulo miden 4 cm y 5 cm. ¿Cuál es el máximo valor entero que puede medir el tercer lado?",
-            "answer": 8,
-            "unit": "cm",
-            "hint": "El tercer lado debe ser estrictamente menor que 4 + 5 = 9.",
-            "explanation": "Como debe ser menor que 9 cm, el máximo entero es 8 cm.",
-        },
-        {
-            "level": "Ejercicio 3 de 5 · Aplicado",
-            "prompt": "Intentas armar un triángulo con varillas de 10 cm, 3 cm y 4 cm. ¿Cuántos centímetros faltan para que los dos lados cortos igualen al largo?",
-            "answer": 3,
-            "unit": "cm",
-            "hint": "Los dos cortos suman 3 + 4 = 7 cm frente a 10 cm.",
-            "explanation": "10 - 7 = 3 cm de separación.",
-        },
-        {
-            "level": "Ejercicio 4 de 5 · Análisis",
-            "prompt": "Un triángulo isósceles tiene dos lados de 6 cm cada uno. ¿Cuál es el máximo valor entero posible para su base?",
-            "answer": 11,
-            "unit": "cm",
-            "hint": "La base debe ser menor que 6 + 6 = 12 cm.",
-            "explanation": "El máximo entero menor que 12 es 11 cm.",
-        },
-        {
-            "level": "Ejercicio 5 de 5 · Reto",
-            "prompt": "Si construyes un triángulo equilátero donde cada lado mide 7 cm, ¿cuál es su perímetro?",
-            "answer": 21,
-            "unit": "cm",
-            "hint": "Suma sus tres lados iguales: 7 + 7 + 7.",
-            "explanation": "3 × 7 = 21 cm.",
-        },
+    "g6_p3_proporcionalidad": [
+        _ex(1, "Básico", "Si 1 cuaderno cuesta $3.5, ¿cuánto cuestan 4 cuadernos?", 14, "$", "Multiplica el valor unitario $3.5 por 4.", "3.5 × 4 = $14.", {"k": 4, "x": 4}),
+        _ex(2, "Básico", "Un auto recorre 180 km en 3 horas a velocidad constante. ¿Cuántos km recorre en 5 horas?", 300, "km", "Halla primero los km en 1 hora (180 ÷ 3).", "60 km/h × 5 h = 300 km.", {"k": 6, "x": 5}),
+        _ex(3, "Intermedio", "Si 2 pintores tardan 6 horas en pintar un muro, ¿cuántas horas tardarán 4 pintores?", 3, "h", "Proporcionalidad inversa: 2 × 6 = 12.", "12 ÷ 4 = 3 horas.", {"k": 3, "x": 4}),
+        _ex(4, "Intermedio", "Un viaje dura 4 horas a 60 km/h. ¿Cuántas horas dura a 80 km/h?", 3, "h", "Distancia total = 4 × 60 = 240 km.", "240 ÷ 80 = 3 horas.", {"k": 3, "x": 8}),
+        _ex(5, "Aplicación", "Si 4 metros de tela cuestan $28, ¿cuánto cuestan 9 metros?", 63, "$", "1 metro cuesta $28 ÷ 4 = $7.", "7 × 9 = $63.", {"k": 7, "x": 8}),
     ],
     "g6_tri_04": [
-        {
-            "level": "Ejercicio 1 de 5 · Básico",
-            "prompt": "Calcula el área de un triángulo de base 8 cm y altura 5 cm.",
-            "answer": 20,
-            "unit": "cm²",
-            "hint": "Multiplica base × altura y divide entre 2.",
-            "explanation": "(8 × 5) ÷ 2 = 20 cm².",
-        },
-        {
-            "level": "Ejercicio 2 de 5 · Intermedio",
-            "prompt": "Una vela triangular mide 12 m de base y 7 m de altura. ¿Cuál es su área?",
-            "answer": 42,
-            "unit": "m²",
-            "hint": "(12 × 7) ÷ 2.",
-            "explanation": "84 ÷ 2 = 42 m².",
-        },
-        {
-            "level": "Ejercicio 3 de 5 · Aplicado",
-            "prompt": "Un triángulo tiene área de 30 cm² y base de 10 cm. ¿Cuánto mide su altura?",
-            "answer": 6,
-            "unit": "cm",
-            "hint": "Multiplica el área por 2 y divide entre la base.",
-            "explanation": "(30 × 2) ÷ 10 = 6 cm.",
-        },
-        {
-            "level": "Ejercicio 4 de 5 · Análisis",
-            "prompt": "El área de un banderín triangular es 27 cm² y su altura mide 9 cm. ¿Cuánto mide su base?",
-            "answer": 6,
-            "unit": "cm",
-            "hint": "b = (2 × 27) ÷ 9.",
-            "explanation": "54 ÷ 9 = 6 cm.",
-        },
-        {
-            "level": "Ejercicio 5 de 5 · Reto",
-            "prompt": "Un rectángulo de 9 cm × 6 cm se corta por su diagonal en dos triángulos iguales. ¿Cuál es el área de cada triángulo?",
-            "answer": 27,
-            "unit": "cm²",
-            "hint": "Cada triángulo es la mitad del rectángulo de 54 cm².",
-            "explanation": "(9 × 6) ÷ 2 = 27 cm².",
-        },
+        _ex(1, "Básico", "Calcula el área de un triángulo de base 8 cm y altura 5 cm.", 20, "cm²", "Multiplica base × altura y divide entre 2.", "(8 × 5) ÷ 2 = 40 ÷ 2 = 20 cm².", {"base": 8, "altura": 5, "desplazamiento": 4}, "olvido_dividir_entre_2"),
+        _ex(2, "Básico", "Calcula el área de un triángulo de base 12 m y altura 7 m.", 42, "m²", "(12 × 7) ÷ 2.", "(12 × 7) ÷ 2 = 84 ÷ 2 = 42 m².", {"base": 8, "altura": 7, "desplazamiento": 4}, "olvido_dividir_entre_2"),
+        _ex(3, "Intermedio", "Un triángulo tiene área de 24 cm² y base de 8 cm. ¿Cuánto mide su altura?", 6, "cm", "El rectángulo doble tendría área 48 cm²; divide entre 8.", "(24 × 2) ÷ 8 = 48 ÷ 8 = 6 cm.", {"base": 8, "altura": 6, "desplazamiento": 4}),
+        _ex(4, "Intermedio", "Un banderín triangular mide 30 cm de base y 20 cm de altura. ¿Cuál es su superficie?", 300, "cm²", "(30 × 20) ÷ 2.", "600 ÷ 2 = 300 cm².", {"base": 6, "altura": 4, "desplazamiento": 3}, "olvido_dividir_entre_2"),
+        _ex(5, "Aplicación", "Un rectángulo de 10 cm × 6 cm se corta por su diagonal. ¿Qué área tiene cada triángulo?", 30, "cm²", "Cada triángulo es la mitad del rectángulo de 60 cm².", "(10 × 6) ÷ 2 = 30 cm².", {"base": 8, "altura": 6, "desplazamiento": 0}, "olvido_dividir_entre_2"),
     ],
-    "g6_area_05": [
-        {
-            "level": "Ejercicio 1 de 5 · Básico",
-            "prompt": "Calcula el área de un rectángulo de base 7 cm y altura 4 cm.",
-            "answer": 28,
-            "unit": "cm²",
-            "hint": "Multiplica base × altura.",
-            "explanation": "7 × 4 = 28 cm².",
-        },
-        {
-            "level": "Ejercicio 2 de 5 · Intermedio",
-            "prompt": "Calcula el perímetro del mismo rectángulo de 7 cm de base y 4 cm de altura.",
-            "answer": 22,
-            "unit": "cm",
-            "hint": "Suma los 4 lados: 7 + 4 + 7 + 4.",
-            "explanation": "2 × (7 + 4) = 22 cm.",
-        },
-        {
-            "level": "Ejercicio 3 de 5 · Aplicado",
-            "prompt": "Un terreno cuadrado tiene un perímetro total de 36 m. ¿Cuál es su área?",
-            "answer": 81,
-            "unit": "m²",
-            "hint": "Halla primero el lado (36 ÷ 4 = 9 m) y luego elévalo al cuadrado.",
-            "explanation": "Lado = 9 m → Área = 9 × 9 = 81 m².",
-        },
-        {
-            "level": "Ejercicio 4 de 5 · Análisis",
-            "prompt": "Un romboide tiene base de 8 cm, lado inclinado de 5 cm y altura perpendicular de 4 cm. ¿Cuál es su área?",
-            "answer": 32,
-            "unit": "cm²",
-            "hint": "Usa la base por la altura perpendicular (no el lado inclinado).",
-            "explanation": "8 × 4 = 32 cm².",
-        },
-        {
-            "level": "Ejercicio 5 de 5 · Reto",
-            "prompt": "Para ese mismo romboide de base 8 cm y lado inclinado 5 cm, ¿cuál es su perímetro?",
-            "answer": 26,
-            "unit": "cm",
-            "hint": "El perímetro sí suma los cuatro bordes exteriores: 2 × (8 + 5).",
-            "explanation": "8 + 5 + 8 + 5 = 26 cm.",
-        },
+    "g6_cua_05": [
+        _ex(1, "Básico", "Calcula el área de un rectángulo de base 9 cm y altura 4 cm.", 36, "cm²", "Multiplica base × altura.", "9 × 4 = 36 cm².", {"base": 8, "altura": 4}),
+        _ex(2, "Básico", "Calcula el perímetro de un rectángulo de base 9 cm y altura 4 cm.", 26, "cm", "Suma los 4 lados: 9 + 4 + 9 + 4.", "2 × (9 + 4) = 26 cm.", {"base": 8, "altura": 4}),
+        _ex(3, "Intermedio", "Un cuadrado tiene perímetro de 28 m. ¿Cuál es su área?", 49, "m²", "Divide 28 ÷ 4 para hallar el lado y elévalo al cuadrado.", "Lado = 7 m; Área = 7 × 7 = 49 m².", {"base": 7, "altura": 7}),
+        _ex(4, "Intermedio", "Un romboide tiene base 11 cm y altura perpendicular 5 cm. ¿Cuál es su área?", 55, "cm²", "A = base × altura.", "11 × 5 = 55 cm².", {"base": 8, "altura": 5}),
+        _ex(5, "Aplicación", "Un salón rectangular de 8 m de largo tiene área de 48 m². ¿Cuánto mide su ancho?", 6, "m", "Divide el área 48 entre el largo 8.", "48 ÷ 8 = 6 m.", {"base": 8, "altura": 6}),
     ],
-    "g6_circ_06": [
-        {
-            "level": "Ejercicio 1 de 5 · Básico",
-            "prompt": "Si el radio de un círculo mide 5 cm, ¿cuánto mide su diámetro?",
-            "answer": 10,
-            "unit": "cm",
-            "hint": "El diámetro es el doble del radio.",
-            "explanation": "d = 2 × 5 = 10 cm.",
-        },
-        {
-            "level": "Ejercicio 2 de 5 · Intermedio",
-            "prompt": "Con π = 3.14, calcula la longitud (perímetro) de una circunferencia de radio 5 cm.",
-            "answer": 31.4,
-            "unit": "cm",
-            "hint": "L = 2 × 3.14 × 5.",
-            "explanation": "3.14 × 10 = 31.4 cm.",
-        },
-        {
-            "level": "Ejercicio 3 de 5 · Aplicado",
-            "prompt": "Con π = 3.14, calcula el área de ese mismo círculo de radio 5 cm.",
-            "answer": 78.5,
-            "unit": "cm²",
-            "hint": "A = 3.14 × 5² = 3.14 × 25.",
-            "explanation": "3.14 × 25 = 78.5 cm².",
-        },
-        {
-            "level": "Ejercicio 4 de 5 · Análisis",
-            "prompt": "Una rueda tiene diámetro de 8 cm. Con π = 3.14, ¿cuánto avanza en una vuelta completa?",
-            "answer": 25.12,
-            "unit": "cm",
-            "hint": "L = π × diámetro = 3.14 × 8.",
-            "explanation": "3.14 × 8 = 25.12 cm.",
-        },
-        {
-            "level": "Ejercicio 5 de 5 · Reto",
-            "prompt": "Un disco circular tiene diámetro de 6 cm. Con π = 3.14, ¿cuál es su área?",
-            "answer": 28.26,
-            "unit": "cm²",
-            "hint": "Halla primero el radio (6 ÷ 2 = 3 cm) y luego aplica 3.14 × 3².",
-            "explanation": "r = 3 → 3.14 × 9 = 28.26 cm².",
-        },
+    "g6_cir_06": [
+        _ex(1, "Básico", "Si el radio de un círculo mide 7 cm, ¿cuánto mide su diámetro?", 14, "cm", "El diámetro es el doble del radio (D = 2r).", "2 × 7 = 14 cm.", {"n": 8, "lado": 7}, "confusion_radio_diametro"),
+        _ex(2, "Básico", "Calcula la longitud de una circunferencia de radio 5 cm (usa π = 3.14).", 31.4, "cm", "L = 2 × 3.14 × r.", "2 × 3.14 × 5 = 31.4 cm.", {"n": 8, "lado": 5}, "confusion_radio_diametro"),
+        _ex(3, "Intermedio", "Calcula el área de un círculo de radio 4 cm (usa π = 3.14).", 50.24, "cm²", "A = 3.14 × r² = 3.14 × 16.", "3.14 × 4² = 3.14 × 16 = 50.24 cm².", {"n": 8, "lado": 4}),
+        _ex(4, "Intermedio", "Una rueda tiene diámetro de 20 cm. ¿Cuánto avanza en una vuelta completa? (π = 3.14)", 62.8, "cm", "L = π × D = 3.14 × 20.", "3.14 × 20 = 62.8 cm.", {"n": 8, "lado": 6}, "confusion_radio_diametro"),
+        _ex(5, "Aplicación", "Un plato circular tiene diámetro de 10 cm. ¿Cuál es su área? (π = 3.14)", 78.5, "cm²", "Halla primero el radio r = 10 ÷ 2 = 5 cm.", "A = 3.14 × 5² = 3.14 × 25 = 78.5 cm².", {"n": 8, "lado": 5}, "confusion_radio_diametro"),
     ],
-    "g6_vol_07": [
-        {
-            "level": "Ejercicio 1 de 5 · Básico",
-            "prompt": "Calcula el volumen de un prisma rectangular de 4 cm de largo, 3 cm de ancho y 2 cm de alto.",
-            "answer": 24,
-            "unit": "cm³",
-            "hint": "V = largo × ancho × alto.",
-            "explanation": "4 × 3 × 2 = 24 cm³.",
-        },
-        {
-            "level": "Ejercicio 2 de 5 · Intermedio",
-            "prompt": "¿Cuál es el volumen de un cubo perfecto cuya arista mide 5 cm?",
-            "answer": 125,
-            "unit": "cm³",
-            "hint": "V = 5 × 5 × 5.",
-            "explanation": "5³ = 125 cm³.",
-        },
-        {
-            "level": "Ejercicio 3 de 5 · Aplicado",
-            "prompt": "Un tanque rectangular tiene un área de base de 15 m² y una altura de 4 m. ¿Cuál es su volumen?",
-            "answer": 60,
-            "unit": "m³",
-            "hint": "V = Área de la base × altura.",
-            "explanation": "15 × 4 = 60 m³.",
-        },
-        {
-            "level": "Ejercicio 4 de 5 · Análisis",
-            "prompt": "Una caja tiene volumen de 72 cm³, largo 6 cm y ancho 4 cm. ¿Cuánto mide su altura?",
-            "answer": 3,
-            "unit": "cm",
-            "hint": "La base mide 6 × 4 = 24 cm²; divide 72 entre 24.",
-            "explanation": "72 ÷ 24 = 3 cm.",
-        },
-        {
-            "level": "Ejercicio 5 de 5 · Reto",
-            "prompt": "Calcula el área superficial total (las 6 caras) de una caja de 4 cm × 3 cm × 2 cm.",
-            "answer": 52,
-            "unit": "cm²",
-            "hint": "A_sup = 2 × (4×3 + 4×2 + 3×2).",
-            "explanation": "2 × (12 + 8 + 6) = 2 × 26 = 52 cm².",
-        },
+    "g6_pri_07": [
+        _ex(1, "Básico", "Calcula el volumen de una caja rectangular de 5 cm de largo, 3 cm de ancho y 4 cm de alto.", 60, "cm³", "Multiplica largo × ancho × alto.", "5 × 3 × 4 = 60 cm³.", {"base": 5, "altura": 3}),
+        _ex(2, "Básico", "Calcula el volumen de un cubo cuya arista mide 4 cm.", 64, "cm³", "Multiplica 4 × 4 × 4.", "4³ = 4 × 4 × 4 = 64 cm³.", {"base": 4, "altura": 4}),
+        _ex(3, "Intermedio", "El área de la base de un prisma es 18 cm² y su altura es 5 cm. ¿Cuál es su volumen?", 90, "cm³", "V = Área_base × altura.", "18 × 5 = 90 cm³.", {"base": 6, "altura": 3}),
+        _ex(4, "Intermedio", "Calcula el área total de las 6 caras de un cubo de arista 3 cm.", 54, "cm²", "Cada cara cuadrada mide 3 × 3 = 9 cm².", "6 caras × 9 cm² = 54 cm².", {"base": 4, "altura": 3}),
+        _ex(5, "Aplicación", "Un acuario de 40 cm × 20 cm × 25 cm se llena hasta la mitad. ¿Cuántos cm³ de agua tiene?", 10000, "cm³", "Calcula el volumen total y divide entre 2.", "(40 × 20 × 25) ÷ 2 = 20000 ÷ 2 = 10000 cm³.", {"base": 8, "altura": 4}),
     ],
     "g6_ecu_08": [
-        {
-            "level": "Ejercicio 1 de 5 · Básico",
-            "prompt": "Resuelve la ecuación de la balanza: 2x + 3 = 11",
-            "answer": 4,
-            "unit": "",
-            "hint": "Resta 3 en ambos lados (2x = 8) y divide entre 2.",
-            "explanation": "(11 - 3) ÷ 2 = 4.",
-        },
-        {
-            "level": "Ejercicio 2 de 5 · Intermedio",
-            "prompt": "Halla el valor de x en: 3x + 5 = 20",
-            "answer": 5,
-            "unit": "",
-            "hint": "3x = 20 - 5 = 15.",
-            "explanation": "15 ÷ 3 = 5.",
-        },
-        {
-            "level": "Ejercicio 3 de 5 · Aplicado",
-            "prompt": "Si el cuádruple de un número menos 2 es igual a 18 (4x - 2 = 18), ¿cuál es el número?",
-            "answer": 5,
-            "unit": "",
-            "hint": "Suma 2 en ambos lados: 4x = 20.",
-            "explanation": "20 ÷ 4 = 5.",
-        },
-        {
-            "level": "Ejercicio 4 de 5 · Análisis",
-            "prompt": "Resuelve: 5x + 10 = 45",
-            "answer": 7,
-            "unit": "",
-            "hint": "5x = 45 - 10 = 35.",
-            "explanation": "35 ÷ 5 = 7.",
-        },
-        {
-            "level": "Ejercicio 5 de 5 · Reto",
-            "prompt": "Dos bolsas iguales de peso x más una pesa de 7 kg equilibran 25 kg (2x + 7 = 25). ¿Cuánto pesa cada bolsa?",
-            "answer": 9,
-            "unit": "kg",
-            "hint": "2x = 25 - 7 = 18.",
-            "explanation": "18 ÷ 2 = 9 kg.",
-        },
+        _ex(1, "Básico", "Resuelve la ecuación x + 9 = 23.", 14, "", "Resta 9 en ambos lados de la igualdad.", "x = 23 − 9 = 14.", {"k": 1, "x": 7}),
+        _ex(2, "Básico", "Resuelve la ecuación 4x = 28.", 7, "", "Divide ambos lados entre 4.", "x = 28 ÷ 4 = 7.", {"k": 4, "x": 7}),
+        _ex(3, "Intermedio", "Resuelve la ecuación 2x + 5 = 19.", 7, "", "Resta 5 (2x = 14) y luego divide entre 2.", "(19 − 5) ÷ 2 = 14 ÷ 2 = 7.", {"k": 2, "x": 7}),
+        _ex(4, "Intermedio", "Resuelve la ecuación 3x − 4 = 17.", 7, "", "Suma 4 (3x = 21) y luego divide entre 3.", "(17 + 4) ÷ 3 = 21 ÷ 3 = 7.", {"k": 3, "x": 7}),
+        _ex(5, "Aplicación", "El doble de un número aumentado en 6 es igual a 24. ¿Cuál es el número?", 9, "", "Plantea 2x + 6 = 24.", "2x = 18 → x = 9.", {"k": 2, "x": 8}),
     ],
     "g6_est_09": [
-        {
-            "level": "Ejercicio 1 de 5 · Básico",
-            "prompt": "Calcula la media aritmética (promedio) de los datos: 4, 6, 8, 6.",
-            "answer": 6,
-            "unit": "",
-            "hint": "Suma los 4 valores (24) y divide entre 4.",
-            "explanation": "(4 + 6 + 8 + 6) ÷ 4 = 24 ÷ 4 = 6.",
-        },
-        {
-            "level": "Ejercicio 2 de 5 · Intermedio",
-            "prompt": "Halla la mediana del conjunto ordenado: 3, 5, 9, 11.",
-            "answer": 7,
-            "unit": "",
-            "hint": "Promedia los dos números centrales (5 y 9).",
-            "explanation": "(5 + 9) ÷ 2 = 7.",
-        },
-        {
-            "level": "Ejercicio 3 de 5 · Aplicado",
-            "prompt": "Calcula el rango de las temperaturas: 12 °C, 4 °C, 19 °C, 7 °C.",
-            "answer": 15,
-            "unit": "°C",
-            "hint": "Rango = Temperatura máxima - Temperatura mínima.",
-            "explanation": "19 - 4 = 15 °C.",
-        },
-        {
-            "level": "Ejercicio 4 de 5 · Análisis",
-            "prompt": "¿Cuál es la media aritmética de 10, 12, 14 y 16?",
-            "answer": 13,
-            "unit": "",
-            "hint": "Suma total = 52; divide entre 4.",
-            "explanation": "52 ÷ 4 = 13.",
-        },
-        {
-            "level": "Ejercicio 5 de 5 · Reto",
-            "prompt": "Tus primeras tres notas son 4, 5 y 6. ¿Qué cuarta nota necesitas para que tu promedio final sea 5?",
-            "answer": 5,
-            "unit": "",
-            "hint": "Para promediar 5 en 4 notas, la suma total debe ser 5 × 4 = 20.",
-            "explanation": "4 + 5 + 6 = 15; 20 - 15 = 5.",
-        },
+        _ex(1, "Básico", "Calcula la media (promedio) de las notas: 6, 8, 7 y 11.", 8, "", "Suma los 4 datos y divide entre 4.", "(6 + 8 + 7 + 11) ÷ 4 = 32 ÷ 4 = 8.", {"a": 6, "b": 8}),
+        _ex(2, "Básico", "En los datos 5, 8, 5, 9, 5, 7, ¿cuál es la moda?", 5, "", "Identifica el dato que más veces se repite.", "El 5 aparece 3 veces (mayor frecuencia).", {"a": 5, "b": 8}),
+        _ex(3, "Intermedio", "Halla la mediana de los datos: 12, 4, 9, 15, 7.", 9, "", "Ordena de menor a mayor: 4, 7, 9, 12, 15.", "Al ordenar 5 datos, el central es 9.", {"a": 4, "b": 8}),
+        _ex(4, "Intermedio", "Calcula el rango del conjunto de temperaturas: 14 °C, 22 °C, 17 °C, 25 °C, 19 °C.", 11, "°C", "Dato mayor menos dato menor.", "25 − 14 = 11 °C.", {"a": 2, "b": 8}),
+        _ex(5, "Aplicación", "El promedio de 3 evaluaciones es 8. Si las dos primeras fueron 7 y 8, ¿cuánto fue la tercera?", 9, "", "La suma de las 3 evaluaciones debe ser 3 × 8 = 24.", "24 − (7 + 8) = 24 − 15 = 9.", {"a": 7, "b": 8}),
+    ],
+    "g6_t10_orden_abs": [
+        _ex(1, "Básico", "Calcula el valor absoluto |−14|.", 14, "", "El valor absoluto mide la distancia al 0 sin signo.", "|−14| = 14 unidades de distancia respecto al 0.", {"a": -7, "b": 0}, "signo_invertido"),
+        _ex(2, "Básico", "¿Cuál es el opuesto aditivo del número entero −19?", 19, "", "Cambia el signo manteniendo la misma distancia al 0.", "El opuesto de −19 es +19 porque (−19) + (+19) = 0.", {"a": -6, "b": 6}, "signo_invertido"),
+        _ex(3, "Intermedio", "Calcula el resultado de |−6| + |−4|.", 10, "", "Halla primero cada valor absoluto y luego suma.", "|−6| = 6 y |−4| = 4; luego 6 + 4 = 10.", {"a": -6, "b": 4}, "signo_invertido"),
+        _ex(4, "Intermedio", "Entre −12, −5, −9 y −2, ¿cuál es el número mayor?", -2, "", "Es mayor el negativo que está más cerca del 0.", "En la recta numérica −2 está más a la derecha que −5, −9 y −12.", {"a": -8, "b": -2}, "signo_invertido"),
+        _ex(5, "Aplicación", "Si |x| = 11 y x está a la izquierda del cero, ¿qué valor tiene x?", -11, "", "A la izquierda del 0 están los enteros negativos.", "Los números a distancia 11 del 0 son +11 y −11; a la izquierda está −11.", {"a": -8, "b": 8}, "signo_invertido"),
+    ],
+    "g6_t11_mult_div_z": [
+        _ex(1, "Básico", "Calcula (−6) × 4.", -24, "", "Signos diferentes producen resultado negativo.", "(−6) × 4 = −(6 × 4) = −24.", {"a": -6, "b": 4}, "signo_invertido"),
+        _ex(2, "Básico", "Calcula (−5) × (−7).", 35, "", "El producto de dos enteros negativos es positivo.", "(−5) × (−7) = +(5 × 7) = 35.", {"a": -5, "b": -7}, "signo_invertido"),
+        _ex(3, "Intermedio", "Calcula (−36) ÷ 9.", -4, "", "Divide 36 ÷ 9 y aplica el signo negativo.", "(−36) ÷ 9 = −4.", {"a": -4, "b": 8}, "signo_invertido"),
+        _ex(4, "Intermedio", "Calcula (−48) ÷ (−6).", 8, "", "Cociente entre dos negativos es positivo.", "(−48) ÷ (−6) = +8.", {"a": -8, "b": -6}, "signo_invertido"),
+        _ex(5, "Aplicación", "Un congelador baja 3 °C cada hora durante 5 horas. ¿Cuál es la variación total?", -15, "°C", "Multiplica 5 × (−3).", "5 × (−3 °C) = −15 °C.", {"a": -3, "b": 5}, "signo_invertido"),
+    ],
+    "g6_t12_frac_equiv": [
+        _ex(1, "Básico", "Si 3/4 = x/12, ¿qué valor tiene el numerador x?", 9, "", "Como 4 × 3 = 12, multiplica también 3 × 3.", "3/4 = (3 × 3)/(4 × 3) = 9/12, así que x = 9.", {"num": 3, "den": 4}),
+        _ex(2, "Básico", "Al simplificar 12/18 hasta su forma irreducible, ¿cuál es el numerador?", 2, "", "Divide numerador y denominador entre 6.", "12 ÷ 6 = 2 y 18 ÷ 6 = 3, obteniendo 2/3.", {"num": 2, "den": 3}),
+        _ex(3, "Intermedio", "Convierte el número mixto 2 3/5 a fracción impropia. ¿Cuál es el numerador?", 13, "", "Multiplica 2 × 5 y suma 3.", "(2 × 5) + 3 = 10 + 3 = 13 (13/5).", {"num": 3, "den": 5}),
+        _ex(4, "Intermedio", "¿Cuántos octavos equivalen a 3/2?", 12, "octavos", "Amplifica 3/2 multiplicando por 4 arriba y abajo.", "3/2 = (3 × 4)/(2 × 4) = 12/8.", {"num": 6, "den": 8}),
+        _ex(5, "Aplicación", "De una barra dividida en 10 partes iguales se comen 4. ¿Qué porcentaje representa?", 40, "%", "Amplifica 4/10 a denominador 100.", "4/10 = 40/100 = 40%.", {"num": 2, "den": 5}, "falta_multiplicar_100"),
+    ],
+    "g6_t13_frac_recta": [
+        _ex(1, "Básico", "¿A qué número decimal equivale la fracción 3/4?", 0.75, "", "Divide 3 entre 4.", "3 ÷ 4 = 0.75.", {"num": 3, "den": 4}),
+        _ex(2, "Básico", "¿A qué número decimal equivale 7/2?", 3.5, "", "7 medios son 3 unidades y media.", "7 ÷ 2 = 3.5.", {"num": 1, "den": 2}),
+        _ex(3, "Intermedio", "¿Qué número decimal está exactamente en la mitad entre 1.2 y 1.8?", 1.5, "", "Suma 1.2 + 1.8 y divide entre 2.", "(1.2 + 1.8) ÷ 2 = 3.0 ÷ 2 = 1.5.", {"num": 3, "den": 6}),
+        _ex(4, "Intermedio", "Expresa 9/5 como número decimal.", 1.8, "", "Amplifica a décimos multiplicando por 2.", "9/5 = 18/10 = 1.8.", {"num": 4, "den": 5}),
+        _ex(5, "Aplicación", "Una cinta mide 2.25 m. ¿Cuántos cuartos de metro mide en total?", 9, "cuartos", "2 unidades son 8 cuartos más 1 cuarto.", "2.25 = 2 + 1/4 = 8/4 + 1/4 = 9/4.", {"num": 1, "den": 4}),
+    ],
+    "g6_t14_frac_oper": [
+        _ex(1, "Básico", "Calcula 3/5 de 40.", 24, "", "Divide 40 ÷ 5 y multiplica por 3.", "40 ÷ 5 = 8; 8 × 3 = 24.", {"num": 3, "den": 5}),
+        _ex(2, "Básico", "¿Cuánto es 2/7 + 3/7? Escribe solo el numerador resultante.", 5, "", "Suma los numeradores manteniendo el denominador 7.", "2/7 + 3/7 = (2 + 3)/7 = 5/7.", {"num": 5, "den": 7}),
+        _ex(3, "Intermedio", "Calcula 1/2 + 1/4 en forma decimal.", 0.75, "", "Convierte 1/2 en 2/4 y suma 1/4.", "2/4 + 1/4 = 3/4 = 0.75.", {"num": 3, "den": 4}),
+        _ex(4, "Intermedio", "De un tanque de 60 litros se consumen 2/3. ¿Cuántos litros quedan?", 20, "L", "Calcula los 2/3 consumidos y réstalos de 60.", "2/3 de 60 = 40 L; quedan 60 − 40 = 20 L.", {"num": 2, "den": 3}),
+        _ex(5, "Aplicación", "Un libro tiene 120 páginas. Si leíste 3/8, ¿cuántas páginas leíste?", 45, "págs", "Divide 120 ÷ 8 y multiplica por 3.", "120 ÷ 8 = 15; 15 × 3 = 45 páginas.", {"num": 3, "den": 8}),
+    ],
+    "g6_t15_decimales": [
+        _ex(1, "Básico", "Calcula 3.45 + 2.35.", 5.8, "", "Alinea los puntos decimales y suma.", "3.45 + 2.35 = 5.80 = 5.8.", {"a": 3, "b": 6}),
+        _ex(2, "Básico", "Calcula 10 − 4.25.", 5.75, "", "Escribe 10.00 − 4.25.", "10.00 − 4.25 = 5.75.", {"a": 4, "b": 6}),
+        _ex(3, "Intermedio", "Un cuaderno cuesta $4.50. ¿Cuánto cuestan 4 cuadernos?", 18, "$", "Multiplica 4.5 × 4.", "4.5 × 4 = 18.", {"a": 0, "b": 5}),
+        _ex(4, "Intermedio", "Calcula 0.35 × 100.", 35, "", "Desplaza el punto dos lugares a la derecha.", "0.35 × 100 = 35.", {"a": 0, "b": 4}),
+        _ex(5, "Aplicación", "Una cuerda de 8.4 m se corta en 3 trozos iguales. ¿Cuánto mide cada trozo?", 2.8, "m", "Divide 8.4 ÷ 3.", "8.4 ÷ 3 = 2.8 m.", {"a": 0, "b": 3}),
+    ],
+    "g6_t16_porcentajes": [
+        _ex(1, "Básico", "Calcula el 25% de 80.", 20, "", "El 25% equivale a dividir entre 4.", "80 ÷ 4 = 20.", {"k": 2, "x": 4}, "falta_multiplicar_100"),
+        _ex(2, "Básico", "En un salón de 30 estudiantes, 18 son niñas. ¿Qué porcentaje representan?", 60, "%", "Divide 18 ÷ 30 y multiplica por 100.", "18/30 = 3/5 = 0.60 = 60%.", {"k": 3, "x": 5}, "falta_multiplicar_100"),
+        _ex(3, "Intermedio", "Una camiseta de $40 tiene un descuento del 20%. ¿Cuánto pagas al final?", 32, "$", "Halla el 20% de 40 y réstalo de 40.", "20% de 40 = 8; 40 − 8 = $32.", {"k": 4, "x": 8}),
+        _ex(4, "Intermedio", "Si 12 de cada 50 encuestados prefieren lectura, ¿a qué porcentaje corresponde?", 24, "%", "Multiplica por 2 para llevar a base 100.", "12/50 = 24/100 = 24%.", {"k": 2, "x": 6}, "falta_multiplicar_100"),
+        _ex(5, "Aplicación", "Un artículo cuesta $50 más 10% de impuesto. ¿Cuál es el precio total?", 55, "$", "Calcula el 10% de 50 y súmalo.", "10% de 50 = 5; 50 + 5 = $55.", {"k": 5, "x": 5}),
+    ],
+    "g6_t17_prop_directa": [
+        _ex(1, "Básico", "Si 1 cuaderno cuesta $3.5, ¿cuánto cuestan 4 cuadernos?", 14, "$", "Multiplica 3.5 × 4.", "3.5 × 4 = $14.", {"k": 4, "x": 4}),
+        _ex(2, "Básico", "En la relación y = 5x, si x = 6, ¿qué valor toma y?", 30, "", "Sustituye x = 6 en 5x.", "y = 5 × 6 = 30.", {"k": 5, "x": 6}),
+        _ex(3, "Intermedio", "Un auto recorre 180 km en 3 horas a velocidad constante. ¿Cuántos km recorre en 5 horas?", 300, "km", "Halla primero los km en 1 hora.", "180 ÷ 3 = 60 km/h; 60 × 5 = 300 km.", {"k": 6, "x": 5}),
+        _ex(4, "Intermedio", "Para 2 tortas se usan 6 huevos. ¿Cuántos huevos se necesitan para 7 tortas?", 21, "huevos", "Cada torta usa 6 ÷ 2 = 3 huevos.", "3 × 7 = 21 huevos.", {"k": 3, "x": 7}),
+        _ex(5, "Aplicación", "Si 4 metros de tela cuestan $28, ¿cuánto cuestan 9 metros?", 63, "$", "1 metro cuesta $28 ÷ 4 = $7.", "7 × 9 = $63.", {"k": 7, "x": 8}),
+    ],
+    "g6_t18_prop_inversa": [
+        _ex(1, "Básico", "Si 2 pintores tardan 6 horas en pintar un muro, ¿cuántas horas tardarán 4 pintores?", 3, "h", "Producto constante: 2 × 6 = 12.", "12 ÷ 4 = 3 horas.", {"k": 3, "x": 4}),
+        _ex(2, "Básico", "Una caja de 24 galletas se reparte entre 6 niños. ¿Cuántas recibe cada uno?", 4, "galletas", "Divide 24 ÷ 6.", "24 ÷ 6 = 4 galletas.", {"k": 4, "x": 6}),
+        _ex(3, "Intermedio", "Un viaje dura 4 horas a 60 km/h. ¿Cuántas horas dura a 80 km/h?", 3, "h", "Distancia total = 4 × 60 = 240 km.", "240 ÷ 80 = 3 horas.", {"k": 3, "x": 8}),
+        _ex(4, "Intermedio", "Se reparten $50 en partes proporcionales a 2 y 3. ¿Cuánto recibe la parte mayor?", 30, "$", "Total de partes = 2 + 3 = 5.", "Cada parte = $10; parte mayor = 3 × 10 = $30.", {"k": 6, "x": 5}),
+        _ex(5, "Aplicación", "3 llaves llenan un tanque en 8 horas. ¿En cuántas horas lo llenan 6 llaves iguales?", 4, "h", "Al duplicar las llaves el tiempo se reduce a la mitad.", "(3 × 8) ÷ 6 = 24 ÷ 6 = 4 horas.", {"k": 4, "x": 6}),
+    ],
+    "g6_t19_angulos": [
+        _ex(1, "Básico", "¿Cuánto mide el ángulo complementario de un ángulo de 35°?", 55, "°", "Los ángulos complementarios suman 90°.", "90° − 35° = 55°.", {"n": 4, "lado": 5}),
+        _ex(2, "Básico", "¿Cuánto mide el ángulo suplementario de un ángulo de 115°?", 65, "°", "Los ángulos suplementarios suman 180°.", "180° − 115° = 65°.", {"n": 6, "lado": 5}),
+        _ex(3, "Intermedio", "Si dos ángulos complementarios son iguales, ¿cuánto mide cada uno?", 45, "°", "Divide 90° entre 2.", "90° ÷ 2 = 45°.", {"n": 4, "lado": 4}),
+        _ex(4, "Intermedio", "Un reloj marca las 3:00 en punto. ¿Qué ángulo forman sus manecillas?", 90, "°", "Un cuarto de vuelta equivale a 90°.", "360° ÷ 4 = 90°.", {"n": 4, "lado": 6}),
+        _ex(5, "Aplicación", "Un ángulo mide el doble de su complemento. ¿Cuánto mide el ángulo mayor?", 60, "°", "Busca dos ángulos que sumen 90° y uno sea el doble.", "60° + 30° = 90° y 60° = 2 × 30°.", {"n": 3, "lado": 6}),
+    ],
+    "g6_t20_paralelas": [
+        _ex(1, "Básico", "Dos rectas se cruzan formando un ángulo de 72°. ¿Cuánto mide su opuesto por el vértice?", 72, "°", "Los opuestos por el vértice son iguales.", "Mide exactamente 72°.", {"n": 5, "lado": 5}),
+        _ex(2, "Básico", "En el cruce de dos rectas, un ángulo mide 130°. ¿Cuánto mide el ángulo vecino sobre la misma recta?", 50, "°", "Dos ángulos sobre una recta suman 180°.", "180° − 130° = 50°.", {"n": 6, "lado": 5}),
+        _ex(3, "Intermedio", "Dos paralelas son cortadas por una secante con ángulo agudo de 48°. ¿Cuánto mide su alterno interno?", 48, "°", "Los alternos internos entre paralelas son iguales.", "Mide 48°.", {"n": 4, "lado": 5}),
+        _ex(4, "Intermedio", "Entre dos paralelas, un ángulo mide 110°. ¿Cuánto mide el ángulo interior del mismo lado?", 70, "°", "Los colaterales internos suman 180°.", "180° − 110° = 70°.", {"n": 6, "lado": 4}),
+        _ex(5, "Aplicación", "Una escalera apoya contra la pared formando 68° con el suelo. ¿Qué ángulo suplementario queda por fuera?", 112, "°", "Resta 68° de 180°.", "180° − 68° = 112°.", {"n": 3, "lado": 5}),
+    ],
+    "g6_t21_tri_altura": [
+        _ex(1, "Básico", "¿Qué ángulo forma siempre la altura de un triángulo con respecto a su base?", 90, "°", "Toda altura es perpendicular a la base.", "Forma un ángulo recto de 90°.", {"base": 8, "altura": 5, "desplazamiento": 4}),
+        _ex(2, "Básico", "¿Cuántas alturas diferentes se pueden trazar en cualquier triángulo?", 3, "alturas", "Hay una altura por cada vértice.", "Tiene 3 vértices, por tanto 3 alturas.", {"base": 8, "altura": 5, "desplazamiento": 3}),
+        _ex(3, "Intermedio", "En un triángulo rectángulo de catetos 6 cm y 8 cm, si la base es 8 cm, ¿cuánto mide esa altura?", 6, "cm", "Los catetos son perpendiculares entre sí.", "La altura correspondiente a la base 8 cm es el otro cateto: 6 cm.", {"base": 8, "altura": 6, "desplazamiento": 0}),
+        _ex(4, "Intermedio", "Un triángulo tiene base 10 cm y altura exterior de 4 cm. ¿Cuál es su área?", 20, "cm²", "Aplica (base × altura) ÷ 2.", "(10 × 4) ÷ 2 = 40 ÷ 2 = 20 cm².", {"base": 5, "altura": 4, "desplazamiento": 7}, "olvido_dividir_entre_2"),
+        _ex(5, "Aplicación", "Si duplicas la altura de un triángulo manteniendo su base fija de 6 cm (de 3 cm a 6 cm), ¿cuál es la nueva área?", 18, "cm²", "(6 × 6) ÷ 2.", "(6 × 6) ÷ 2 = 18 cm².", {"base": 6, "altura": 6, "desplazamiento": 3}, "olvido_dividir_entre_2"),
+    ],
+    "g6_t22_tri_clasif": [
+        _ex(1, "Básico", "En un triángulo dos ángulos miden 50° y 60°. ¿Cuánto mide el tercer ángulo?", 70, "°", "Resta 50° + 60° de 180°.", "180° − (50° + 60°) = 70°.", {"base": 6, "altura": 5, "desplazamiento": 2}),
+        _ex(2, "Básico", "¿Cuánto mide cada ángulo interior de un triángulo equilátero?", 60, "°", "Divide 180° entre 3.", "180° ÷ 3 = 60°.", {"base": 6, "altura": 5, "desplazamiento": 3}),
+        _ex(3, "Intermedio", "En un triángulo rectángulo, uno de sus ángulos agudos mide 32°. ¿Cuánto mide el otro agudo?", 58, "°", "Los dos agudos suman 90°.", "180° − 90° − 32° = 58°.", {"base": 8, "altura": 5, "desplazamiento": 0}),
+        _ex(4, "Intermedio", "Un triángulo isósceles tiene su ángulo desigual de 40°. ¿Cuánto mide cada uno de los otros dos?", 70, "°", "Resta 40° de 180° y divide entre 2.", "(180° − 40°) ÷ 2 = 140° ÷ 2 = 70°.", {"base": 5, "altura": 7, "desplazamiento": 2}),
+        _ex(5, "Aplicación", "El perímetro de un triángulo equilátero es 27 cm. ¿Cuánto mide cada lado?", 9, "cm", "Divide 27 entre 3.", "27 ÷ 3 = 9 cm.", {"base": 7, "altura": 6, "desplazamiento": 3}),
+    ],
+    "g6_t23_tri_cierre": [
+        _ex(1, "Básico", "Si dos lados de un triángulo miden 4 cm y 7 cm, ¿cuál es el mayor valor entero para el tercer lado?", 10, "cm", "Debe ser menor que 4 + 7 = 11.", "Como x < 11, el mayor entero es 10 cm.", {"base": 7, "altura": 4, "desplazamiento": 3}),
+        _ex(2, "Básico", "Con segmentos de 5 cm y 9 cm, ¿cuál es el menor valor entero posible para el tercer lado?", 5, "cm", "Debe cumplirse 5 + x > 9.", "x > 4, así que el menor entero es 5 cm.", {"base": 8, "altura": 4, "desplazamiento": 4}),
+        _ex(3, "Intermedio", "Un triángulo isósceles tiene lados iguales de 6 cm. ¿Cuál es el máximo entero para su base?", 11, "cm", "La base debe ser menor que 6 + 6 = 12.", "El mayor entero menor que 12 es 11 cm.", {"base": 8, "altura": 4, "desplazamiento": 4}),
+        _ex(4, "Intermedio", "Tienes varillas de 3 cm y 8 cm. ¿Cuánto mide como mínimo entero la tercera varilla para cerrar?", 6, "cm", "3 + x > 8 → x > 5.", "El menor entero mayor que 5 es 6 cm.", {"base": 8, "altura": 3, "desplazamiento": 2}),
+        _ex(5, "Aplicación", "Si un triángulo tiene lados 5 cm, 7 cm y 9 cm, ¿cuál es su perímetro?", 21, "cm", "Como 5 + 7 > 9 sí cierra; suma los 3 lados.", "5 + 7 + 9 = 21 cm.", {"base": 7, "altura": 5, "desplazamiento": 3}),
+    ],
+    "g6_t24_poligonos": [
+        _ex(1, "Básico", "¿Cuánto suman los ángulos interiores de un pentágono (5 lados)?", 540, "°", "Aplica (n − 2) × 180° con n = 5.", "(5 − 2) × 180° = 3 × 180° = 540°.", {"n": 5, "lado": 5}),
+        _ex(2, "Básico", "¿Cuánto mide cada ángulo interior de un hexágono regular (6 lados)?", 120, "°", "Divide 720° entre 6.", "[(6 − 2) × 180°] ÷ 6 = 720° ÷ 6 = 120°.", {"n": 6, "lado": 5}),
+        _ex(3, "Intermedio", "Un octágono regular tiene lados de 4.5 cm. ¿Cuál es su perímetro?", 36, "cm", "Multiplica 8 × 4.5.", "8 × 4.5 = 36 cm.", {"n": 8, "lado": 4}),
+        _ex(4, "Intermedio", "¿Cuántas diagonales se pueden trazar desde un solo vértice de un heptágono (7 lados)?", 4, "diagonales", "Desde un vértice salen (n − 3) diagonales.", "7 − 3 = 4 diagonales.", {"n": 7, "lado": 5}),
+        _ex(5, "Aplicación", "Si el perímetro de un decágono regular (10 lados) es 65 cm, ¿cuánto mide cada lado?", 6.5, "cm", "Divide 65 entre 10.", "65 ÷ 10 = 6.5 cm.", {"n": 8, "lado": 6}),
+    ],
+    "g6_t25_cartesiano": [
+        _ex(1, "Básico", "En el punto P(5, −2), ¿cuál es el valor de la coordenada x (abscisa)?", 5, "", "La primera coordenada pertenece al eje X.", "En P(5, −2), x = 5.", {"a": -2, "b": 5}),
+        _ex(2, "Básico", "En el punto Q(−4, 7), ¿cuál es el valor de la coordenada y (ordenada)?", 7, "", "La segunda coordenada pertenece al eje Y.", "En Q(−4, 7), y = 7.", {"a": -4, "b": 7}),
+        _ex(3, "Intermedio", "¿Cuál es la distancia horizontal entre los puntos A(−3, 4) y B(5, 4)?", 8, "u", "Mide la distancia desde −3 hasta 5.", "|5 − (−3)| = 8 unidades.", {"a": -3, "b": 5}),
+        _ex(4, "Intermedio", "¿Cuál es la distancia vertical entre C(2, −4) y D(2, 3)?", 7, "u", "Mide de −4 hasta 3.", "|3 − (−4)| = 7 unidades.", {"a": -4, "b": 3}),
+        _ex(5, "Aplicación", "Si partes de (1, 2), avanzas 4 unidades a la derecha y subes 3, ¿cuál es la nueva coordenada x?", 5, "", "Suma 1 + 4.", "(1 + 4, 2 + 3) = (5, 5), por tanto x = 5.", {"a": 1, "b": 5}),
+    ],
+    "g6_t26_traslacion": [
+        _ex(1, "Básico", "Si el punto (2, 3) se traslada 5 unidades a la derecha, ¿cuál es su nueva coordenada x?", 7, "", "Suma 5 a la coordenada x.", "2 + 5 = 7.", {"base": 7, "altura": 3}),
+        _ex(2, "Básico", "Al reflejar el punto (4, 6) respecto al eje Y, ¿cuál es su nueva coordenada x?", -4, "", "La reflexión sobre el eje Y invierte el signo de x.", "(4, 6) → (−4, 6), x = −4.", {"base": 4, "altura": 6}),
+        _ex(3, "Intermedio", "Al reflejar el punto (3, −5) respecto al eje X, ¿cuál es su nueva coordenada y?", 5, "", "La reflexión sobre el eje X invierte el signo de y.", "(3, −5) → (3, 5), y = 5.", {"base": 5, "altura": 3}),
+        _ex(4, "Intermedio", "Un triángulo de área 14 cm² se traslada 6 unidades. ¿Cuál es el área de la figura trasladada?", 14, "cm²", "Las traslaciones conservan forma y tamaño.", "Al ser una isometría, el área sigue siendo 14 cm².", {"base": 7, "altura": 4}),
+        _ex(5, "Aplicación", "Un vértice en (−2, 4) se traslada (+6, −3). ¿Cuál es la suma x + y del punto final?", 5, "", "Halla primero el punto (−2 + 6, 4 − 3).", "Punto final (4, 1); 4 + 1 = 5.", {"base": 6, "altura": 4}),
+    ],
+    "g6_t27_homotecia": [
+        _ex(1, "Básico", "Un cuadrado de lado 3 cm se amplía con factor k = 2. ¿Cuánto mide el nuevo lado?", 6, "cm", "Multiplica 3 × 2.", "3 × 2 = 6 cm.", {"k": 2, "x": 3}),
+        _ex(2, "Básico", "Un rectángulo de área 10 cm² se amplía con factor k = 2. ¿Cuál es la nueva área?", 40, "cm²", "El área se multiplica por k² = 4.", "10 × 2² = 10 × 4 = 40 cm².", {"k": 2, "x": 5}, "escala_lineal_en_area"),
+        _ex(3, "Intermedio", "Un triángulo de perímetro 15 cm se amplía con factor k = 3. ¿Cuál es el nuevo perímetro?", 45, "cm", "El perímetro crece linealmente por k.", "15 × 3 = 45 cm.", {"k": 3, "x": 5}),
+        _ex(4, "Intermedio", "Al rotar 180° alrededor del origen el punto (4, −2), ¿cuál es su nueva coordenada x?", -4, "", "Un giro de 180° cambia ambos signos.", "(4, −2) → (−4, 2), x = −4.", {"k": 1, "x": 4}),
+        _ex(5, "Aplicación", "Una foto de área 12 cm² se amplía al triple (k = 3). ¿Cuál es el área ampliada?", 108, "cm²", "Multiplica 12 × 3² = 12 × 9.", "12 × 9 = 108 cm².", {"k": 3, "x": 4}, "escala_lineal_en_area"),
+    ],
+    "g6_t28_compuestas": [
+        _ex(1, "Básico", "A un rectángulo de 10 cm × 6 cm se le recorta un cuadrado de 2 cm × 2 cm. ¿Qué área queda?", 56, "cm²", "Resta el área recortada del rectángulo total.", "(10 × 6) − (2 × 2) = 60 − 4 = 56 cm².", {"base": 8, "altura": 6}),
+        _ex(2, "Básico", "Una figura une un cuadrado de lado 4 cm y un rectángulo de 6 cm × 3 cm. ¿Cuál es su área total?", 34, "cm²", "Suma ambas áreas parciales.", "(4 × 4) + (6 × 3) = 16 + 18 = 34 cm².", {"base": 6, "altura": 4}),
+        _ex(3, "Intermedio", "A un rectángulo de 10 cm × 6 cm se le recorta un triángulo de base 4 cm y altura 3 cm. ¿Qué área queda?", 54, "cm²", "Resta (4 × 3) ÷ 2 = 6 de 60.", "60 − 6 = 54 cm².", {"base": 8, "altura": 6}),
+        _ex(4, "Intermedio", "Una casa dibujada tiene base rectangular de 8 m × 5 m y techo triangular de base 8 m y altura 3 m. ¿Área total?", 52, "m²", "Suma el rectángulo (40) más el triángulo (12).", "40 + (8 × 3 ÷ 2) = 40 + 12 = 52 m².", {"base": 8, "altura": 5}),
+        _ex(5, "Aplicación", "Un patio cuadrado de 9 m de lado tiene en el centro una jardinera de 3 m × 2 m. ¿Cuánta área libre queda?", 75, "m²", "Resta 6 m² de 81 m².", "(9 × 9) − (3 × 2) = 81 − 6 = 75 m².", {"base": 8, "altura": 8}),
+    ],
+    "g6_t29_rampas": [
+        _ex(1, "Básico", "Una rampa sube 0.4 m en un recorrido horizontal de 5 m. ¿Cuál es su pendiente en %?", 8, "%", "Divide 0.4 ÷ 5 y multiplica por 100.", "(0.4 ÷ 5) × 100 = 0.08 × 100 = 8%.", {"base": 5, "altura": 2, "desplazamiento": 0}, "falta_multiplicar_100"),
+        _ex(2, "Básico", "Si un escalón mide 0.3 m de alto y se construye una rampa de 3 m de largo, ¿qué pendiente tiene?", 10, "%", "(0.3 ÷ 3) × 100.", "(0.3 ÷ 3) × 100 = 10%.", {"base": 6, "altura": 2, "desplazamiento": 0}, "falta_multiplicar_100"),
+        _ex(3, "Intermedio", "Para salvar una altura de 0.8 m con pendiente exacta del 8%, ¿qué largo horizontal se requiere?", 10, "m", "Divide 0.8 ÷ 0.08.", "0.8 ÷ 0.08 = 10 m.", {"base": 8, "altura": 2, "desplazamiento": 0}),
+        _ex(4, "Intermedio", "Una rampa tiene 12 m de largo horizontal y pendiente del 5%. ¿Qué altura sube?", 0.6, "m", "Multiplica 12 × 0.05.", "12 × 0.05 = 0.6 m.", {"base": 8, "altura": 3, "desplazamiento": 0}),
+        _ex(5, "Aplicación", "Para subir un desnivel de 0.64 m cumpliendo el límite máximo del 8%, ¿cuántos metros de largo necesita la rampa?", 8, "m", "Divide 0.64 ÷ 0.08.", "0.64 ÷ 0.08 = 8 m.", {"base": 8, "altura": 2, "desplazamiento": 0}),
+    ],
+    "g6_t30_patrones": [
+        _ex(1, "Básico", "En la secuencia 6, 12, 18, 24..., ¿qué número ocupa la posición 7?", 42, "", "Multiplica 6 × 7.", "6 × 7 = 42.", {"k": 6, "x": 7}),
+        _ex(2, "Básico", "¿Qué número sigue en la secuencia 3, 7, 11, 15, ...?", 19, "", "Cada término suma 4.", "15 + 4 = 19.", {"k": 4, "x": 4}),
+        _ex(3, "Intermedio", "Para armar 1 cuadrado se usan 4 palillos, para 2 unidos 7, para 3 se usan 10. ¿Cuántos para 6 cuadrados?", 19, "palillos", "Aplica 3n + 1 con n = 6.", "3(6) + 1 = 18 + 1 = 19 palillos.", {"k": 3, "x": 6}),
+        _ex(4, "Intermedio", "En la regla 2n + 5, ¿qué valor se obtiene cuando n = 8?", 21, "", "Sustituye n = 8.", "2(8) + 5 = 16 + 5 = 21.", {"k": 2, "x": 8}),
+        _ex(5, "Aplicación", "Ahorras $5 el lunes y cada día ahorras $3 más que el anterior. ¿Cuánto ahorras el viernes (día 5)?", 17, "$", "5 + 4 × 3.", "5 + (4 × 3) = 5 + 12 = $17.", {"k": 3, "x": 5}),
     ],
 }
 
 
-def gen_grade_6_challenge(mod_id: str) -> dict:
-    """Genera ejercicios dinámicos nuevos para cualquier módulo de Grado 6.°."""
-    if mod_id == "g6_p1_enteros":
-        a = random.randint(-9, -2)
-        b = random.randint(4, 14)
+def _build_qt_options(ans: float | int, seed: int) -> list:
+    """Construye 4 opciones distintas (correcta + 3 distractores plausibles) para Quick Test."""
+    rng = random.Random(seed)
+    is_int = isinstance(ans, int) or float(ans).is_integer()
+    base_val = int(round(ans)) if is_int else round(float(ans), 2)
+
+    candidates = []
+    if is_int:
+        deltas = [-base_val * 2 if base_val != 0 else 4, 2, -3, 5, -2, 4, 10]
+        for d in deltas:
+            val = base_val + d
+            if val != base_val and val not in candidates:
+                candidates.append(val)
+            if len(candidates) == 3:
+                break
+    else:
+        for mult in (0.5, 1.5, 2.0, 0.25):
+            val = round(base_val * mult, 2)
+            if val != base_val and val not in candidates:
+                candidates.append(val)
+            if len(candidates) == 3:
+                break
+        while len(candidates) < 3:
+            val = round(base_val + len(candidates) + 1.5, 2)
+            if val != base_val and val not in candidates:
+                candidates.append(val)
+
+    opts = [base_val] + candidates[:3]
+    rng.shuffle(opts)
+    return opts
+
+
+GRADE_6_QUICK_TEST: list[dict] = []
+
+for _idx, _mod in enumerate(GRADE_6_MODULES, start=1):
+    _mod_id = _mod["id"]
+    _ex_pool = GRADE_6_EXERCISES.get(_mod_id, [])
+    if not _ex_pool:
+        continue
+    _sample = _ex_pool[min(2, len(_ex_pool) - 1)]
+    GRADE_6_QUICK_TEST.append(
+        {
+            "id": f"g6_qt_{_idx:02d}",
+            "grade": 6,
+            "mod_id": _mod_id,
+            "module_id": _mod_id,
+            "code": _mod.get("code", f"{_idx:02d}"),
+            "dba": _mod.get("dba", "DBA Grado 6°"),
+            "topic": _mod["title"],
+            "title": _mod["title"],
+            "prompt": _sample["prompt"],
+            "question": _sample["prompt"],
+            "answer": _sample["answer"],
+            "options": _build_qt_options(_sample["answer"], seed=600 + _idx),
+            "unit": _sample.get("unit", ""),
+            "hint": _sample.get("hint", ""),
+            "explanation": _sample.get("explanation", ""),
+            "error_type": _sample.get("error_type", ""),
+            "sim_type": _mod.get("sim_type", ""),
+            "sim_params": dict(_sample.get("sim_params") or _mod.get("sim_params") or {}),
+        }
+    )
+
+
+def _build_dynamic_grade_6_challenge(mod_id: str) -> dict:
+    """Genera un reto numérico aleatorio con pista, explicación y sim_params <= 8."""
+    if mod_id == "g6_prev_01":
+        a = random.randint(2, 8)
+        b = random.randint(2, 5)
+        c = random.randint(3, 7)
         return {
-            "prompt": f"En la recta numérica partes de {a} y avanzas {b} pasos a la derecha. ¿A qué número llegas?",
+            "level": "Reto dinámico",
+            "prompt": f"Calcula respetando la jerarquía: {a} + {b} × {c}.",
+            "answer": a + b * c,
+            "unit": "",
+            "hint": f"Resuelve primero {b} × {c} = {b * c} y luego suma {a}.",
+            "explanation": f"{a} + ({b} × {c}) = {a} + {b * c} = {a + b * c}.",
+            "sim_params": {"a": 0, "b": a},
+        }
+    if mod_id == "g6_prev_02":
+        pares = [(4, 6, 12), (3, 5, 15), (6, 8, 24), (2, 6, 6), (3, 4, 12)]
+        x, y, mcm = random.choice(pares)
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"¿Cuál es el mínimo común múltiplo (MCM) de {x} y {y}?",
+            "answer": mcm,
+            "unit": "",
+            "hint": f"Busca el menor número positivo divisible entre {x} y {y}.",
+            "explanation": f"MCM({x}, {y}) = {mcm}.",
+            "sim_params": {"k": x, "x": y},
+        }
+    if mod_id == "g6_prev_03":
+        den = random.choice([4, 5, 6, 8])
+        comidas = random.randint(1, den - 2)
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"Una torta se divide en {den} partes iguales y se reparten {comidas}. ¿Cuántas partes quedan?",
+            "answer": den - comidas,
+            "unit": "",
+            "hint": f"Resta {den} − {comidas}.",
+            "explanation": f"{den} − {comidas} = {den - comidas} partes.",
+            "sim_params": {"num": den - comidas, "den": den},
+        }
+    if mod_id == "g6_prev_04":
+        m = random.choice([2, 3, 4, 5, 6])
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"Convierte {m} metros a centímetros.",
+            "answer": m * 100,
+            "unit": "cm",
+            "hint": "Multiplica por 100 (1 m = 100 cm).",
+            "explanation": f"{m} × 100 = {m * 100} cm.",
+            "sim_params": {"base": m, "altura": 4},
+        }
+    if mod_id == "g6_prev_05":
+        f1 = random.randint(5, 8)
+        f2 = random.randint(1, 4)
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"En una encuesta, Fútbol obtuvo {f1} votos y Natación {f2}. ¿Cuál es la diferencia?",
+            "answer": f1 - f2,
+            "unit": "",
+            "hint": f"Resta {f1} − {f2}.",
+            "explanation": f"{f1} − {f2} = {f1 - f2}.",
+            "sim_params": {"a": f2, "b": f1},
+        }
+    if mod_id == "g6_p1_enteros":
+        a = random.randint(-8, -2)
+        b = random.randint(2, 8)
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"Calcula ({a}) + (+{b}).",
             "answer": a + b,
             "unit": "",
-            "hint": f"Suma {a} + ({b}).",
-            "explanation": f"{a} + {b} = {a + b}.",
+            "hint": "Signos distintos: resta los valores absolutos y conserva el signo del mayor.",
+            "explanation": f"({a}) + (+{b}) = {a + b}.",
+            "sim_params": {"a": a, "b": b},
+            "error_type": "signo_invertido",
         }
     if mod_id == "g6_p2_fracciones":
-        den = random.choice([3, 4, 5, 6])
-        ent = random.randint(1, 3)
-        rem = random.randint(1, den - 1)
-        num = ent * den + rem
+        den = random.choice([4, 5, 6, 8])
+        num = random.randint(1, den - 1)
+        mult = random.randint(4, 10)
+        total = den * mult
         return {
-            "prompt": f"Al expresar la fracción impropia {num}/{den} como número mixto, ¿cuántos enteros completos tiene?",
-            "answer": ent,
-            "unit": "enteros",
-            "hint": f"Divide {num} entre {den} y toma el cociente entero.",
-            "explanation": f"{num}/{den} = {ent} enteros y {rem}/{den}.",
+            "level": "Reto dinámico",
+            "prompt": f"Calcula {num}/{den} de {total}.",
+            "answer": num * mult,
+            "unit": "",
+            "hint": f"Divide {total} ÷ {den} (= {mult}) y multiplica por {num}.",
+            "explanation": f"({total} ÷ {den}) × {num} = {mult} × {num} = {num * mult}.",
+            "sim_params": {"num": num, "den": den},
         }
-    if mod_id == "g6_p3_angulos":
-        ang = random.randint(25, 155)
+    if mod_id == "g6_p3_proporcionalidad":
+        k = random.randint(3, 8)
+        x = random.randint(3, 8)
         return {
-            "prompt": f"¿Cuánto mide el ángulo suplementario de un ángulo de {ang}°?",
-            "answer": 180 - ang,
-            "unit": "°",
-            "hint": "Resta el ángulo dado de 180°.",
-            "explanation": f"180° - {ang}° = {180 - ang}°.",
-        }
-    if mod_id == "g6_p4_tri_anatomia":
-        b = random.randint(5, 12)
-        h = random.randint(3, 9)
-        area = (b * h) / 2
-        return {
-            "prompt": f"Un triángulo obtusángulo tiene base {b} cm y altura exterior {h} cm. ¿Cuál es su área?",
-            "answer": area,
-            "unit": "cm²",
-            "hint": f"A = ({b} × {h}) ÷ 2.",
-            "explanation": f"({b} × {h}) ÷ 2 = {area} cm².",
-        }
-    if mod_id == "g6_p5_tri_clasif":
-        a1 = random.randint(30, 75)
-        a2 = random.randint(35, 75)
-        a3 = 180 - a1 - a2
-        return {
-            "prompt": f"Dos ángulos internos de un triángulo miden {a1}° y {a2}°. ¿Cuánto mide el tercer ángulo?",
-            "answer": a3,
-            "unit": "°",
-            "hint": f"180° - ({a1}° + {a2}°).",
-            "explanation": f"180° - {a1 + a2}° = {a3}°.",
-        }
-    if mod_id == "g6_p6_tri_cierre":
-        s1 = random.randint(3, 8)
-        s2 = random.randint(4, 9)
-        max_s3 = s1 + s2 - 1
-        return {
-            "prompt": f"Dos lados de un triángulo miden {s1} cm y {s2} cm. ¿Cuál es el máximo valor entero del tercer lado?",
-            "answer": max_s3,
-            "unit": "cm",
-            "hint": f"Debe ser menor que {s1} + {s2} = {s1 + s2}.",
-            "explanation": f"El máximo entero menor que {s1 + s2} es {max_s3} cm.",
+            "level": "Reto dinámico",
+            "prompt": f"Si 1 cuaderno cuesta ${k}, ¿cuánto cuestan {x} cuadernos?",
+            "answer": k * x,
+            "unit": "$",
+            "hint": f"Multiplica ${k} × {x}.",
+            "explanation": f"{k} × {x} = ${k * x}.",
+            "sim_params": {"k": k, "x": x},
         }
     if mod_id == "g6_tri_04":
-        b = random.randint(4, 14)
-        h = random.randint(3, 10)
-        area = (b * h) / 2
+        b = random.choice([4, 6, 8])
+        h = random.randint(3, 8)
         return {
+            "level": "Reto dinámico",
             "prompt": f"Calcula el área de un triángulo de base {b} cm y altura {h} cm.",
-            "answer": area,
+            "answer": (b * h) // 2,
             "unit": "cm²",
             "hint": f"({b} × {h}) ÷ 2.",
-            "explanation": f"({b} × {h}) ÷ 2 = {area} cm².",
+            "explanation": f"({b} × {h}) ÷ 2 = {b * h} ÷ 2 = {(b * h) // 2} cm².",
+            "sim_params": {"base": b, "altura": h, "desplazamiento": b // 2},
+            "error_type": "olvido_dividir_entre_2",
         }
-    if mod_id == "g6_area_05":
-        b = random.randint(4, 12)
-        h = random.randint(3, 9)
+    if mod_id == "g6_cua_05":
+        b = random.randint(5, 8)
+        h = random.randint(3, 7)
         return {
-            "prompt": f"Un romboide tiene base {b} cm y altura perpendicular {h} cm. ¿Cuál es su área?",
+            "level": "Reto dinámico",
+            "prompt": f"Calcula el área de un rectángulo de base {b} cm y altura {h} cm.",
             "answer": b * h,
             "unit": "cm²",
-            "hint": "Área = base × altura.",
+            "hint": f"Multiplica {b} × {h}.",
             "explanation": f"{b} × {h} = {b * h} cm².",
+            "sim_params": {"base": b, "altura": h},
         }
-    if mod_id == "g6_circ_06":
+    if mod_id == "g6_cir_06":
         r = random.randint(2, 8)
-        area = round(3.14 * r * r, 2)
+        perim = round(2 * 3.14 * r, 2)
         return {
-            "prompt": f"Con π = 3.14, calcula el área de un círculo de radio {r} cm.",
-            "answer": area,
-            "unit": "cm²",
-            "hint": f"A = 3.14 × {r}² = 3.14 × {r*r}.",
-            "explanation": f"3.14 × {r*r} = {area} cm².",
+            "level": "Reto dinámico",
+            "prompt": f"Calcula la longitud de una circunferencia de radio {r} cm (usa π = 3.14).",
+            "answer": perim,
+            "unit": "cm",
+            "hint": f"L = 2 × 3.14 × {r}.",
+            "explanation": f"2 × 3.14 × {r} = {perim} cm.",
+            "sim_params": {"n": 8, "lado": r},
+            "error_type": "confusion_radio_diametro",
         }
-    if mod_id == "g6_vol_07":
-        l = random.randint(2, 7)
-        w = random.randint(2, 6)
-        h = random.randint(2, 6)
+    if mod_id == "g6_pri_07":
+        l = random.randint(4, 8)
+        w = random.randint(3, 6)
+        h = random.randint(2, 7)
         return {
+            "level": "Reto dinámico",
             "prompt": f"Calcula el volumen de un prisma rectangular de {l} cm × {w} cm × {h} cm.",
             "answer": l * w * h,
             "unit": "cm³",
             "hint": f"{l} × {w} × {h}.",
             "explanation": f"{l} × {w} × {h} = {l * w * h} cm³.",
+            "sim_params": {"base": l, "altura": w},
         }
     if mod_id == "g6_ecu_08":
         a = random.randint(2, 5)
-        x = random.randint(2, 9)
-        b = random.randint(1, 10)
+        x = random.randint(2, 8)
+        b = random.randint(1, 8)
         c = a * x + b
         return {
-            "prompt": f"Resuelve la ecuación de la balanza: {a}x + {b} = {c}",
+            "level": "Reto dinámico",
+            "prompt": f"Resuelve la ecuación de la balanza: {a}x + {b} = {c}.",
             "answer": x,
             "unit": "",
-            "hint": f"({c} - {b}) ÷ {a}.",
-            "explanation": f"({c} - {b}) ÷ {a} = {x}.",
+            "hint": f"({c} − {b}) ÷ {a}.",
+            "explanation": f"({c} − {b}) ÷ {a} = {x}.",
+            "sim_params": {"k": a, "x": x},
         }
-    # g6_est_09
-    base_v = random.randint(3, 10)
-    vals = [base_v - 2, base_v, base_v, base_v + 2]
+    if mod_id == "g6_est_09":
+        base_v = random.randint(4, 6)
+        vals = [base_v - 2, base_v, base_v, base_v + 2]
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"Calcula la media aritmética de los datos: {vals[0]}, {vals[1]}, {vals[2]}, {vals[3]}.",
+            "answer": base_v,
+            "unit": "",
+            "hint": "Suma los 4 datos y divide entre 4.",
+            "explanation": f"Suma = {sum(vals)}; {sum(vals)} ÷ 4 = {base_v}.",
+            "sim_params": {"a": vals[0], "b": vals[3]},
+        }
+    if mod_id == "g6_t10_orden_abs":
+        n = random.randint(3, 8)
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"Calcula el valor absoluto |−{n}|.",
+            "answer": n,
+            "unit": "",
+            "hint": "El valor absoluto mide la distancia al cero, siempre no negativa.",
+            "explanation": f"|−{n}| = {n}.",
+            "sim_params": {"a": -n, "b": 0},
+            "error_type": "signo_invertido",
+        }
+    if mod_id == "g6_t11_mult_div_z":
+        a = random.randint(3, 8)
+        b = random.randint(2, 7)
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"Calcula (−{a}) × (−{b}).",
+            "answer": a * b,
+            "unit": "",
+            "hint": "El producto de dos números negativos es positivo.",
+            "explanation": f"(−{a}) × (−{b}) = +{a * b}.",
+            "sim_params": {"a": -a, "b": b},
+            "error_type": "signo_invertido",
+        }
+    if mod_id == "g6_t12_frac_equiv":
+        num = random.randint(2, 4)
+        den = num + random.randint(1, 3)
+        k = random.randint(2, 5)
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"Si {num}/{den} = x/{den * k}, ¿qué valor tiene el numerador x?",
+            "answer": num * k,
+            "unit": "",
+            "hint": f"Multiplica {num} por el mismo factor {k}.",
+            "explanation": f"{num} × {k} = {num * k}.",
+            "sim_params": {"num": num, "den": den},
+        }
+    if mod_id == "g6_t13_frac_recta":
+        den = random.choice([4, 5, 8])
+        num = random.randint(1, den - 1)
+        val = round(num / den, 3)
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"Expresa la fracción {num}/{den} como número decimal.",
+            "answer": val,
+            "unit": "",
+            "hint": f"Divide {num} entre {den}.",
+            "explanation": f"{num} ÷ {den} = {val}.",
+            "sim_params": {"num": num, "den": den},
+        }
+    if mod_id == "g6_t14_frac_oper":
+        den = random.choice([4, 5, 6, 8])
+        num = random.randint(1, den - 1)
+        mult = random.randint(4, 10)
+        total = den * mult
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"Calcula {num}/{den} de {total}.",
+            "answer": num * mult,
+            "unit": "",
+            "hint": f"Divide {total} ÷ {den} y multiplica por {num}.",
+            "explanation": f"({total} ÷ {den}) × {num} = {mult} × {num} = {num * mult}.",
+            "sim_params": {"num": num, "den": den},
+        }
+    if mod_id == "g6_t15_decimales":
+        a = round(random.randint(12, 45) / 10, 1)
+        b = round(random.randint(11, 35) / 10, 1)
+        s = round(a + b, 1)
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"Calcula {a} + {b}.",
+            "answer": s,
+            "unit": "",
+            "hint": "Alinea los puntos decimales antes de sumar.",
+            "explanation": f"{a} + {b} = {s}.",
+            "sim_params": {"a": int(a), "b": int(s)},
+        }
+    if mod_id == "g6_t16_porcentajes":
+        pct = random.choice([10, 20, 25, 50])
+        base = random.choice([40, 60, 80, 120, 200])
+        ans = int(base * pct / 100)
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"Calcula el {pct}% de {base}.",
+            "answer": ans,
+            "unit": "",
+            "hint": f"Multiplica {base} × {pct} y divide entre 100.",
+            "explanation": f"({base} × {pct}) ÷ 100 = {ans}.",
+            "sim_params": {"k": 2, "x": 5},
+            "error_type": "falta_multiplicar_100",
+        }
+    if mod_id == "g6_t17_prop_directa":
+        k = random.randint(3, 8)
+        x = random.randint(3, 8)
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"Si 1 artículo cuesta ${k}, ¿cuánto cuestan {x} artículos iguales?",
+            "answer": k * x,
+            "unit": "$",
+            "hint": f"Multiplica ${k} × {x}.",
+            "explanation": f"{k} × {x} = ${k * x}.",
+            "sim_params": {"k": k, "x": x},
+        }
+    if mod_id == "g6_t18_prop_inversa":
+        p1 = random.choice([2, 3, 4])
+        h1 = random.choice([4, 6, 8])
+        total = p1 * h1
+        p2 = random.choice([d for d in [2, 3, 4, 6, 8] if total % d == 0 and d != p1])
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"Si {p1} trabajadores tardan {h1} horas, ¿cuántas horas tardarán {p2} trabajadores?",
+            "answer": total // p2,
+            "unit": "h",
+            "hint": f"Producto constante: {p1} × {h1} = {total}.",
+            "explanation": f"{total} ÷ {p2} = {total // p2} horas.",
+            "sim_params": {"k": total // p2, "x": p2},
+        }
+    if mod_id == "g6_t19_angulos":
+        ang = random.randint(15, 75)
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"¿Cuánto mide el ángulo complementario de {ang}°?",
+            "answer": 90 - ang,
+            "unit": "°",
+            "hint": f"Resta 90° − {ang}°.",
+            "explanation": f"90° − {ang}° = {90 - ang}°.",
+            "sim_params": {"n": 4, "lado": 5},
+        }
+    if mod_id == "g6_t20_paralelas":
+        ang = random.randint(35, 145)
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"Dos rectas se cruzan formando un ángulo de {ang}°. ¿Cuánto mide el ángulo adyacente sobre la misma recta?",
+            "answer": 180 - ang,
+            "unit": "°",
+            "hint": f"Resta 180° − {ang}°.",
+            "explanation": f"180° − {ang}° = {180 - ang}°.",
+            "sim_params": {"n": 6, "lado": 5},
+        }
+    if mod_id == "g6_t21_tri_altura":
+        b = random.choice([4, 6, 8])
+        h = random.randint(3, 7)
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"Un triángulo tiene base {b} cm y altura exterior de {h} cm. ¿Cuál es su área?",
+            "answer": (b * h) // 2,
+            "unit": "cm²",
+            "hint": f"({b} × {h}) ÷ 2.",
+            "explanation": f"({b} × {h}) ÷ 2 = {(b * h) // 2} cm².",
+            "sim_params": {"base": b, "altura": h, "desplazamiento": 8},
+            "error_type": "olvido_dividir_entre_2",
+        }
+    if mod_id == "g6_t22_tri_clasif":
+        a1 = random.randint(35, 75)
+        a2 = random.randint(35, 75)
+        a3 = 180 - a1 - a2
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"En un triángulo dos ángulos miden {a1}° y {a2}°. ¿Cuánto mide el tercer ángulo?",
+            "answer": a3,
+            "unit": "°",
+            "hint": f"180° − ({a1}° + {a2}°).",
+            "explanation": f"180° − {a1 + a2}° = {a3}°.",
+            "sim_params": {"base": 6, "altura": 5, "desplazamiento": 3},
+        }
+    if mod_id == "g6_t23_tri_cierre":
+        a = random.randint(3, 7)
+        b = random.randint(4, 8)
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"Si dos lados de un triángulo miden {a} cm y {b} cm, ¿cuál es el mayor valor entero para el tercer lado?",
+            "answer": a + b - 1,
+            "unit": "cm",
+            "hint": f"Debe ser menor que {a} + {b} = {a + b}.",
+            "explanation": f"({a} + {b}) − 1 = {a + b - 1} cm.",
+            "sim_params": {"base": b, "altura": a, "desplazamiento": 3},
+        }
+    if mod_id == "g6_t24_poligonos":
+        n = random.choice([5, 6, 7, 8])
+        suma = (n - 2) * 180
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"¿Cuánto suman los ángulos interiores de un polígono de {n} lados?",
+            "answer": suma,
+            "unit": "°",
+            "hint": f"({n} − 2) × 180°.",
+            "explanation": f"({n} − 2) × 180° = {n - 2} × 180° = {suma}°.",
+            "sim_params": {"n": n, "lado": 5},
+        }
+    if mod_id == "g6_t25_cartesiano":
+        x1 = random.randint(-6, -1)
+        x2 = random.randint(2, 8)
+        y = random.randint(-4, 5)
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"¿Cuál es la distancia horizontal entre A({x1}, {y}) y B({x2}, {y})?",
+            "answer": x2 - x1,
+            "unit": "u",
+            "hint": f"Calcula |{x2} − ({x1})|.",
+            "explanation": f"{x2} − ({x1}) = {x2 - x1} unidades.",
+            "sim_params": {"a": x1, "b": x2},
+        }
+    if mod_id == "g6_t26_traslacion":
+        x = random.randint(-4, 6)
+        y = random.randint(-4, 6)
+        dx = random.randint(2, 7)
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"Si el punto ({x}, {y}) se traslada {dx} unidades a la derecha, ¿cuál es su nueva coordenada x?",
+            "answer": x + dx,
+            "unit": "",
+            "hint": f"Suma {x} + {dx}.",
+            "explanation": f"{x} + {dx} = {x + dx}.",
+            "sim_params": {"base": 6, "altura": 4},
+        }
+    if mod_id == "g6_t27_homotecia":
+        area = random.randint(5, 15)
+        k = random.choice([2, 3])
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"Un rectángulo de área {area} cm² se amplía con factor k = {k}. ¿Cuál es la nueva área?",
+            "answer": area * (k ** 2),
+            "unit": "cm²",
+            "hint": f"Multiplica {area} × {k}².",
+            "explanation": f"{area} × {k}² = {area} × {k ** 2} = {area * (k ** 2)} cm².",
+            "sim_params": {"k": k, "x": 4},
+            "error_type": "escala_lineal_en_area",
+        }
+    if mod_id == "g6_t28_compuestas":
+        b = random.randint(6, 8)
+        h = random.randint(5, 7)
+        c = random.randint(2, 3)
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"A un rectángulo de {b} cm × {h} cm se le recorta un cuadrado de {c} cm × {c} cm. ¿Qué área queda?",
+            "answer": (b * h) - (c * c),
+            "unit": "cm²",
+            "hint": f"({b} × {h}) − ({c} × {c}).",
+            "explanation": f"{b * h} − {c * c} = {(b * h) - (c * c)} cm².",
+            "sim_params": {"base": b, "altura": h},
+        }
+    if mod_id == "g6_t29_rampas":
+        largo = random.choice([5.0, 6.0, 8.0])
+        pct = random.choice([6, 7, 8])
+        altura = round(largo * pct / 100.0, 2)
+        return {
+            "level": "Reto dinámico",
+            "prompt": f"Una rampa sube {altura:g} m en un recorrido horizontal de {largo:g} m. ¿Cuál es su pendiente en %?",
+            "answer": pct,
+            "unit": "%",
+            "hint": f"({altura:g} ÷ {largo:g}) × 100.",
+            "explanation": f"({altura:g} ÷ {largo:g}) × 100 = {pct}%.",
+            "sim_params": {"base": int(largo), "altura": 2, "desplazamiento": 0},
+            "error_type": "falta_multiplicar_100",
+        }
+
+    paso = random.randint(3, 8)
+    n = random.randint(4, 8)
     return {
-        "prompt": f"Calcula la media aritmética de los datos: {vals[0]}, {vals[1]}, {vals[2]}, {vals[3]}.",
-        "answer": base_v,
+        "level": "Reto dinámico",
+        "prompt": f"En la secuencia {paso}, {paso * 2}, {paso * 3}, {paso * 4}..., ¿qué número ocupa la posición {n}?",
+        "answer": paso * n,
         "unit": "",
-        "hint": "Suma los 4 datos y divide entre 4.",
-        "explanation": f"La suma es {sum(vals)} y {sum(vals)} ÷ 4 = {base_v}.",
+        "hint": f"Multiplica {paso} × {n}.",
+        "explanation": f"{paso} × {n} = {paso * n}.",
+        "sim_params": {"k": paso, "x": n},
     }
 
 
-# Alias de compatibilidad
+def gen_grade_6_challenge(mod_id: str, ex_idx: int = 0, force_dynamic: bool | None = None) -> dict:
+    """
+    Compatible tanto con llamadas de 1 argumento gen_grade_6_challenge(mod_id)
+    como de 3 argumentos gen_grade_6_challenge(mod_id, ex_idx, force_dynamic).
+    """
+    if force_dynamic is False:
+        ex_list = GRADE_6_EXERCISES.get(mod_id, [])
+        if ex_list:
+            return dict(ex_list[ex_idx % len(ex_list)])
+    return _build_dynamic_grade_6_challenge(mod_id)
+
+
+def diagnose_grade_6_error(mod_id: str, user_val: float, expected: float, challenge: dict) -> tuple[str, str]:
+    err_tag = challenge.get("error_type") or "revision_conceptual"
+    hint = challenge.get("hint", "Revisa los datos en el simulador.")
+
+    if expected != 0 and abs(user_val + expected) <= 0.05:
+        return (
+            f"Obtuviste la magnitud correcta, pero con el signo invertido ({user_val:g} en lugar de {expected:g}). {hint}",
+            "signo_invertido",
+        )
+    if err_tag == "olvido_dividir_entre_2" and abs(user_val - expected * 2) <= 0.05:
+        return (
+            f"Calculaste el área del rectángulo completo ({user_val:g}). Recuerda dividir entre 2 para el triángulo. {hint}",
+            "olvido_dividir_entre_2",
+        )
+    if err_tag == "escala_lineal_en_area" and expected > 0 and user_val < expected:
+        return (
+            f"Multiplicaste por el factor k en lugar de k². Al ampliar en 2D crecen largo y ancho. {hint}",
+            "escala_lineal_en_area",
+        )
+    if err_tag == "falta_multiplicar_100" and abs(user_val * 100 - expected) <= 0.5:
+        return (
+            f"Hallaste la razón decimal ({user_val:g}), pero falta multiplicarla por 100 para expresarla en %. {hint}",
+            "falta_multiplicar_100",
+        )
+    if err_tag == "confusion_radio_diametro":
+        return (
+            f"Verifica si el problema entrega el radio (r) o el diámetro (D = 2r). {hint}",
+            "confusion_radio_diametro",
+        )
+
+    return (f"Revisa el procedimiento paso a paso: {hint}", err_tag)
+
+
+GRADE_6_ROUTE: dict = {
+    "grade": 6,
+    "code": "6°",
+    "route": "/grado_6",
+    "label": "Grado 6°",
+    "title": "Grado 6° · Pensamiento Numérico, Espacial y Métrico",
+    "subtitle": "Conocimientos previos + 30 temas completos de 6° (DBA 1 a 11 · MEN Colombia).",
+    "dba": "DBA 1 a 11 · MEN Colombia",
+    "color": "#1E88E5",
+    "icon": "looks_6",
+    "modules": GRADE_6_MODULES,
+    "exercises": GRADE_6_EXERCISES,
+    "quick_test": GRADE_6_QUICK_TEST,
+    "gen_challenge": gen_grade_6_challenge,
+    "diagnose_error": diagnose_grade_6_error,
+}
+
+# Alias de compatibilidad completa con courses/__init__.py
+GRADE_6_META = GRADE_6_ROUTE
+GRADE_6_DIAGNOSE = diagnose_grade_6_error
+GRADE_6_CHALLENGE = gen_grade_6_challenge
 MODULES = GRADE_6_MODULES
 EXERCISES = GRADE_6_EXERCISES
+QUICK_TEST = GRADE_6_QUICK_TEST
+ROUTE = GRADE_6_ROUTE
 gen_challenge = gen_grade_6_challenge
+diagnose_error = diagnose_grade_6_error
